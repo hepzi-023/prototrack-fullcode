@@ -1,0 +1,6 @@
+/* Global wrapper styles if needed (global wrapper)*/
+
+:host {
+  display: block;
+  min-height: 100vh;
+}

@@ -1,0 +1,849 @@
+<div class="equipment-tracking-container">
+
+  <!-- Alerts for action responses -->
+  <div *ngIf="actionMessage" class="alert alert--success">
+    <i class="fas fa-check-circle"></i>
+    <span>{{ actionMessage }}</span>
+    <button class="alert-close" (click)="clearAlerts()">&times;</button>
+  </div>
+  <div *ngIf="actionError" class="alert alert--danger">
+    <i class="fas fa-exclamation-circle"></i>
+    <span>{{ actionError }}</span>
+    <button class="alert-close" (click)="clearAlerts()">&times;</button>
+  </div>
+
+  <!-- Tab Navigation Header -->
+  <div class="page-nav-header">
+    <button class="tab-btn" [class.active]="activeTab === 'dashboard'" (click)="setTab('dashboard')">
+      <i class="fas fa-th-large"></i> Overview Dashboard
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'directory'" (click)="setTab('directory')">
+      <i class="fas fa-cube"></i> Directory Explorer
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'schedule'" (click)="setTab('schedule')">
+      <i class="fas fa-calendar-alt"></i> Booking Schedules
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'maintenance'" (click)="setTab('maintenance')">
+      <i class="fas fa-tools"></i> Maintenance Manager
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'approvals'" (click)="setTab('approvals')">
+      <i class="fas fa-check-circle"></i> Approval Center
+      <span class="tab-badge" *ngIf="stats.pendingApproval > 0">{{ stats.pendingApproval }}</span>
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-overlay">
+    <div class="spinner"></div>
+    <span>Syncing with backend...</span>
+  </div>
+
+  <!-- Main Content Areas -->
+  <div class="tab-content" *ngIf="!isLoading">
+
+    <!-- TAB 1: OVERVIEW DASHBOARD -->
+    <div *ngIf="activeTab === 'dashboard'" class="tab-pane">
+      
+      <!-- Top Stats KPI Row -->
+      <div class="stat-strip">
+        <div class="card stat-card blue" (click)="setTab('directory')">
+          <div class="eq-kpi-icon-wrap">
+            <i class="fas fa-cube"></i>
+          </div>
+          <div class="eq-kpi-info">
+            <span class="eq-kpi-label">Total Machines</span>
+            <span class="eq-kpi-value">{{ stats.totalMachines }}</span>
+          </div>
+        </div>
+
+        <div class="card stat-card amber" (click)="setTab('directory'); selectedStatusFilter='booked'">
+          <div class="eq-kpi-icon-wrap">
+            <i class="fas fa-bolt"></i>
+          </div>
+          <div class="eq-kpi-info">
+            <span class="eq-kpi-label">Currently in Use</span>
+            <span class="eq-kpi-value">{{ stats.inUse }}</span>
+          </div>
+        </div>
+
+        <div class="card stat-card green" (click)="setTab('directory'); selectedStatusFilter='available'">
+          <div class="eq-kpi-icon-wrap">
+            <i class="fas fa-check-circle"></i>
+          </div>
+          <div class="eq-kpi-info">
+            <span class="eq-kpi-label">Currently Free</span>
+            <span class="eq-kpi-value">{{ stats.available }}</span>
+          </div>
+        </div>
+
+        <div class="card stat-card orange" (click)="setTab('maintenance')">
+          <div class="eq-kpi-icon-wrap">
+            <i class="fas fa-wrench"></i>
+          </div>
+          <div class="eq-kpi-info">
+            <span class="eq-kpi-label">In Maintenance</span>
+            <span class="eq-kpi-value">{{ stats.inMaintenance }}</span>
+          </div>
+        </div>
+
+        <div class="card stat-card purple" (click)="setTab('maintenance')">
+          <div class="eq-kpi-icon-wrap">
+            <i class="fas fa-calendar-check"></i>
+          </div>
+          <div class="eq-kpi-info">
+            <span class="eq-kpi-label">Scheduled Maintenance</span>
+            <span class="eq-kpi-value">{{ stats.scheduledMaintenance }}</span>
+          </div>
+        </div>
+
+        <div class="card stat-card red" [class.pulse]="stats.pendingApproval > 0" (click)="setTab('approvals')">
+          <div class="eq-kpi-icon-wrap">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div class="eq-kpi-info">
+            <span class="eq-kpi-label">Bookings Needing Approval</span>
+            <span class="eq-kpi-value">{{ stats.pendingApproval }}</span>
+            <a class="eq-kpi-link" *ngIf="stats.pendingApproval > 0">Review approvals &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Access Panel -->
+      <h3 class="section-title">Quick Actions</h3>
+      <div class="equipment-home-grid">
+        <div class="home-card" (click)="setTab('directory')">
+          <i class="fas fa-cube icon-box color-blue"></i>
+          <h3>Equipment Directory</h3>
+          <p>Browse all equipment types, machine availability, real-time statuses, and reservation details in the laboratory.</p>
+          <button class="btn btn--outline">Open Directory &rarr;</button>
+        </div>
+
+        <div class="home-card" (click)="setTab('schedule')">
+          <i class="fas fa-calendar-alt icon-box color-green"></i>
+          <h3>Schedules & Bookings</h3>
+          <p>View upcoming reservation schedules, active time slots, and verify details of currently assigned teams.</p>
+          <button class="btn btn--outline">View Schedules &rarr;</button>
+        </div>
+
+        <div class="home-card" (click)="setTab('maintenance')">
+          <i class="fas fa-tools icon-box color-orange"></i>
+          <h3>Maintenance</h3>
+          <p>Schedule new preventative maintenance windows, track ongoing repairs, and inspect completed maintenance logs.</p>
+          <button class="btn btn--outline">Schedule Maintenance &rarr;</button>
+        </div>
+
+        <div class="home-card" (click)="setTab('approvals')">
+          <i class="fas fa-check-circle icon-box color-purple"></i>
+          <h3>Approval Center</h3>
+          <p>Inspect pending booking requests from trainees. Approve confirmed slots or reject requests with comments.</p>
+          <button class="btn btn--outline">View Approvals &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: DIRECTORY EXPLORER -->
+    <div *ngIf="activeTab === 'directory'" class="tab-pane">
+      
+      <!-- Management Action Buttons Strip -->
+      <div class="action-header-strip" style="display: flex; justify-content: flex-end; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
+        <button class="btn btn--primary" (click)="openCreateMasterModal()">
+          <i class="fas fa-folder-plus"></i> Add Category
+        </button>
+        <button class="btn btn--outline" (click)="openCreateUnitModal()">
+          <i class="fas fa-plus"></i> Add Physical Unit
+        </button>
+        <button class="btn btn--outline" (click)="openBulkUploadModal()">
+          <i class="fas fa-file-upload"></i> Bulk Upload Excel
+        </button>
+        <button class="btn btn--outline" (click)="downloadTemplate()">
+          <i class="fas fa-file-excel"></i> Download Template
+        </button>
+      </div>
+
+      <div class="explorer-filters-bar">
+        <div class="search-box">
+          <i class="fas fa-search search-icon"></i>
+          <input type="text" [(ngModel)]="searchQuery" placeholder="Search by Asset Code, Serial Number or name..." />
+        </div>
+        <div class="status-filters">
+          <button class="filter-pill" [class.active]="selectedStatusFilter === 'all'" (click)="selectedStatusFilter = 'all'">All</button>
+          <button class="filter-pill" [class.active]="selectedStatusFilter === 'available'" (click)="selectedStatusFilter = 'available'">Available</button>
+          <button class="filter-pill" [class.active]="selectedStatusFilter === 'booked'" (click)="selectedStatusFilter = 'booked'">Booked</button>
+          <button class="filter-pill" [class.active]="selectedStatusFilter === 'maintenance'" (click)="selectedStatusFilter = 'maintenance'">Maintenance</button>
+        </div>
+      </div>
+
+      <div class="explorer-layout">
+        <!-- Categories Sidebar -->
+        <div class="explorer-sidebar">
+          <h3 class="sidebar-title">Categories</h3>
+          <div class="cat-list">
+            <button 
+              *ngFor="let master of equipmentMasters" 
+              class="cat-item" 
+              [class.active]="selectedCategory === master.equipmentMasterId"
+              (click)="selectCategory(master.equipmentMasterId)">
+              <i class="fas fa-folder"></i>
+              <span>{{ master.equipmentName }}</span>
+              <span class="cat-count">{{ master.equipments.length || 0 }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Machines Main List -->
+        <div class="explorer-main">
+          <div class="explorer-main__header" *ngIf="selectedCategory">
+            <div class="explorer-cat__icon">
+              <i class="fas fa-cube"></i>
+            </div>
+            <div>
+              <div class="explorer-main__title">{{ getCategoryName(selectedCategory) }}</div>
+              <div class="explorer-main__subtitle">{{ filteredEquipments.length }} Units Filtered</div>
+            </div>
+          </div>
+
+          <div class="machine-list-grid">
+            <div *ngFor="let unit of filteredEquipments" class="machine-card">
+              <div class="machine-card-header">
+                <span class="machine-code">{{ unit.assetCode }}</span>
+                <span class="badge" [ngClass]="getStatusClass(unit.bookingStatus)">
+                  {{ unit.bookingStatus }}
+                </span>
+              </div>
+              <div class="machine-card-body">
+                <div class="info-row">
+                  <span class="lbl">Serial No:</span>
+                  <span class="val">{{ unit.serialNumber }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="lbl">Location:</span>
+                  <span class="val">{{ unit.location || 'Lab' }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="lbl">Purchase Date:</span>
+                  <span class="val">{{ unit.purchaseDate | date }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="lbl">Maintenance:</span>
+                  <span class="val font-semibold" [class.text-danger]="unit.maintenanceStatus !== 'OK'">
+                    {{ unit.maintenanceStatus || 'OK' }}
+                  </span>
+                </div>
+              </div>
+              <div class="machine-card-footer">
+                <button class="btn btn--outline btn--sm" (click)="setTab('schedule')">Schedules</button>
+              </div>
+            </div>
+            <div *ngIf="filteredEquipments.length === 0" class="empty-state">
+              <i class="fas fa-search"></i>
+              <p>No equipment matching your criteria was found in this category.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: VISUAL EQUIPMENT SCHEDULING CALENDAR -->
+    <div *ngIf="activeTab === 'schedule'" class="tab-pane visual-schedule-pane">
+      
+      <div class="calendar-container">
+        
+        <!-- Left Sidebar with Mini-Calendar and Filters -->
+        <aside class="calendar-sidebar" [class.collapsed]="isSidebarCollapsed">
+          
+          <!-- Mini Calendar -->
+          <div class="mini-calendar">
+            <div class="mini-calendar__header">
+              <button type="button" class="btn btn--icon" (click)="navigateMiniMonth(-1)">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <div class="mini-calendar__month">{{ miniCalendarTitle }}</div>
+              <button type="button" class="btn btn--icon" (click)="navigateMiniMonth(1)">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+
+            <div class="mini-calendar__grid">
+              <div class="mini-calendar__day-name">Su</div>
+              <div class="mini-calendar__day-name">Mo</div>
+              <div class="mini-calendar__day-name">Tu</div>
+              <div class="mini-calendar__day-name">We</div>
+              <div class="mini-calendar__day-name">Th</div>
+              <div class="mini-calendar__day-name">Fr</div>
+              <div class="mini-calendar__day-name">Sa</div>
+
+              <button type="button" *ngFor="let day of miniCalendarDays" 
+                      class="mini-cal-day" 
+                      [class.today]="day.isToday"
+                      [class.selected]="day.isSelected"
+                      [class.disabled]="day.disabled"
+                      (click)="onMiniDayClick(day)">
+                {{ day.dayNumber }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Reset -->
+          <div class="mini-cal-reset-row">
+            <button type="button" class="mini-cal-reset-btn" (click)="resetToToday()">
+              Today
+            </button>
+          </div>
+
+          <!-- Smart Filters -->
+          <div class="sidebar-section">
+            <h3 class="sidebar-section__title">Quick Filters</h3>
+            <div class="smart-filters">
+              <button type="button" class="smart-filter-btn" 
+                      [class.active]="activeSmartFilter === 'confirmed'"
+                      (click)="toggleSmartFilter('confirmed')">
+                <i class="fas fa-check-circle smart-filter-btn__icon--in-use"></i>
+                <span>Confirmed Bookings</span>
+              </button>
+              
+              <button type="button" class="smart-filter-btn" 
+                      [class.active]="activeSmartFilter === 'pending'"
+                      (click)="toggleSmartFilter('pending')">
+                <i class="fas fa-hourglass-half smart-filter-btn__icon--pending"></i>
+                <span>Pending Approvals</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Equipment Class Filters -->
+          <div class="sidebar-section">
+            <div class="sidebar-section__header">
+              <h3 class="sidebar-section__title">Equipment Class Filters</h3>
+              <button type="button" class="sidebar-section__action" (click)="toggleAllClassFilters()">
+                {{ isAllClassFiltersSelected() ? 'Clear' : 'All' }}
+              </button>
+            </div>
+
+            <label *ngFor="let cat of equipmentCategoriesList" class="checkbox-label">
+              <input type="checkbox" [checked]="selectedClassFilters.has(cat.id)" (change)="toggleClassFilter(cat.id)" />
+              <span>{{ cat.name }}</span>
+              <span class="color-dot" [ngClass]="cat.colorClass"></span>
+            </label>
+          </div>
+        </aside>
+
+        <!-- Main Visual Calendar Grid -->
+        <div class="calendar-main">
+          
+          <!-- Toolbar -->
+          <div class="calendar-toolbar">
+            <div class="calendar-toolbar__left">
+              <button type="button" class="btn btn--icon" (click)="isSidebarCollapsed = !isSidebarCollapsed">
+                <i class="fas" [ngClass]="isSidebarCollapsed ? 'fa-chevron-right' : 'fa-chevron-left'"></i>
+              </button>
+              <button type="button" class="btn btn--outline" (click)="resetToToday()">Today</button>
+              
+              <div class="calendar-toolbar__nav">
+                <button type="button" class="btn btn--icon" (click)="navigateTimeline(-1)">◀</button>
+                <button type="button" class="btn btn--icon" (click)="navigateTimeline(1)">▶</button>
+              </div>
+
+              <h2 class="calendar-toolbar__title">{{ timelineHeading }}</h2>
+            </div>
+
+            <div class="calendar-toolbar__right">
+              <div class="view-switcher">
+                <button type="button" class="view-switcher__btn" 
+                        [class.view-switcher__btn--active]="calendarView === 'day'" 
+                        (click)="calendarView = 'day'; updateTimelineDays()">Day</button>
+                <button type="button" class="view-switcher__btn" 
+                        [class.view-switcher__btn--active]="calendarView === 'week'" 
+                        (click)="calendarView = 'week'; updateTimelineDays()">Week</button>
+              </div>
+
+              <button type="button" class="btn btn--primary" (click)="setTab('maintenance')">
+                <i class="fas fa-wrench"></i> Add Maintenance
+              </button>
+            </div>
+          </div>
+
+          <!-- Weekly Timeline Grid with Side-by-Side Simultaneous Slot Layout -->
+          <div class="calendar-grid-week">
+            
+            <!-- Header Row (Days of Week) -->
+            <div class="cal-timeline-header" [class.day-view-header]="calendarView === 'day'">
+              <div class="cal-time-col-header">TIME</div>
+              <div *ngFor="let day of timelineDays" class="cal-day-col-header" [class.is-today]="day.isToday">
+                <div class="day-name">{{ day.dayName }}</div>
+                <div class="day-num">{{ day.dayNumber }}</div>
+              </div>
+            </div>
+
+            <!-- Body Grid -->
+            <div class="cal-timeline-body" [class.day-view-body]="calendarView === 'day'">
+              
+              <!-- Hourly Time Labels (08:00 AM - 07:00 PM) -->
+              <div class="cal-time-labels">
+                <div *ngFor="let h of timelineHours" class="cal-time-slot-label">{{ h.label }}</div>
+              </div>
+
+              <!-- Day Columns -->
+              <div *ngFor="let day of timelineDays" class="cal-day-column" [class.is-today]="day.isToday">
+                
+                <!-- Empty Hourly Slot Cells -->
+                <div *ngFor="let h of timelineHours" class="cal-hour-cell" (click)="onEmptySlotClick(day, h)"></div>
+
+                <!-- Simultaneous & Regular Booking Cards (Auto-calculated side-by-side) -->
+                <div *ngFor="let item of getDayBookingsPositioned(day.dateKey)"
+                     class="cal-booking-card"
+                     [ngClass]="[item.classKey, item.isOverlapping ? 'is-overlap' : '']"
+                     [style.top.px]="item.topPx"
+                     [style.height.px]="item.heightPx"
+                     [style.width.%]="item.widthPct"
+                     [style.left.%]="item.leftPct"
+                     (click)="openBookingDetails(item.booking)"
+                     [title]="item.booking.assetCode + ': ' + item.booking.purpose">
+                  
+                  <div class="booking-card-header">
+                    <span class="booking-unit-name">{{ item.booking.assetCode }}</span>
+                    <span class="booking-status-tag" [ngClass]="item.statusTagClass">
+                      {{ item.booking.approvalStatus || 'Confirmed' }}
+                    </span>
+                  </div>
+                  <div class="booking-team-text">Project #{{ item.booking.projectId }}</div>
+                  <div class="booking-time-text">{{ item.booking.fromTime }} - {{ item.booking.toTime }}</div>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- TAB 4: MAINTENANCE MANAGER -->
+    <div *ngIf="activeTab === 'maintenance'" class="tab-pane">
+      <div class="maintenance-grid">
+        
+        <!-- Left Pane: Add Maintenance Form -->
+        <div class="card form-card">
+          <h3 class="card-title"><i class="fas fa-wrench"></i> Schedule Maintenance</h3>
+          
+          <form (ngSubmit)="scheduleMaintenance()" class="maintenance-form">
+            <div class="form-group">
+              <label>Equipment Type <span class="required">*</span></label>
+              <select name="eqMaster" class="form-control" [(ngModel)]="maintenanceForm.equipmentMasterId" (change)="onMaintenanceCategoryChange()" required>
+                <option value="">— Select Category —</option>
+                <option *ngFor="let master of equipmentMasters" [value]="master.equipmentMasterId">
+                  {{ master.equipmentName }}
+                </option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Specific Unit Asset <span class="required">*</span></label>
+              <select name="eqId" class="form-control" [(ngModel)]="maintenanceForm.equipmentId" [disabled]="!maintenanceForm.equipmentMasterId" required>
+                <option value="">— Select Unit —</option>
+                <option *ngFor="let unit of filteredUnits" [value]="unit.equipmentId">
+                  {{ unit.assetCode }} (S/N: {{ unit.serialNumber }})
+                </option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col">
+                <label>Maintenance Type <span class="required">*</span></label>
+                <select name="maintType" class="form-control" [(ngModel)]="maintenanceForm.maintenanceType">
+                  <option value="Routine">Routine Maintenance</option>
+                  <option value="Repair">Repair / Fix</option>
+                  <option value="Calibration">Calibration</option>
+                  <option value="SoftwareUpdate">Software Update</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col">
+                <label>Start Date <span class="required">*</span></label>
+                <input name="startDate" type="date" class="form-control" [(ngModel)]="maintenanceForm.startDate" required />
+              </div>
+              <div class="form-group col">
+                <label>End Date <span class="required">*</span></label>
+                <input name="endDate" type="date" class="form-control" [(ngModel)]="maintenanceForm.endDate" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Issue Description / Reason <span class="required">*</span></label>
+              <textarea name="maintReason" class="form-control" rows="3" [(ngModel)]="maintenanceForm.maintenanceReason" placeholder="Describe the reason for scheduling maintenance..." required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Remarks</label>
+              <textarea name="remarks" class="form-control" rows="2" [(ngModel)]="maintenanceForm.remarks" placeholder="Optional notes..."></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn--outline" (click)="resetMaintenanceForm()">Reset</button>
+              <button type="submit" class="btn btn--primary"><i class="fas fa-tools"></i> Log Maintenance</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right Pane: Active / Previous Maintenance Logs -->
+        <div class="maint-logs-pane">
+          <h3 class="section-title">Scheduled / Active Maintenance Windows</h3>
+          
+          <div class="log-list">
+            <div *ngFor="let record of maintenanceRecords" class="card log-card">
+              <div class="log-card-header">
+                <span class="log-asset">{{ record.assetCode }}</span>
+                <span class="badge" [class.badge--maintenance]="record.maintenanceStatus !== 'Completed'" [class.badge--available]="record.maintenanceStatus === 'Completed'">
+                  {{ record.maintenanceStatus }}
+                </span>
+              </div>
+              <div class="log-card-body">
+                <p class="maint-reason"><strong>Reason:</strong> {{ record.maintenanceReason }}</p>
+                <div class="maint-dates">
+                  <span><i class="far fa-calendar-alt"></i> {{ record.startDate | date:'mediumDate' }}</span>
+                  <span> &rarr; </span>
+                  <span><i class="far fa-calendar-alt"></i> {{ record.endDate | date:'mediumDate' }}</span>
+                </div>
+                <div class="maint-meta">
+                  <span><strong>Type:</strong> {{ record.maintenanceType }}</span>
+                  <span *ngIf="record.remarks"><strong>Notes:</strong> {{ record.remarks }}</span>
+                </div>
+              </div>
+            </div>
+            
+            <div *ngIf="maintenanceRecords.length === 0" class="empty-state card">
+              <i class="fas fa-tools" style="font-size: 2rem;"></i>
+              <p>No maintenance windows scheduled or logged.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TAB 5: APPROVAL CENTER -->
+    <div *ngIf="activeTab === 'approvals'" class="tab-pane">
+      
+      <!-- Sub-Tabs for Pending vs History -->
+      <div class="approval-tabs">
+        <button class="sub-tab" [class.active]="approvalSubTab === 'pending'" (click)="approvalSubTab = 'pending'">
+          Pending Requests ({{ pendingBookingsList.length }})
+        </button>
+        <button class="sub-tab" [class.active]="approvalSubTab === 'history'" (click)="approvalSubTab = 'history'">
+          History / Logs ({{ historyBookingsList.length }})
+        </button>
+      </div>
+
+      <!-- Pending List -->
+      <div *ngIf="approvalSubTab === 'pending'" class="approval-list">
+        <div class="table-container card">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Booking ID</th>
+                <th>Asset Code</th>
+                <th>Project/Team</th>
+                <th>Student ID</th>
+                <th>Booking Date</th>
+                <th>Time Slot</th>
+                <th>Purpose</th>
+                <th class="col-right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let b of pendingBookingsList">
+                <td><strong>#{{ b.bookingId }}</strong></td>
+                <td><span class="tag">{{ b.assetCode }}</span></td>
+                <td>Project #{{ b.projectId }}</td>
+                <td>Trainee #{{ b.requestedBy }}</td>
+                <td>{{ b.bookingDate | date:'mediumDate' }}</td>
+                <td>{{ b.fromTime }} - {{ b.toTime }}</td>
+                <td class="text-truncate" style="max-width: 150px;">{{ b.purpose }}</td>
+                <td class="col-right">
+                  <div class="action-btn-group">
+                    <button class="btn btn--sm btn--success" (click)="approveBooking(b.bookingId)">
+                      <i class="fas fa-check"></i> Approve
+                    </button>
+                    <button class="btn btn--sm btn--danger" (click)="openRejectionModal(b)">
+                      <i class="fas fa-times"></i> Reject
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="pendingBookingsList.length === 0">
+                <td colspan="8" class="text-center py-8">
+                  <i class="fas fa-check-circle" style="font-size: 2rem; color: var(--clr-available); margin-bottom: 8px;"></i>
+                  <p>Hooray! No pending bookings waiting for your approval.</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- History List -->
+      <div *ngIf="approvalSubTab === 'history'" class="approval-list">
+        <div class="table-container card">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Booking ID</th>
+                <th>Asset Code</th>
+                <th>Project/Team</th>
+                <th>Student ID</th>
+                <th>Booking Date</th>
+                <th>Time Slot</th>
+                <th>Processed By</th>
+                <th>Processed On</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let b of historyBookingsList">
+                <td><strong>#{{ b.bookingId }}</strong></td>
+                <td><span class="tag">{{ b.assetCode }}</span></td>
+                <td>Project #{{ b.projectId }}</td>
+                <td>Trainee #{{ b.requestedBy }}</td>
+                <td>{{ b.bookingDate | date:'mediumDate' }}</td>
+                <td>{{ b.fromTime }} - {{ b.toTime }}</td>
+                <td>User #{{ b.approvedBy }}</td>
+                <td>{{ b.approvedOn | date:'medium' }}</td>
+                <td>
+                  <span class="badge" [ngClass]="getStatusClass(b.approvalStatus)">
+                    {{ b.approvalStatus }}
+                  </span>
+                </td>
+              </tr>
+              <tr *ngIf="historyBookingsList.length === 0">
+                <td colspan="9" class="text-center py-8">
+                  <p>No historical booking logs recorded.</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- MODAL A: CREATE EQUIPMENT MASTER (CATEGORY) -->
+  <div class="modal-backdrop" *ngIf="showCreateMasterModal">
+    <div class="modal-content" style="max-width: 520px;">
+      <button class="modal-close" (click)="closeCreateMasterModal()">&times;</button>
+      <div class="modal-header">
+        <h2 class="modal-title">Create Equipment Category</h2>
+        <p class="modal-subtitle">Define a new equipment master class in the lab catalog.</p>
+      </div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: var(--sp-4);">
+        <div class="form-group">
+          <label>Equipment Code <span class="required">*</span></label>
+          <input class="form-control" [(ngModel)]="newMasterForm.equipmentCode" placeholder="e.g. ARDUINO-UNO" />
+        </div>
+        <div class="form-group">
+          <label>Equipment Name <span class="required">*</span></label>
+          <input class="form-control" [(ngModel)]="newMasterForm.equipmentName" placeholder="e.g. Arduino Uno R3 Board" />
+        </div>
+        <div class="form-group">
+          <label>Equipment Type <span class="required">*</span></label>
+          <input class="form-control" [(ngModel)]="newMasterForm.equipmentType" placeholder="e.g. Microcontroller" />
+        </div>
+        <div class="form-group">
+          <label>Make/Brand <span class="required">*</span></label>
+          <input class="form-control" [(ngModel)]="newMasterForm.make" placeholder="e.g. Arduino Inc." />
+        </div>
+        <div class="form-group">
+          <label>Lab Assignment <span class="required">*</span></label>
+          <input class="form-control" [(ngModel)]="newMasterForm.lab" placeholder="e.g. IoT and Embedded Lab" />
+        </div>
+        <div class="form-row">
+          <div class="form-group col">
+            <label>Cost ($) <span class="required">*</span></label>
+            <input type="number" class="form-control" [(ngModel)]="newMasterForm.cost" placeholder="0.00" />
+          </div>
+          <div class="form-group col">
+            <label>Catalog Status</label>
+            <select class="form-control" [(ngModel)]="newMasterForm.status">
+              <option value="Active">Active</option>
+              <option value="Suspended">Suspended</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Specification Details</label>
+          <textarea class="form-control" rows="2" [(ngModel)]="newMasterForm.specification" placeholder="Technical specs..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Remarks</label>
+          <input class="form-control" [(ngModel)]="newMasterForm.remarks" placeholder="General remarks..." />
+        </div>
+      </div>
+      <div class="modal-footer modal-footer--right">
+        <button class="btn btn--outline" (click)="closeCreateMasterModal()">Cancel</button>
+        <button class="btn btn--primary" (click)="submitCreateMaster()">Create Catalog Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL B: CREATE SPECIFIC EQUIPMENT UNIT (ITEM) -->
+  <div class="modal-backdrop" *ngIf="showCreateUnitModal">
+    <div class="modal-content" style="max-width: 520px;">
+      <button class="modal-close" (click)="closeCreateUnitModal()">&times;</button>
+      <div class="modal-header">
+        <h2 class="modal-title">Register Physical Equipment Unit</h2>
+        <p class="modal-subtitle">Add a specific physical item associated with a catalog category.</p>
+      </div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: var(--sp-4);">
+        <div class="form-group">
+          <label>Select Category Type <span class="required">*</span></label>
+          <select class="form-control" [(ngModel)]="newEquipmentForm.equipmentMasterId">
+            <option value="">— Select Category —</option>
+            <option *ngFor="let m of equipmentMasters" [value]="m.equipmentMasterId">
+              {{ m.equipmentName }} (Code: {{ m.equipmentCode }})
+            </option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Asset Code / Tag <span class="required">*</span></label>
+          <input class="form-control" [(ngModel)]="newEquipmentForm.assetCode" placeholder="e.g. AST-ARD-021" />
+        </div>
+        <div class="form-group">
+          <label>Serial Number <span class="required">*</span></label>
+          <input class="form-control" [(ngModel)]="newEquipmentForm.serialNumber" placeholder="e.g. SN-ARD991-002" />
+        </div>
+        <div class="form-group">
+          <label>Lab Location <span class="required">*</span></label>
+          <input class="form-control" [(ngModel)]="newEquipmentForm.location" placeholder="e.g. IoT Shelf A, Room 201" />
+        </div>
+        <div class="form-group">
+          <label>Purchase Date <span class="required">*</span></label>
+          <input type="date" class="form-control" [(ngModel)]="newEquipmentForm.purchaseDate" />
+        </div>
+        <div class="form-group">
+          <label>Remarks / Notes</label>
+          <textarea class="form-control" rows="2" [(ngModel)]="newEquipmentForm.remarks" placeholder="Optional comments..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer modal-footer--right">
+        <button class="btn btn--outline" (click)="closeCreateUnitModal()">Cancel</button>
+        <button class="btn btn--primary" (click)="submitCreateUnit()">Register Physical Unit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL C: BULK UPLOAD EXCEL -->
+  <div class="modal-backdrop" *ngIf="showBulkUploadModal">
+    <div class="modal-content" style="max-width: 480px;">
+      <button class="modal-close" (click)="closeBulkUploadModal()">&times;</button>
+      <div class="modal-header">
+        <h2 class="modal-title">Bulk Import Equipment via Excel</h2>
+        <p class="modal-subtitle">Upload an .xlsx file conforming to the template headers.</p>
+      </div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: var(--sp-4);">
+        <div class="form-group" style="border: 2px dashed var(--clr-gray-300); padding: 30px; border-radius: 12px; text-align: center; background-color: var(--clr-gray-50);">
+          <i class="fas fa-file-excel" style="font-size: 3rem; color: var(--clr-gray-400); margin-bottom: 12px; display: block;"></i>
+          <span style="font-size: 0.9rem; color: var(--clr-gray-600); display: block; margin-bottom: 8px;">Select spreadsheet file to parse</span>
+          <input type="file" accept=".xlsx" (change)="onFileSelected($event)" style="font-size: 0.8rem;" />
+        </div>
+        <div *ngIf="selectedUploadFile" style="background-color: #f0fdf4; border: 1px solid #bbf7d0; padding: 12px; border-radius: 8px; font-size: 0.85rem; color: #166534;">
+          Selected file: <strong>{{ selectedUploadFile.name }}</strong> ({{ selectedUploadFile.size | number }} bytes)
+        </div>
+        <div *ngIf="bulkUploadErrors.length > 0" style="background-color: #fef2f2; border: 1px solid #fecaca; padding: 16px; border-radius: 10px; font-size: 0.85rem; max-height: 150px; overflow-y: auto;">
+          <h4 style="color: #991b1b; margin-top: 0; margin-bottom: 6px;">Parsing Errors / Warnings:</h4>
+          <ul style="padding-left: 18px; margin: 0; color: #991b1b;">
+            <li *ngFor="let err of bulkUploadErrors">{{ err }}</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer modal-footer--right">
+        <button class="btn btn--outline" (click)="closeBulkUploadModal()">Cancel</button>
+        <button class="btn btn--primary" (click)="submitBulkUpload()" [disabled]="!selectedUploadFile">Start Import</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rejection Details Input Modal overlay -->
+  <div class="modal-backdrop" *ngIf="showRejectionModal">
+    <div class="modal-content" style="max-width: 480px;">
+      <button class="modal-close" (click)="closeRejectionModal()">&times;</button>
+      <div class="modal-header">
+        <h2 class="modal-title">Reject Booking Request</h2>
+        <p class="modal-subtitle">Provide a reason for rejecting request #{{ selectedBooking?.bookingId }}</p>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Reason for Rejection <span class="required">*</span></label>
+          <textarea class="form-control" rows="4" [(ngModel)]="rejectionReason" placeholder="Enter comments or reason for rejection..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer modal-footer--right">
+        <button class="btn btn--outline" (click)="closeRejectionModal()">Cancel</button>
+        <button class="btn btn--danger" (click)="submitRejection()" style="background-color: var(--clr-cancelled); border-color: var(--clr-cancelled);">Reject Booking</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Info Sheet Details Modal -->
+  <div class="modal-backdrop" *ngIf="selectedBooking && !showRejectionModal">
+    <div class="modal-content" style="max-width: 600px;">
+      <button class="modal-close" (click)="closeBookingDetails()">&times;</button>
+      <div class="modal-header">
+        <h2 class="modal-title">Booking Request Details</h2>
+        <p class="modal-subtitle">Booking ID: #{{ selectedBooking.bookingId }}</p>
+      </div>
+      <div class="modal-body">
+        <div class="approval-request-content">
+          <div class="request-main" style="width: 100%">
+            <div class="request-info-grid">
+              <div class="req-label">Asset Code</div>
+              <div class="req-value"><strong>{{ selectedBooking.assetCode }}</strong> (Unit #{{ selectedBooking.equipmentId }})</div>
+              
+              <div class="req-label">Requested By</div>
+              <div class="req-value">Trainee #{{ selectedBooking.requestedBy }}</div>
+              
+              <div class="req-label">Project ID</div>
+              <div class="req-value">Project #{{ selectedBooking.projectId }}</div>
+              
+              <div class="req-label">Booking Date</div>
+              <div class="req-value">{{ selectedBooking.bookingDate | date:'fullDate' }}</div>
+              
+              <div class="req-label">Time Slot</div>
+              <div class="req-value">{{ selectedBooking.fromTime }} - {{ selectedBooking.toTime }}</div>
+              
+              <div class="req-label">Status</div>
+              <div class="req-value">
+                <span class="badge" [ngClass]="getStatusClass(selectedBooking.approvalStatus)">
+                  {{ selectedBooking.approvalStatus }}
+                </span>
+              </div>
+            </div>
+            
+            <div class="notes-box">
+              <div class="notes-title">Purpose</div>
+              <div class="notes-text">{{ selectedBooking.purpose }}</div>
+            </div>
+
+            <div class="notes-box" *ngIf="selectedBooking.remarks">
+              <div class="notes-title">Remarks / Comments</div>
+              <div class="notes-text">{{ selectedBooking.remarks }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer modal-footer--right">
+        <button class="btn btn--outline" (click)="closeBookingDetails()">Close</button>
+        <ng-container *ngIf="selectedBooking.approvalStatus.toLowerCase() === 'pending'">
+          <button class="btn btn--danger" (click)="openRejectionModal(selectedBooking)">Reject</button>
+          <button class="btn btn--success" (click)="approveBooking(selectedBooking.bookingId)">Approve</button>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,787 @@
+<section class="stage-tracker-shell">
+  <div class="stage-page-header">
+    <button
+      type="button"
+      class="back-button"
+      (click)="goBack()"
+    >
+      <i
+        class="fa-solid fa-arrow-left"
+        aria-hidden="true"
+      ></i>
+
+      <span>Back to Project</span>
+    </button>
+
+    <div
+      class="stage-tabs"
+      role="tablist"
+      aria-label="Stage tracker sections"
+    >
+      <button
+        type="button"
+        class="stage-tab"
+        role="tab"
+        [class.active]="activeTab === 'timeline-info'"
+        [attr.aria-selected]="activeTab === 'timeline-info'"
+        (click)="switchStageTab('timeline-info')"
+      >
+        <i
+          class="fa-solid fa-diagram-project"
+          aria-hidden="true"
+        ></i>
+
+        <span>Stage Timeline &amp; Info</span>
+      </button>
+
+      <button
+        type="button"
+        class="stage-tab"
+        role="tab"
+        [class.active]="activeTab === 'submission'"
+        [attr.aria-selected]="activeTab === 'submission'"
+        (click)="switchStageTab('submission')"
+      >
+        <i
+          class="fa-solid fa-file-arrow-up"
+          aria-hidden="true"
+        ></i>
+
+        <span>Current Submission</span>
+      </button>
+
+      <button
+        type="button"
+        class="stage-tab"
+        role="tab"
+        [class.active]="activeTab === 'history'"
+        [attr.aria-selected]="activeTab === 'history'"
+        (click)="switchStageTab('history')"
+      >
+        <i
+          class="fa-solid fa-clock-rotate-left"
+          aria-hidden="true"
+        ></i>
+
+        <span>Version History</span>
+      </button>
+    </div>
+  </div>
+
+  @if (loadErrorMessage) {
+    <div
+      class="file-error-message"
+      role="alert"
+    >
+      <i
+        class="fa-solid fa-triangle-exclamation"
+        aria-hidden="true"
+      ></i>
+
+      <span>{{ loadErrorMessage }}</span>
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="retryLoad()"
+      >
+        Retry
+      </button>
+    </div>
+  }
+
+  @if (activeTab === 'timeline-info') {
+    <div class="stage-layout">
+      <article class="stage-card timeline-card">
+        <div class="card-header">
+          <h2>Stage Timeline</h2>
+
+          <p>
+            Track your project progress through all
+            {{ displayStages.length }} stages
+          </p>
+        </div>
+
+        <div class="timeline-list">
+          @for (
+            stage of displayStages;
+            track stage.number;
+            let isLast = $last
+          ) {
+            <div
+              class="timeline-item-wrapper"
+              [class.expanded]="stage.number === selectedStageNumber"
+            >
+              <button
+                type="button"
+                class="timeline-item"
+                [class.selected]="
+                  stage.number === selectedStageNumber
+                "
+                [class.completed]="isCompleted(stage.status)"
+                [class.current]="isCurrent(stage.status)"
+                [class.locked]="isLocked(stage.status)"
+                [attr.aria-current]="
+                  stage.number === selectedStageNumber
+                    ? 'step'
+                    : null
+                "
+                [attr.aria-label]="
+                  'Stage ' +
+                  stage.number +
+                  ': ' +
+                  stage.name +
+                  '. Status: ' +
+                  getStatusLabel(stage.status)
+                "
+                (click)="selectStage(stage.number)"
+              >
+                <span class="timeline-indicator">
+                  <span class="timeline-circle">
+                    @if (isCompleted(stage.status)) {
+                      <i
+                        class="fa-solid fa-check"
+                        aria-hidden="true"
+                      ></i>
+                    } @else if (isLocked(stage.status)) {
+                      <i
+                        class="fa-solid fa-lock"
+                        aria-hidden="true"
+                      ></i>
+                    } @else {
+                      {{ stage.number }}
+                    }
+                  </span>
+
+                  @if (!isLast) {
+                    <span class="timeline-line"></span>
+                  }
+                </span>
+
+                <span class="timeline-details">
+                  <span class="timeline-copy">
+                    <strong class="timeline-name">
+                      {{ stage.number }}. {{ stage.name }}
+                    </strong>
+
+                    <span class="timeline-description">
+                      {{ stage.summary }}
+                    </span>
+                  </span>
+
+                  <span class="timeline-meta-right">
+                    <span
+                      class="status-label"
+                      [class.completed]="isCompleted(stage.status)"
+                      [class.current]="isCurrent(stage.status)"
+                      [class.locked]="isLocked(stage.status)"
+                    >
+                      {{ getStatusLabel(stage.status) }}
+                    </span>
+                    <i
+                      class="fa-solid fa-chevron-down expand-chevron"
+                      [class.expanded]="stage.number === selectedStageNumber"
+                      aria-hidden="true"
+                    ></i>
+                  </span>
+                </span>
+              </button>
+
+              <!-- INTERACTIVE SLIDE-DOWN ACCORDION DRAWER -->
+              <div
+                class="stage-accordion-drawer"
+                [class.open]="stage.number === selectedStageNumber"
+              >
+                <div class="drawer-inner">
+                  <div class="drawer-header">
+                    <div class="drawer-title-group">
+                      <h4>{{ stage.name }}</h4>
+                      <p class="drawer-summary-text">{{ stage.summary }}</p>
+                    </div>
+
+                    <span
+                      class="drawer-badge"
+                      [class.completed]="isCompleted(stage.status)"
+                      [class.current]="isCurrent(stage.status)"
+                      [class.locked]="isLocked(stage.status)"
+                    >
+                      <i
+                        [class]="
+                          isCompleted(stage.status)
+                            ? 'fa-solid fa-check-circle'
+                            : isCurrent(stage.status)
+                            ? 'fa-solid fa-spinner fa-spin-pulse'
+                            : 'fa-solid fa-lock'
+                        "
+                        aria-hidden="true"
+                      ></i>
+                      {{ getStatusLabel(stage.status) }}
+                    </span>
+                  </div>
+
+                  <div class="drawer-metrics-grid">
+                    <div class="metric-pill">
+                      <i class="fa-regular fa-calendar-plus" aria-hidden="true"></i>
+                      <div class="metric-info">
+                        <span class="metric-label">Start Date</span>
+                        <strong class="metric-value">{{ stage.startDate }}</strong>
+                      </div>
+                    </div>
+
+                    <div class="metric-pill">
+                      <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+                      <div class="metric-info">
+                        <span class="metric-label">End Date</span>
+                        <strong class="metric-value">{{ stage.endDate }}</strong>
+                      </div>
+                    </div>
+
+                    <div class="metric-pill highlight">
+                      <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                      <div class="metric-info">
+                        <span class="metric-label">Days Remaining</span>
+                        <strong class="metric-value badge-remaining">
+                          {{ getDaysRemainingLabel(stage.daysRemaining) }}
+                        </strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  @if (stage.tasks && stage.tasks.length > 0) {
+                    <div class="drawer-tasks">
+                      <h5>
+                        <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+                        <span>Stage Requirements Checklist</span>
+                      </h5>
+                      <ul class="task-checklist">
+                        @for (task of stage.tasks; track task) {
+                          <li>
+                            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                            <span>{{ task }}</span>
+                          </li>
+                        }
+                      </ul>
+                    </div>
+                  }
+
+                  <div class="drawer-actions">
+                    <button
+                      type="button"
+                      class="drawer-action-btn primary"
+                      (click)="switchStageTab('submission'); $event.stopPropagation()"
+                    >
+                      <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i>
+                      <span>Open Stage Submission</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="drawer-action-btn secondary"
+                      (click)="switchStageTab('history'); $event.stopPropagation()"
+                    >
+                      <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+                      <span>View History Log</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </article>
+
+      <article class="stage-card information-card">
+        <div class="section-heading">
+          <span
+            class="heading-icon"
+            aria-hidden="true"
+          >
+            <i class="fa-solid fa-circle-info"></i>
+          </span>
+
+          <h2>Stage Information</h2>
+        </div>
+
+        <div class="stage-summary">
+          <div class="stage-summary-copy">
+            <h3>{{ selectedStage.name }}</h3>
+
+            <div class="summary-badges">
+              <span class="stage-count-badge">
+                Stage {{ selectedStage.number }} of
+                {{ displayStages.length }}
+              </span>
+
+              <span
+                class="stage-status-badge"
+                [class.completed]="
+                  isCompleted(selectedStage.status)
+                "
+                [class.current]="
+                  isCurrent(selectedStage.status)
+                "
+                [class.locked]="
+                  isLocked(selectedStage.status)
+                "
+              >
+                {{ getStatusLabel(selectedStage.status) }}
+              </span>
+            </div>
+
+            <p>{{ selectedStage.summary }}</p>
+          </div>
+
+          <div
+            class="summary-icon"
+            aria-hidden="true"
+          >
+            <i class="fa-solid fa-clipboard-list"></i>
+          </div>
+        </div>
+
+        <div class="information-list">
+          <div class="information-row">
+            <span class="information-label">
+              <i
+                class="fa-solid fa-hashtag"
+                aria-hidden="true"
+              ></i>
+
+              <span>Stage Number</span>
+            </span>
+
+            <strong>{{ selectedStage.number }}</strong>
+          </div>
+
+          <div class="information-row">
+            <span class="information-label">
+              <i
+                class="fa-solid fa-font"
+                aria-hidden="true"
+              ></i>
+
+              <span>Stage Name</span>
+            </span>
+
+            <strong>{{ selectedStage.name }}</strong>
+          </div>
+
+          <div class="information-row">
+            <span class="information-label">
+              <i
+                class="fa-solid fa-circle-info"
+                aria-hidden="true"
+              ></i>
+
+              <span>Stage Status</span>
+            </span>
+
+            <strong
+              class="information-status"
+              [class.completed]="
+                isCompleted(selectedStage.status)
+              "
+              [class.current]="
+                isCurrent(selectedStage.status)
+              "
+              [class.locked]="
+                isLocked(selectedStage.status)
+              "
+            >
+              {{ getStatusLabel(selectedStage.status) }}
+            </strong>
+          </div>
+
+          <div class="information-row">
+            <span class="information-label">
+              <i
+                class="fa-regular fa-calendar-plus"
+                aria-hidden="true"
+              ></i>
+
+              <span>Stage Start Date</span>
+            </span>
+
+            <strong>{{ selectedStage.startDate }}</strong>
+          </div>
+
+          <div class="information-row">
+            <span class="information-label">
+              <i
+                class="fa-regular fa-calendar-check"
+                aria-hidden="true"
+              ></i>
+
+              <span>Stage End Date</span>
+            </span>
+
+            <strong>{{ selectedStage.endDate }}</strong>
+          </div>
+
+          <div class="information-row">
+            <span class="information-label">
+              <i
+                class="fa-regular fa-clock"
+                aria-hidden="true"
+              ></i>
+
+              <span>Days Remaining</span>
+            </span>
+
+            <strong
+              class="days-remaining"
+              [class.current]="
+                isCurrent(selectedStage.status)
+              "
+            >
+              {{
+                getDaysRemainingLabel(
+                  selectedStage.daysRemaining
+                )
+              }}
+            </strong>
+          </div>
+        </div>
+
+        @if (selectedStage.tasks.length > 0) {
+          <div class="tasks-card">
+            <h3>What you need to do</h3>
+
+            <ul>
+              @for (
+                task of selectedStage.tasks;
+                track task
+              ) {
+                <li>
+                  <span>{{ task }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </article>
+    </div>
+  }
+
+  @if (activeTab === 'submission') {
+    <article class="stage-card submission-card">
+      <div class="section-heading">
+        <span
+          class="heading-icon"
+          aria-hidden="true"
+        >
+          <i class="fa-solid fa-file-arrow-up"></i>
+        </span>
+
+        <h2>Current Submission</h2>
+      </div>
+
+      <div class="submission-overview">
+        <div>
+          <span>Selected Stage</span>
+
+          <strong>
+            Stage {{ selectedStage.number }}:
+            {{ selectedStage.name }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Stage Status</span>
+
+          <strong>
+            {{ getStatusLabel(selectedStage.status) }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Submission Status</span>
+
+          <strong>{{ submissionStatus }}</strong>
+        </div>
+      </div>
+
+      @if (!isSubmissionAllowed) {
+        <div class="locked-message">
+          <i
+            class="fa-solid fa-lock"
+            aria-hidden="true"
+          ></i>
+
+          <span>
+            Submission is available only for the active
+            in-progress stage.
+          </span>
+        </div>
+      }
+
+      <div class="upload-layout">
+        <section class="upload-section">
+          <h3>Upload Documents</h3>
+
+          <div
+            class="upload-zone"
+            [class.disabled]="!isSubmissionAllowed"
+          >
+            <div
+              class="upload-icon"
+              aria-hidden="true"
+            >
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+
+            <strong>Select files to upload</strong>
+
+            <p>
+              PDF, Word, PowerPoint, images, ZIP or RAR.
+              Maximum 10 MB per file.
+            </p>
+
+            <button
+              type="button"
+              class="browse-button"
+              [disabled]="!isSubmissionAllowed || isSubmitting"
+              (click)="openFileBrowser()"
+            >
+              Browse Files
+            </button>
+
+            <input
+              #stageFileInput
+              class="hidden-file-input"
+              type="file"
+              multiple
+              accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg,.webp,.zip,.rar"
+              (change)="onFilesSelected(stageFileInput)"
+            />
+          </div>
+
+          @if (fileErrorMessage) {
+            <div
+              class="file-error-message"
+              role="alert"
+            >
+              <i
+                class="fa-solid fa-triangle-exclamation"
+                aria-hidden="true"
+              ></i>
+
+              <span>{{ fileErrorMessage }}</span>
+            </div>
+          }
+
+          @if (uploadedFiles.length > 0) {
+            <div class="uploaded-files">
+              @for (
+                file of uploadedFiles;
+                track file.id
+              ) {
+                <div class="uploaded-file">
+                  <span
+                    [class]="getFileIconClass(file.name)"
+                    aria-hidden="true"
+                  >
+                    <i class="fa-solid fa-file"></i>
+                  </span>
+
+                  <div class="file-details">
+                    <strong [title]="file.name">
+                      {{ file.name }}
+                    </strong>
+
+                    <small>{{ file.sizeLabel }}</small>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="remove-file-button"
+                    [disabled]="isSubmitting"
+                    [attr.aria-label]="
+                      'Remove ' + file.name
+                    "
+                    (click)="removeUploadedFile(file.id)"
+                  >
+                    <i
+                      class="fa-solid fa-xmark"
+                      aria-hidden="true"
+                    ></i>
+                  </button>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="no-files-message">
+              No files have been selected.
+            </div>
+          }
+        </section>
+
+        <aside class="guidelines-card">
+          <h3>Submission Guidelines</h3>
+
+          <ul>
+            <li>Upload all required stage documents.</li>
+            <li>Maximum file size is 10 MB per file.</li>
+            <li>Use clear and meaningful file names.</li>
+            <li>Duplicate files are ignored.</li>
+            <li>
+              Submission is allowed only for the active stage.
+            </li>
+          </ul>
+        </aside>
+      </div>
+
+      <div class="submission-actions">
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="isSubmitting"
+          (click)="resetSubmissionForm()"
+        >
+          Reset
+        </button>
+
+        <button
+          type="button"
+          class="primary-button"
+          [disabled]="
+            !isSubmissionAllowed ||
+            uploadedFiles.length === 0 ||
+            isSubmitting
+          "
+          (click)="submitStageWork()"
+        >
+          @if (isSubmitting) {
+            <i
+              class="fa-solid fa-spinner fa-spin"
+              aria-hidden="true"
+            ></i>
+
+            <span>Submitting...</span>
+          } @else {
+            <i
+              class="fa-solid fa-paper-plane"
+              aria-hidden="true"
+            ></i>
+
+            <span>Submit for Review</span>
+          }
+        </button>
+      </div>
+    </article>
+  }
+
+  @if (activeTab === 'history') {
+    <article class="stage-card history-card">
+      <div class="section-heading">
+        <span
+          class="heading-icon"
+          aria-hidden="true"
+        >
+          <i class="fa-solid fa-clock-rotate-left"></i>
+        </span>
+
+        <div>
+          <h2>Version History</h2>
+
+          <p>
+            Submission history for
+            {{ selectedStage.name }}.
+          </p>
+        </div>
+      </div>
+
+      @if (isLoadingHistory) {
+        <div class="empty-history">
+          <i
+            class="fa-solid fa-spinner fa-spin"
+            aria-hidden="true"
+          ></i>
+
+          <h3>Loading submission history</h3>
+        </div>
+      } @else if (selectedStageHistory.length > 0) {
+        <div class="history-list">
+          @for (
+            item of selectedStageHistory;
+            track item.id
+          ) {
+            <section class="history-entry">
+              <div class="history-entry-header">
+                <div>
+                  <h3>
+                    Version {{ getVersionLabel(item.version) }}
+                  </h3>
+
+                  <p>
+                    Submitted on {{ item.submittedOn }}
+                  </p>
+                </div>
+
+                <span
+                  [class]="
+                    getHistoryStatusClass(item.status)
+                  "
+                >
+                  {{ getHistoryStatusLabel(item.status) }}
+                </span>
+              </div>
+
+              <div class="history-content">
+                <strong>Submitted Files</strong>
+
+                <div class="history-files">
+                  @for (
+                    file of item.files;
+                    track file.id || file.name
+                  ) {
+                    <div class="history-file">
+                      <i
+                        class="fa-solid fa-file"
+                        aria-hidden="true"
+                      ></i>
+
+                      <span>
+                        <strong [title]="file.name">
+                          {{ file.name }}
+                        </strong>
+
+                        <small>{{ file.size }}</small>
+                      </span>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              @if (item.facultyRemarks) {
+                <div class="faculty-feedback">
+                  <strong>Faculty Review</strong>
+
+                  <p>{{ item.facultyRemarks }}</p>
+
+                  @if (item.reviewedOn) {
+                    <small>
+                      Reviewed on {{ item.reviewedOn }}
+                    </small>
+                  }
+                </div>
+              }
+            </section>
+          }
+        </div>
+      } @else {
+        <div class="empty-history">
+          <i
+            class="fa-solid fa-clock-rotate-left"
+            aria-hidden="true"
+          ></i>
+
+          <h3>No submission history</h3>
+
+          <p>
+            No submissions are available for this stage.
+          </p>
+        </div>
+      }
+    </article>
+  }
+</section>

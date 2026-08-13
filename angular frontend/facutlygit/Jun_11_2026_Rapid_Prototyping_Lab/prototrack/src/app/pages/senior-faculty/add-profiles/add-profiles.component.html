@@ -1,0 +1,1310 @@
+<div class="add-profiles-page">
+  <input
+    #excelFileInput
+    type="file"
+    id="excelFileInput"
+    hidden
+    accept=".xlsx"
+    (change)="onExcelSelected($event)"
+  />
+
+  <section class="page-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 800; color: #1e1b4b;">Add Profiles</h2>
+      <p style="margin: 4px 0 0; font-size: 0.9rem; color: #64748b;">Add trainees or faculty to the lab database individually or via bulk upload.</p>
+    </div>
+
+    <div style="display: flex; gap: 12px; align-items: center;">
+      <button type="button" class="btn btn-secondary" (click)="openCreateBatchModal()" style="display: inline-flex; align-items: center; gap: 8px; font-weight: 700; background: #ffffff; color: #4338ca; border: 1.5px solid #c7d2fe; padding: 10px 18px; border-radius: 10px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+        <span>➕ Create New Batch</span>
+      </button>
+
+      <button type="button" class="btn btn-primary" (click)="openBulkUploadModal()" style="display: inline-flex; align-items: center; gap: 8px; font-weight: 700; background: linear-gradient(135deg, #4f46e5, #4338ca); color: white; padding: 10px 20px; border-radius: 10px; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(79,70,229,0.25);">
+        <span>📥 Bulk Upload Users</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="add-profiles-content">
+    <div class="profiles-container-grid">
+
+      <!-- Form Card -->
+      <div class="form-card">
+
+        <!-- Tabs -->
+        <div class="tabs-nav">
+          <button
+            type="button"
+            class="tab-btn"
+            [class.active]="activeTab === 'trainee'"
+            [disabled]="isSaving || isUploading"
+            (click)="changeTab('trainee')"
+          >
+            <span class="tab-icon">👤</span>
+            <span>Add Trainee</span>
+          </button>
+
+          <button
+            type="button"
+            class="tab-btn"
+            [class.active]="activeTab === 'faculty'"
+            [disabled]="isSaving || isUploading"
+            (click)="changeTab('faculty')"
+          >
+            <span class="tab-icon">🖥</span>
+            <span>Add Faculty</span>
+          </button>
+        </div>
+
+        <!-- Loading Message -->
+        <div
+          class="form-status-message"
+          *ngIf="isLoadingMasterData"
+        >
+          Loading roles and batches...
+        </div>
+
+        <!-- Master Data Error -->
+        <div
+          class="form-status-message error-msg"
+          *ngIf="masterDataError && !isLoadingMasterData"
+        >
+          <span>{{ masterDataError }}</span>
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="reloadMasterData()"
+          >
+            Retry
+          </button>
+        </div>
+
+        <!-- ===================================== -->
+        <!-- TRAINEE FORM -->
+        <!-- ===================================== -->
+
+        <form
+          *ngIf="activeTab === 'trainee'"
+          [formGroup]="traineeForm"
+          (ngSubmit)="saveDetails()"
+          novalidate
+        >
+          <div class="form-fields-container tab-content active">
+            <h3 class="form-section-title">
+              <span class="section-icon">👤</span>
+              Trainee Information
+            </h3>
+
+            <div class="form-grid">
+
+              <!-- Trainee ID -->
+              <div class="form-group">
+                <label for="traineeId">
+                  Trainee ID
+                  <span class="optional-text">(Optional)</span>
+                </label>
+
+                <input
+                  id="traineeId"
+                  type="text"
+                  formControlName="traineeId"
+                  placeholder="Enter trainee ID"
+                  maxlength="30"
+                  [class.error]="
+                    isInvalid(traineeForm, 'traineeId')
+                  "
+                />
+
+                <span
+                  class="error-msg"
+                  *ngIf="isInvalid(traineeForm, 'traineeId')"
+                >
+                  {{ getError(traineeForm, 'traineeId') }}
+                </span>
+              </div>
+
+              <!-- Trainee Name -->
+              <div class="form-group">
+                <label for="traineeName">
+                  Full Name
+                  <span class="required">*</span>
+                </label>
+
+                <input
+                  id="traineeName"
+                  type="text"
+                  formControlName="traineeName"
+                  placeholder="Enter full name"
+                  maxlength="100"
+                  autocomplete="name"
+                  [class.error]="
+                    isInvalid(traineeForm, 'traineeName')
+                  "
+                />
+
+                <span
+                  class="error-msg"
+                  *ngIf="isInvalid(traineeForm, 'traineeName')"
+                >
+                  {{ getError(traineeForm, 'traineeName') }}
+                </span>
+              </div>
+
+              <!-- Trainee Email -->
+              <div class="form-group">
+                <label for="traineeEmail">
+                  Email
+                  <span class="required">*</span>
+                </label>
+
+                <input
+                  id="traineeEmail"
+                  type="email"
+                  formControlName="traineeEmail"
+                  placeholder="Enter email address"
+                  maxlength="150"
+                  autocomplete="email"
+                  [class.error]="
+                    isInvalid(traineeForm, 'traineeEmail')
+                  "
+                />
+
+                <span
+                  class="error-msg"
+                  *ngIf="isInvalid(traineeForm, 'traineeEmail')"
+                >
+                  {{ getError(traineeForm, 'traineeEmail') }}
+                </span>
+              </div>
+
+              <!-- Trainee Batch -->
+              <div class="form-group">
+                <label for="traineeBatchId">
+                  Batch
+                  <span class="required">*</span>
+                </label>
+
+                <select
+                  id="traineeBatchId"
+                  formControlName="traineeBatchId"
+                  [class.error]="
+                    isInvalid(traineeForm, 'traineeBatchId')
+                  "
+                >
+                  <option [ngValue]="null">Select Batch</option>
+
+                  <option
+                    *ngFor="
+                      let batch of batches;
+                      trackBy: trackByBatchId
+                    "
+                    [ngValue]="batch.batchId"
+                  >
+                    {{ batch.batchName }}
+                  </option>
+                </select>
+
+                <span
+                  class="error-msg"
+                  *ngIf="
+                    isInvalid(traineeForm, 'traineeBatchId')
+                  "
+                >
+                  {{ getError(traineeForm, 'traineeBatchId') }}
+                </span>
+
+                <span
+                  class="error-msg"
+                  *ngIf="
+                    !isLoadingMasterData &&
+                    !masterDataError &&
+                    batches.length === 0
+                  "
+                >
+                  No batches are available.
+                </span>
+              </div>
+
+              <!-- Trainee Year -->
+              <div class="form-group">
+                <label for="traineeYear">
+                  Year
+                  <span class="required">*</span>
+                </label>
+
+                <input
+                  id="traineeYear"
+                  type="text"
+                  formControlName="traineeYear"
+                  placeholder="Enter 4-digit year"
+                  inputmode="numeric"
+                  maxlength="4"
+                  autocomplete="off"
+                  (input)="allowOnlyFourDigits($event)"
+                  [class.error]="isInvalid(traineeForm, 'traineeYear')"
+                />
+
+                <span
+                  class="error-msg"
+                  *ngIf="isInvalid(traineeForm, 'traineeYear')"
+                >
+                  {{ getError(traineeForm, 'traineeYear') }}
+                </span>
+              </div>
+
+              <!-- Trainee Phone -->
+              <div class="form-group">
+                <label for="traineePhone">
+                  Mobile Number
+                  <span class="required">*</span>
+                </label>
+
+                <input
+                  id="traineePhone"
+                  type="tel"
+                  formControlName="traineePhone"
+                  placeholder="Enter 10-digit mobile number"
+                  maxlength="10"
+                  inputmode="numeric"
+                  autocomplete="tel"
+                  [class.error]="
+                    isInvalid(traineeForm, 'traineePhone')
+                  "
+                />
+
+                <span
+                  class="error-msg"
+                  *ngIf="isInvalid(traineeForm, 'traineePhone')"
+                >
+                  {{ getError(traineeForm, 'traineePhone') }}
+                </span>
+              </div>
+
+              <!-- Trainee DOB -->
+              <div class="form-group">
+                <label for="traineeDob">
+                  Date of Birth
+                  <span class="required">*</span>
+                </label>
+
+                <input
+                  id="traineeDob"
+                  type="date"
+                  formControlName="traineeDob"
+                  [class.error]="
+                    isInvalid(traineeForm, 'traineeDob')
+                  "
+                />
+
+                <span
+                  class="error-msg"
+                  *ngIf="isInvalid(traineeForm, 'traineeDob')"
+                >
+                  {{ getError(traineeForm, 'traineeDob') }}
+                </span>
+              </div>
+
+              <!-- Trainee Gender -->
+              <div class="form-group">
+                <label for="traineeGender">
+                  Gender
+                  <span class="required">*</span>
+                </label>
+
+                <select
+                  id="traineeGender"
+                  formControlName="traineeGender"
+                  [class.error]="
+                    isInvalid(traineeForm, 'traineeGender')
+                  "
+                >
+                  <option value="">Select Gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+
+                <span
+                  class="error-msg"
+                  *ngIf="
+                    isInvalid(traineeForm, 'traineeGender')
+                  "
+                >
+                  {{ getError(traineeForm, 'traineeGender') }}
+                </span>
+              </div>
+
+              <!-- Trainee Password -->
+              <div class="form-group">
+                <label for="traineePassword">
+                  Default Password
+                  <span class="required">*</span>
+                </label>
+
+                <div class="password-input-wrapper">
+                  <input
+                    id="traineePassword"
+                    [type]="
+                      showTraineePassword ? 'text' : 'password'
+                    "
+                    formControlName="traineePassword"
+                    placeholder="Enter default password"
+                    autocomplete="new-password"
+                    [class.error]="
+                      isInvalid(traineeForm, 'traineePassword')
+                    "
+                  />
+
+                  <button
+                    type="button"
+                    class="pwd-toggle"
+                    [attr.aria-label]="
+                      showTraineePassword
+                        ? 'Hide password'
+                        : 'Show password'
+                    "
+                    (click)="
+                      showTraineePassword = !showTraineePassword
+                    "
+                  >
+                    {{ showTraineePassword ? '🙈' : '👁' }}
+                  </button>
+                </div>
+
+                <span
+                  class="error-msg"
+                  *ngIf="
+                    isInvalid(traineeForm, 'traineePassword')
+                  "
+                >
+                  {{ getError(traineeForm, 'traineePassword') }}
+                </span>
+              </div>
+
+              <!-- Trainee Confirm Password -->
+              <div class="form-group">
+                <label for="traineeConfirmPassword">
+                  Confirm Password
+                  <span class="required">*</span>
+                </label>
+
+                <div class="password-input-wrapper">
+                  <input
+                    id="traineeConfirmPassword"
+                    [type]="
+                      showTraineeConfirmPassword
+                        ? 'text'
+                        : 'password'
+                    "
+                    formControlName="traineeConfirmPassword"
+                    placeholder="Confirm default password"
+                    autocomplete="new-password"
+                    [class.error]="
+                      isInvalid(
+                        traineeForm,
+                        'traineeConfirmPassword'
+                      )
+                    "
+                  />
+
+                  <button
+                    type="button"
+                    class="pwd-toggle"
+                    [attr.aria-label]="
+                      showTraineeConfirmPassword
+                        ? 'Hide confirm password'
+                        : 'Show confirm password'
+                    "
+                    (click)="
+                      showTraineeConfirmPassword =
+                        !showTraineeConfirmPassword
+                    "
+                  >
+                    {{ showTraineeConfirmPassword ? '🙈' : '👁' }}
+                  </button>
+                </div>
+
+                <span
+                  class="error-msg"
+                  *ngIf="
+                    isInvalid(
+                      traineeForm,
+                      'traineeConfirmPassword'
+                    )
+                  "
+                >
+                  {{
+                    getError(
+                      traineeForm,
+                      'traineeConfirmPassword'
+                    )
+                  }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Trainee Excel Actions -->
+            <div class="excel-actions-inline">
+              <span class="excel-inline-label">
+                Or upload bulk profiles:
+              </span>
+
+              <div class="excel-inline-buttons">
+                <button
+                  type="button"
+                  class="excel-btn excel-upload-btn"
+                  [disabled]="isUploading || isSaving"
+                  (click)="uploadExcel()"
+                >
+                  {{ isUploading ? 'Uploading...' : 'Upload Excel' }}
+                </button>
+
+                <button
+                  type="button"
+                  class="excel-btn excel-download-btn"
+                  [disabled]="isUploading || isSaving"
+                  (click)="downloadTemplate()"
+                >
+                  Download Template
+                </button>
+              </div>
+
+              <small class="excel-file-note">
+                Only .xlsx files are supported.
+              </small>
+            </div>
+          </div>
+
+          <!-- Save Trainee -->
+          <div class="form-actions-submit">
+            <button
+              type="submit"
+              class="btn btn-primary"
+              [disabled]="
+                isSaving ||
+                isUploading ||
+                isLoadingMasterData ||
+                traineeRoleId === null ||
+                batches.length === 0
+              "
+            >
+              {{
+                isSaving
+                  ? 'Saving Trainee...'
+                  : '💾 Save Trainee'
+              }}
+            </button>
+          </div>
+        </form>
+
+        <!-- ===================================== -->
+        <!-- FACULTY FORM -->
+        <!-- ===================================== -->
+
+        <form
+          *ngIf="activeTab === 'faculty'"
+          [formGroup]="facultyForm"
+          (ngSubmit)="saveDetails()"
+          novalidate
+        >
+          <div class="form-fields-container tab-content active">
+            <h3 class="form-section-title">
+              <span class="section-icon">🖥</span>
+              Faculty Information
+            </h3>
+
+            <div class="form-grid">
+
+              <!-- Faculty ID -->
+              <div class="form-group">
+                <label for="facultyId">
+                  Faculty ID
+                  <span class="optional-text">(Optional)</span>
+                </label>
+
+                <input
+                  id="facultyId"
+                  type="text"
+                  formControlName="facultyId"
+                  placeholder="Enter faculty ID"
+                  maxlength="30"
+                  [class.error]="
+                    isInvalid(facultyForm, 'facultyId')
+                  "
+                />
+
+                <span
+                  class="error-msg"
+                  *ngIf="isInvalid(facultyForm, 'facultyId')"
+                >
+                  {{ getError(facultyForm, 'facultyId') }}
+                </span>
+              </div>
+
+              <!-- Faculty Name -->
+              <div class="form-group">
+                <label for="facultyName">
+                  Full Name
+                  <span class="required">*</span>
+                </label>
+
+                <input
+                  id="facultyName"
+                  type="text"
+                  formControlName="facultyName"
+                  placeholder="Enter full name"
+                  maxlength="100"
+                  autocomplete="name"
+                  [class.error]="
+                    isInvalid(facultyForm, 'facultyName')
+                  "
+                />
+
+                <span
+                  class="error-msg"
+                  *ngIf="isInvalid(facultyForm, 'facultyName')"
+                >
+                  {{ getError(facultyForm, 'facultyName') }}
+                </span>
+              </div>
+
+              <!-- Faculty Email -->
+              <div class="form-group">
+                <label for="facultyEmail">
+                  Email
+                  <span class="required">*</span>
+                </label>
+
+                <input
+                  id="facultyEmail"
+                  type="email"
+                  formControlName="facultyEmail"
+                  placeholder="Enter email address"
+                  maxlength="150"
+                  autocomplete="email"
+                  [class.error]="
+                    isInvalid(facultyForm, 'facultyEmail')
+                  "
+                />
+
+                <span
+                  class="error-msg"
+                  *ngIf="isInvalid(facultyForm, 'facultyEmail')"
+                >
+                  {{ getError(facultyForm, 'facultyEmail') }}
+                </span>
+              </div>
+
+              <!-- Faculty Phone -->
+              <div class="form-group">
+                <label for="facultyPhone">
+                  Mobile Number
+                  <span class="required">*</span>
+                </label>
+
+                <input
+                  id="facultyPhone"
+                  type="tel"
+                  formControlName="facultyPhone"
+                  placeholder="Enter 10-digit mobile number"
+                  maxlength="10"
+                  inputmode="numeric"
+                  autocomplete="tel"
+                  [class.error]="
+                    isInvalid(facultyForm, 'facultyPhone')
+                  "
+                />
+
+                <span
+                  class="error-msg"
+                  *ngIf="isInvalid(facultyForm, 'facultyPhone')"
+                >
+                  {{ getError(facultyForm, 'facultyPhone') }}
+                </span>
+              </div>
+
+              <!-- Faculty DOB -->
+              <div class="form-group">
+                <label for="facultyDob">
+                  Date of Birth
+                  <span class="required">*</span>
+                </label>
+
+                <input
+                  id="facultyDob"
+                  type="date"
+                  formControlName="facultyDob"
+                  [class.error]="
+                    isInvalid(facultyForm, 'facultyDob')
+                  "
+                />
+
+                <span
+                  class="error-msg"
+                  *ngIf="isInvalid(facultyForm, 'facultyDob')"
+                >
+                  {{ getError(facultyForm, 'facultyDob') }}
+                </span>
+              </div>
+
+              <!-- Faculty Gender -->
+              <div class="form-group">
+                <label for="facultyGender">
+                  Gender
+                  <span class="required">*</span>
+                </label>
+
+                <select
+                  id="facultyGender"
+                  formControlName="facultyGender"
+                  [class.error]="
+                    isInvalid(facultyForm, 'facultyGender')
+                  "
+                >
+                  <option value="">Select Gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+
+                <span
+                  class="error-msg"
+                  *ngIf="isInvalid(facultyForm, 'facultyGender')"
+                >
+                  {{ getError(facultyForm, 'facultyGender') }}
+                </span>
+              </div>
+
+              <!-- Faculty Role -->
+              <div class="form-group">
+                <label for="facultyRoleId">
+                  Role
+                  <span class="required">*</span>
+                </label>
+
+                <select
+                  id="facultyRoleId"
+                  formControlName="facultyRoleId"
+                  [class.error]="
+                    isInvalid(facultyForm, 'facultyRoleId')
+                  "
+                >
+                  <option [ngValue]="null">
+                    Select Faculty Role
+                  </option>
+
+                  <option
+                    *ngFor="
+                      let role of facultyRoles;
+                      trackBy: trackByRoleId
+                    "
+                    [ngValue]="role.roleId"
+                  >
+                    {{ role.roleName }}
+                  </option>
+                </select>
+
+                <span
+                  class="error-msg"
+                  *ngIf="
+                    isInvalid(facultyForm, 'facultyRoleId')
+                  "
+                >
+                  {{ getError(facultyForm, 'facultyRoleId') }}
+                </span>
+
+                <span
+                  class="error-msg"
+                  *ngIf="
+                    !isLoadingMasterData &&
+                    !masterDataError &&
+                    facultyRoles.length === 0
+                  "
+                >
+                  No faculty roles are available.
+                </span>
+              </div>
+
+              <!-- Faculty Batch -->
+              <div class="form-group">
+                <label for="facultyBatchId">
+                  Batch
+                  <span class="required">*</span>
+                </label>
+
+                <select
+                  id="facultyBatchId"
+                  formControlName="facultyBatchId"
+                  [class.error]="
+                    isInvalid(facultyForm, 'facultyBatchId')
+                  "
+                >
+                  <option [ngValue]="null">Select Batch</option>
+
+                  <option
+                    *ngFor="
+                      let batch of batches;
+                      trackBy: trackByBatchId
+                    "
+                    [ngValue]="batch.batchId"
+                  >
+                    {{ batch.batchName }}
+                  </option>
+                </select>
+
+                <span
+                  class="error-msg"
+                  *ngIf="
+                    isInvalid(facultyForm, 'facultyBatchId')
+                  "
+                >
+                  {{ getError(facultyForm, 'facultyBatchId') }}
+                </span>
+
+                <small class="field-note">
+                  The current backend requires a batch for every user.
+                </small>
+              </div>
+
+              <!-- Faculty Password -->
+              <div class="form-group">
+                <label for="facultyPassword">
+                  Default Password
+                  <span class="required">*</span>
+                </label>
+
+                <div class="password-input-wrapper">
+                  <input
+                    id="facultyPassword"
+                    [type]="
+                      showFacultyPassword ? 'text' : 'password'
+                    "
+                    formControlName="facultyPassword"
+                    placeholder="Enter default password"
+                    autocomplete="new-password"
+                    [class.error]="
+                      isInvalid(facultyForm, 'facultyPassword')
+                    "
+                  />
+
+                  <button
+                    type="button"
+                    class="pwd-toggle"
+                    [attr.aria-label]="
+                      showFacultyPassword
+                        ? 'Hide password'
+                        : 'Show password'
+                    "
+                    (click)="
+                      showFacultyPassword = !showFacultyPassword
+                    "
+                  >
+                    {{ showFacultyPassword ? '🙈' : '👁' }}
+                  </button>
+                </div>
+
+                <span
+                  class="error-msg"
+                  *ngIf="
+                    isInvalid(facultyForm, 'facultyPassword')
+                  "
+                >
+                  {{ getError(facultyForm, 'facultyPassword') }}
+                </span>
+              </div>
+
+              <!-- Faculty Confirm Password -->
+              <div class="form-group">
+                <label for="facultyConfirmPassword">
+                  Confirm Password
+                  <span class="required">*</span>
+                </label>
+
+                <div class="password-input-wrapper">
+                  <input
+                    id="facultyConfirmPassword"
+                    [type]="
+                      showFacultyConfirmPassword
+                        ? 'text'
+                        : 'password'
+                    "
+                    formControlName="facultyConfirmPassword"
+                    placeholder="Confirm default password"
+                    autocomplete="new-password"
+                    [class.error]="
+                      isInvalid(
+                        facultyForm,
+                        'facultyConfirmPassword'
+                      )
+                    "
+                  />
+
+                  <button
+                    type="button"
+                    class="pwd-toggle"
+                    [attr.aria-label]="
+                      showFacultyConfirmPassword
+                        ? 'Hide confirm password'
+                        : 'Show confirm password'
+                    "
+                    (click)="
+                      showFacultyConfirmPassword =
+                        !showFacultyConfirmPassword
+                    "
+                  >
+                    {{ showFacultyConfirmPassword ? '🙈' : '👁' }}
+                  </button>
+                </div>
+
+                <span
+                  class="error-msg"
+                  *ngIf="
+                    isInvalid(
+                      facultyForm,
+                      'facultyConfirmPassword'
+                    )
+                  "
+                >
+                  {{
+                    getError(
+                      facultyForm,
+                      'facultyConfirmPassword'
+                    )
+                  }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Faculty Excel Actions -->
+            <div class="excel-actions-inline">
+              <span class="excel-inline-label">
+                Or upload bulk profiles:
+              </span>
+
+              <div class="excel-inline-buttons">
+                <button
+                  type="button"
+                  class="excel-btn excel-upload-btn"
+                  [disabled]="isUploading || isSaving"
+                  (click)="openBulkUploadModal()"
+                >
+                  📥 Open Bulk Upload Modal
+                </button>
+
+                <button
+                  type="button"
+                  class="excel-btn excel-download-btn"
+                  [disabled]="isUploading || isSaving"
+                  (click)="downloadTemplate()"
+                >
+                  Download Template
+                </button>
+              </div>
+
+              <small class="excel-file-note">
+                Only .xlsx files are supported.
+              </small>
+            </div>
+          </div>
+
+          <!-- Save Faculty -->
+          <div class="form-actions-submit">
+            <button
+              type="submit"
+              class="btn btn-primary"
+              [disabled]="
+                isSaving ||
+                isUploading ||
+                isLoadingMasterData ||
+                facultyRoles.length === 0 ||
+                batches.length === 0
+              "
+            >
+              {{
+                isSaving
+                  ? 'Saving Faculty...'
+                  : '💾 Save Faculty'
+              }}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ===================================== -->
+      <!-- SINGLE PREVIEW CARD -->
+      <!-- ===================================== -->
+
+      <div class="preview-card">
+        <h3 class="preview-title">Preview Details</h3>
+
+        <div class="preview-content">
+          <div class="preview-avatar">
+            {{ activeTab === 'trainee' ? '👤' : '🖥' }}
+          </div>
+
+          <!-- Trainee Preview -->
+          <div
+            class="preview-details"
+            *ngIf="activeTab === 'trainee'"
+          >
+            <div class="preview-row">
+              <span class="preview-label">Trainee ID</span>
+              <span class="preview-value">
+                {{ traineeForm.get('traineeId')?.value || '-' }}
+              </span>
+            </div>
+
+            <div class="preview-row">
+              <span class="preview-label">Full Name</span>
+              <span class="preview-value">
+                {{ traineeForm.get('traineeName')?.value || '-' }}
+              </span>
+            </div>
+
+            <div class="preview-row">
+              <span class="preview-label">Email ID</span>
+              <span class="preview-value">
+                {{ traineeForm.get('traineeEmail')?.value || '-' }}
+              </span>
+            </div>
+
+            <div class="preview-row">
+              <span class="preview-label">Batch</span>
+              <span class="preview-value">
+                {{
+                  getBatchName(
+                    traineeForm.get('traineeBatchId')?.value
+                  )
+                }}
+              </span>
+            </div>
+
+            <div class="preview-row">
+              <span class="preview-label">Year</span>
+              <span class="preview-value">
+                {{
+                  getYearLabel(
+                    traineeForm.get('traineeYear')?.value
+                  )
+                }}
+              </span>
+            </div>
+
+            <div class="preview-row">
+              <span class="preview-label">Mobile Number</span>
+              <span class="preview-value">
+                {{ traineeForm.get('traineePhone')?.value || '-' }}
+              </span>
+            </div>
+
+                <div class="preview-row">
+                  <span class="preview-label">
+                    Date of Birth
+                  </span>
+
+              <span class="preview-value">
+                {{
+                  traineeForm.get('traineeDob')?.value
+                    ? (
+                        traineeForm.get('traineeDob')?.value
+                        | date:'dd/MM/yyyy':'UTC'
+                      )
+                    : '-'
+                }}
+              </span>
+            </div>
+
+            <div class="preview-row">
+              <span class="preview-label">Gender</span>
+              <span class="preview-value">
+                {{ traineeForm.get('traineeGender')?.value || '-' }}
+              </span>
+            </div>
+
+            <div class="preview-row">
+              <span class="preview-label">Role</span>
+              <span class="preview-value">
+                {{ traineeRoleName || 'Trainee' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Faculty Preview -->
+          <div
+            class="preview-details"
+            *ngIf="activeTab === 'faculty'"
+          >
+            <div class="preview-row">
+              <span class="preview-label">Faculty ID</span>
+              <span class="preview-value">
+                {{ facultyForm.get('facultyId')?.value || '-' }}
+              </span>
+            </div>
+
+            <div class="preview-row">
+              <span class="preview-label">Full Name</span>
+              <span class="preview-value">
+                {{ facultyForm.get('facultyName')?.value || '-' }}
+              </span>
+            </div>
+
+            <div class="preview-row">
+              <span class="preview-label">Email ID</span>
+              <span class="preview-value">
+                {{ facultyForm.get('facultyEmail')?.value || '-' }}
+              </span>
+            </div>
+
+            <div class="preview-row">
+              <span class="preview-label">Mobile Number</span>
+              <span class="preview-value">
+                {{ facultyForm.get('facultyPhone')?.value || '-' }}
+              </span>
+            </div>
+
+        <div class="preview-row">
+          <span class="preview-label">
+            Date of Birth
+          </span>
+
+          <span class="preview-value">
+            {{
+              facultyForm.get('facultyDob')?.value
+                ? (
+                    facultyForm.get('facultyDob')?.value
+                    | date:'dd/MM/yyyy':'UTC'
+                  )
+                : '-'
+            }}
+          </span>
+        </div>
+
+            <div class="preview-row">
+              <span class="preview-label">Gender</span>
+              <span class="preview-value">
+                {{ facultyForm.get('facultyGender')?.value || '-' }}
+              </span>
+            </div>
+
+            <div class="preview-row">
+              <span class="preview-label">Role</span>
+              <span class="preview-value">
+                {{
+                  getRoleName(
+                    facultyForm.get('facultyRoleId')?.value
+                  )
+                }}
+              </span>
+            </div>
+
+            <div class="preview-row">
+              <span class="preview-label">Batch</span>
+              <span class="preview-value">
+                {{
+                  getBatchName(
+                    facultyForm.get('facultyBatchId')?.value
+                  )
+                }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast -->
+  <div
+    class="toast-container"
+    *ngIf="toastMessage"
+  >
+    <div
+      class="toast"
+      [ngClass]="toastType"
+    >
+      {{ toastMessage }}
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- BULK UPLOAD USERS MODAL -->
+<!-- ========================================================= -->
+<div *ngIf="isBulkUploadModalOpen" class="bulk-modal-backdrop" (click)="closeBulkUploadModal()">
+  <div class="bulk-modal-card" (click)="$event.stopPropagation()">
+    
+    <header class="bulk-modal-header">
+      <div>
+        <h3 class="bulk-modal-title">📥 Bulk Upload User Profiles</h3>
+        <p class="bulk-modal-sub">Download sample template, preview data schema, and upload .xlsx user records.</p>
+      </div>
+      <button class="bulk-close-btn" type="button" (click)="closeBulkUploadModal()">×</button>
+    </header>
+
+    <div class="bulk-modal-body">
+
+      <!-- STEP 1: DOWNLOAD TEMPLATE & SAMPLE DATA PREVIEW -->
+      <section class="bulk-step-card">
+        <div class="step-card-header">
+          <div class="step-number">1</div>
+          <div>
+            <h4 class="step-title">Sample Data Template Format</h4>
+            <p class="step-desc">Your Excel file must match the column structure below. Role Name must be <b>Member</b> (Trainee), <b>Technical Faculty</b>, or <b>Lab Incharge</b>.</p>
+          </div>
+          <button type="button" class="btn-download-sample" (click)="downloadTemplate()">
+            <span>📥 Download Sample Template (.xlsx)</span>
+          </button>
+        </div>
+
+        <!-- Sample UI Data Table -->
+        <div class="sample-table-wrapper">
+          <table class="sample-table">
+            <thead>
+              <tr>
+                <th>Role Name</th>
+                <th>Batch Name</th>
+                <th>Full Name</th>
+                <th>Phone Number</th>
+                <th>Email Address</th>
+                <th>Gender</th>
+                <th>Year</th>
+                <th>Default Password</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let sample of sampleTemplateRows">
+                <td><span class="badge-role">{{ sample.roleName }}</span></td>
+                <td><b>{{ sample.batchName }}</b></td>
+                <td><b>{{ sample.name }}</b></td>
+                <td><code>{{ sample.phone }}</code></td>
+                <td>{{ sample.email }}</td>
+                <td>{{ sample.gender }}</td>
+                <td>{{ sample.year }}</td>
+                <td><code>{{ sample.password }}</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- STEP 2: FILE UPLOAD DROPZONE -->
+      <section class="bulk-step-card">
+        <div class="step-card-header">
+          <div class="step-number">2</div>
+          <div>
+            <h4 class="step-title">Select Excel File to Upload</h4>
+            <p class="step-desc">Choose a completed <code>.xlsx</code> file containing your batch user profiles.</p>
+          </div>
+        </div>
+
+        <div class="dropzone-box" (click)="uploadExcel()">
+          <div class="dropzone-icon">📁</div>
+          <div *ngIf="!selectedBulkFile">
+            <strong class="dropzone-prompt">Click to Select Excel File</strong>
+            <p class="dropzone-sub">Supports .xlsx spreadsheets up to 10MB</p>
+          </div>
+          <div *ngIf="selectedBulkFile" class="file-selected-box">
+            <span class="file-name">📄 {{ selectedBulkFile.name }}</span>
+            <span class="file-size">({{ (selectedBulkFile.size / 1024).toFixed(1) }} KB)</span>
+            <span class="badge-ready">File Loaded ✓</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 3: PARSED PREVIEW DATA TABLE -->
+      <section *ngIf="parsedPreviewData.length > 0" class="bulk-step-card">
+        <div class="step-card-header">
+          <div class="step-number">3</div>
+          <div>
+            <h4 class="step-title">Parsed Data Preview ({{ parsedPreviewData.length }} Users Found)</h4>
+            <p class="step-desc">Verify your parsed spreadsheet data before submitting to the backend.</p>
+          </div>
+        </div>
+
+        <div class="sample-table-wrapper" style="max-height: 220px; overflow-y: auto;">
+          <table class="sample-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Role</th>
+                <th>Batch</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Gender</th>
+                <th>Year</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of parsedPreviewData; let i = index">
+                <td><b>{{ i + 1 }}</b></td>
+                <td><span class="badge-role">{{ row.roleName }}</span></td>
+                <td>{{ row.batchName }}</td>
+                <td><b>{{ row.name }}</b></td>
+                <td><code>{{ row.phone }}</code></td>
+                <td>{{ row.email }}</td>
+                <td>{{ row.gender }}</td>
+                <td>{{ row.year }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+    <footer class="bulk-modal-footer">
+      <button type="button" class="btn-cancel" (click)="closeBulkUploadModal()">Cancel</button>
+      <button type="button" class="btn-submit-upload" [disabled]="!selectedBulkFile || isUploading" (click)="submitBulkUpload()">
+        {{ isUploading ? 'Uploading & Registering...' : '🚀 Upload & Register Users' }}
+      </button>
+    </footer>
+
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- CREATE NEW BATCH MODAL -->
+<!-- ========================================================= -->
+<div *ngIf="isCreateBatchModalOpen" class="bulk-modal-backdrop" (click)="closeCreateBatchModal()">
+  <div class="bulk-modal-card" style="width: min(480px, 92vw);" (click)="$event.stopPropagation()">
+    
+    <header class="bulk-modal-header">
+      <div>
+        <h3 class="bulk-modal-title">➕ Create New Academic Batch</h3>
+        <p class="bulk-modal-sub">Add a new batch entity to register trainees & faculty under.</p>
+      </div>
+      <button class="bulk-close-btn" type="button" (click)="closeCreateBatchModal()">×</button>
+    </header>
+
+    <div class="bulk-modal-body">
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <label style="font-weight: 700; font-size: 0.9rem; color: #334155;">
+          Batch Name <span style="color: #ef4444;">*</span>
+        </label>
+        <input 
+          type="text" 
+          [(ngModel)]="newBatchName" 
+          placeholder="e.g. Batch 05, Batch 2026-A"
+          (keyup.enter)="submitCreateBatch()"
+          style="width: 100%; height: 42px; padding: 0 14px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; outline: none; background: #f8fafc;"
+        />
+        <small style="color: #64748b; font-size: 0.8rem;">
+          Enter the official batch title. This will immediately be available in all batch selectors across the application.
+        </small>
+      </div>
+    </div>
+
+    <footer class="bulk-modal-footer">
+      <button type="button" class="btn-cancel" (click)="closeCreateBatchModal()">Cancel</button>
+      <button 
+        type="button" 
+        class="btn-submit-upload" 
+        [disabled]="!newBatchName.trim() || isCreatingBatch" 
+        (click)="submitCreateBatch()"
+        style="background: #4f46e5;">
+        {{ isCreatingBatch ? 'Creating Batch...' : '💾 Save Batch' }}
+      </button>
+    </footer>
+
+  </div>
+</div>

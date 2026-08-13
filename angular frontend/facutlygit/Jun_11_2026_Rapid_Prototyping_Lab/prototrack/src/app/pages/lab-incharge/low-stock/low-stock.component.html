@@ -1,0 +1,500 @@
+<div class="page-content-wrapper">
+
+  <!-- ===================== VIEW 1: LOW STOCK LIST ===================== -->
+  <div class="content-page" *ngIf="currentView === 'list'">
+
+    <!-- Page Subheader -->
+    <div class="page-subheader">
+      <div class="subheader-details">
+        <h3 class="view-heading">Low Stock List</h3>
+        <p class="view-description">
+          View and select items that are below their designated safety thresholds.
+        </p>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+
+      <div class="kpi-card purple">
+        <div class="kpi-icon-wrapper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Total Low Stock Items</span>
+          <span class="kpi-value">{{ totalItems }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card green">
+        <div class="kpi-icon-wrapper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Components Alerting</span>
+          <span class="kpi-value">{{ componentCount }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card blue">
+        <div class="kpi-icon-wrapper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+          </svg>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Tools Alerting</span>
+          <span class="kpi-value">{{ toolCount }}</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Filters Panel -->
+    <div class="filters-panel compact-filters">
+
+      <div class="filter-search-box">
+        <svg class="filter-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+
+        <input
+          type="text"
+          placeholder="Search by Asset ID or Asset Name..."
+          [(ngModel)]="searchText"
+          (input)="applyFilters()">
+      </div>
+
+      <select
+        [(ngModel)]="selectedCategory"
+        (change)="applyFilters()">
+        <option value="All">All Categories</option>
+        <option value="Component">Component</option>
+        <option value="Tool">Tool</option>
+      </select>
+
+      <select
+        [(ngModel)]="sortBy"
+        (change)="applyFilters()">
+        <option value="lowest-qty">Lowest Available Qty</option>
+        <option value="highest-qty">Highest Available Qty</option>
+        <option value="asset-id">Asset ID</option>
+        <option value="asset-name">Asset Name</option>
+      </select>
+
+      <button
+        class="btn btn-secondary reset-btn"
+        type="button"
+        (click)="resetFilters()">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+        Reset
+      </button>
+
+    </div>
+
+    <!-- Table Section -->
+    <div class="table-outer-container">
+
+      <div class="table-scroll-container">
+
+        <table class="data-table">
+
+          <thead>
+            <tr>
+              <th class="col-checkbox">
+                <label class="custom-checkbox">
+                  <input
+                    type="checkbox"
+                    [checked]="isAllVisibleSelected"
+                    (change)="selectAll($event)">
+                  <span class="checkmark"></span>
+                </label>
+              </th>
+
+              <th>Asset ID</th>
+              <th>Asset Name</th>
+              <th>Category</th>
+              <th>Specification / Model</th>
+              <th class="text-right">Available Qty</th>
+              <th class="text-right">Minimum Qty</th>
+              <th class="text-right">Required Qty</th>
+              <th>Unit</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr
+              *ngFor="let item of filteredItems"
+              [class.row-selected]="isSelected(item.id)">
+
+              <td class="col-checkbox text-center">
+                <label class="custom-checkbox">
+                  <input
+                    type="checkbox"
+                    [checked]="isSelected(item.id)"
+                    (change)="toggleSelection(item.id)">
+                  <span class="checkmark"></span>
+                </label>
+              </td>
+
+              <td class="font-semibold text-secondary">{{ item.id }}</td>
+              <td class="font-medium">{{ item.name }}</td>
+              <td>{{ item.category }}</td>
+              <td>{{ item.specification }}</td>
+
+              <td class="text-right">
+                <span class="qty-badge-red">{{ item.availableQty }}</span>
+              </td>
+
+              <td class="text-right font-medium">{{ item.minQty }}</td>
+
+              <td class="text-right text-muted">-</td>
+
+              <td class="text-secondary">{{ item.unit }}</td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- Empty State -->
+      <div
+        class="empty-state-container"
+        *ngIf="filteredItems.length === 0">
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          class="empty-icon">
+
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+
+        <h4>No low stock items found</h4>
+        <p>Try adjusting your filters or search criteria.</p>
+
+      </div>
+
+    </div>
+
+    <!-- Footer Actions -->
+    <div class="table-actions-footer">
+
+      <div class="footer-selection-info">
+        <span>
+          Selected Items:
+          <strong>{{ selectedCount }}</strong>
+        </span>
+
+        <span class="muted-divider">|</span>
+
+        <span class="text-secondary">
+          {{ visibleCount }} items visible
+        </span>
+      </div>
+
+      <div class="footer-buttons">
+
+        <button
+          class="btn btn-secondary"
+          type="button"
+          (click)="clearSelection()"
+          [disabled]="selectedCount === 0">
+          Clear Selection
+        </button>
+
+        <button
+          class="btn btn-primary btn-next-step"
+          type="button"
+          (click)="goToReview()"
+          [disabled]="selectedCount === 0">
+
+          <span>Next: Enter Required Qty</span>
+
+          <svg class="btn-icon-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ===================== VIEW 2: REVIEW REQUIRED QUANTITIES ===================== -->
+  <div class="content-page" *ngIf="currentView === 'review'">
+
+    <!-- Review Header -->
+    <div class="page-subheader">
+
+      <div class="subheader-details-back">
+
+        <button
+          class="back-link-btn"
+          type="button"
+          (click)="backToList()">
+
+          <svg class="back-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+
+          <h3 class="view-heading">Review Selected Items</h3>
+
+        </button>
+
+        <p class="view-description offset-description">
+          Edit the required purchase/restock quantity for each item before generating the report CSV.
+        </p>
+
+      </div>
+
+      <div class="subheader-meta-review">
+        <span>
+          Total Selected Items:
+          <strong>{{ selectedCount }}</strong>
+        </span>
+      </div>
+
+    </div>
+
+    <!-- Review Table -->
+    <div class="table-outer-container">
+
+      <div class="table-scroll-container">
+
+        <table class="data-table">
+
+          <thead>
+            <tr>
+              <th class="col-remove text-center">Remove</th>
+              <th>Asset ID</th>
+              <th>Asset Name</th>
+              <th>Category</th>
+              <th>Specification / Model</th>
+              <th class="text-right">Available Qty</th>
+              <th class="text-right">Minimum Qty</th>
+              <th class="text-center col-required-qty">Required Qty *</th>
+              <th>Unit</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let item of reviewItems">
+
+              <td class="col-remove text-center">
+                <button
+                  class="btn-row-action btn-row-action-danger"
+                  type="button"
+                  aria-label="Remove item"
+                  (click)="removeItem(item.id)">
+
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+
+                </button>
+              </td>
+
+              <td class="font-semibold text-secondary">{{ item.id }}</td>
+              <td class="font-medium">{{ item.name }}</td>
+              <td>{{ item.category }}</td>
+              <td>{{ item.specification }}</td>
+
+              <td class="text-right">
+                <span class="qty-badge-red">{{ item.availableQty }}</span>
+              </td>
+
+              <td class="text-right font-medium">{{ item.minQty }}</td>
+
+              <td class="text-center col-required-qty">
+
+                <div class="qty-input-wrapper">
+
+                  <button
+                    class="qty-spin-btn"
+                    type="button"
+                    (click)="decreaseQty(item)">
+
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+
+                  </button>
+
+                  <input
+                    type="number"
+                    min="1"
+                    max="999"
+                    [(ngModel)]="item.requiredQty"
+                    (change)="validateRequiredQty(item)">
+
+                  <button
+                    class="qty-spin-btn"
+                    type="button"
+                    (click)="increaseQty(item)">
+
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                      <line x1="12" y1="5" x2="12" y2="19"></line>
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+
+                  </button>
+
+                </div>
+
+              </td>
+
+              <td class="text-secondary">{{ item.unit }}</td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+    <!-- Review Footer -->
+    <div class="table-actions-footer">
+
+      <div class="footer-left-actions">
+
+        <button
+          class="btn btn-outline"
+          type="button"
+          (click)="backToList()">
+
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+
+          <span>Back to Low Stock List</span>
+
+        </button>
+
+      </div>
+
+      <div class="footer-buttons">
+
+        <button
+          class="btn btn-outline-danger"
+          type="button"
+          (click)="clearAllReview()">
+
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            <line x1="10" y1="11" x2="10" y2="17"></line>
+            <line x1="14" y1="11" x2="14" y2="17"></line>
+          </svg>
+
+          <span>Clear All</span>
+
+        </button>
+
+        <button
+          class="btn btn-primary btn-success-glow"
+          type="button"
+          (click)="downloadReport()"
+          [disabled]="selectedCount === 0">
+
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+
+          <span>Download Low Stock Report</span>
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+  
+
+</div>
+
+<!-- Toast Notification -->
+<div
+  *ngIf="showToastBox"
+  class="low-stock-toast"
+  [class.low-stock-toast-success]="toastType === 'success'"
+  [class.low-stock-toast-error]="toastType === 'error'"
+  style="
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    left: auto;
+    top: auto;
+    min-width: 360px;
+    max-width: 420px;
+    min-height: 72px;
+    padding: 16px 22px;
+    border-radius: 8px;
+    background: #1e293b;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 18px 35px rgba(15, 23, 42, 0.28);
+    z-index: 99999;
+    border-left: 4px solid #10b981;
+    margin: 0;
+  ">
+
+  <span
+    style="
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    ">
+    ✓
+  </span>
+
+  <span
+    style="
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.35;
+    ">
+    {{ toastMessage }}
+  </span>
+
+</div>

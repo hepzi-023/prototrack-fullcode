@@ -1,0 +1,308 @@
+<section class="edit-team-page">
+  <div class="page-heading">
+    <div>
+      <h1>Edit Team</h1>
+      <p>Search, view, and update existing project teams.</p>
+    </div>
+
+    <button
+      type="button"
+      class="button button-secondary"
+      [disabled]="isLoading"
+      (click)="loadTeams()">
+      {{ isLoading ? 'Loading...' : 'Refresh' }}
+    </button>
+  </div>
+
+  <div class="search-card">
+    <form
+      [formGroup]="searchForm"
+      class="search-form"
+      (ngSubmit)="searchTeams()">
+      <div class="form-group search-group">
+        <label for="searchTeamId">Project/Team ID</label>
+        <input
+          id="searchTeamId"
+          type="text"
+          formControlName="teamId"
+          placeholder="e.g. 101" />
+      </div>
+
+      <div class="search-separator">OR</div>
+
+      <div class="form-group search-group">
+        <label for="searchTeamName">Project/Team Name</label>
+        <input
+          id="searchTeamName"
+          type="text"
+          formControlName="teamName"
+          placeholder="e.g. Alpha" />
+      </div>
+
+      <div class="search-actions">
+        <button type="submit" class="button button-primary">Search</button>
+        <button
+          type="button"
+          class="button button-secondary"
+          (click)="clearSearch()">
+          Clear
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header-controls">
+      <h3>Existing Teams</h3>
+    </div>
+
+    <div *ngIf="isLoading" class="empty-state">
+      <div class="spinner"></div>
+      <h4>Loading teams...</h4>
+    </div>
+
+    <div *ngIf="!isLoading" class="table-responsive">
+      <table *ngIf="teams.length > 0" class="data-table">
+        <thead>
+          <tr>
+            <th>Team ID</th>
+            <th>Project Name</th>
+            <th>Team Lead</th>
+            <th>Members</th>
+            <th>Faculty</th>
+            <th>Created Date</th>
+            <th>Status</th>
+            <th class="actions-column">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let team of teams">
+            <td><strong>{{ team.id }}</strong></td>
+            <td>{{ team.name }}</td>
+            <td>{{ team.leader }}</td>
+            <td>{{ team.members.length }} members</td>
+            <td>{{ team.techStaff }}</td>
+            <td>{{ formatDate(team.createdDate) }}</td>
+            <td>
+              <span
+                class="status-badge"
+                [class.pending]="team.status === 'Pending'"
+                [class.in-progress]="team.status === 'Ongoing'"
+                [class.completed]="team.status === 'Completed'">
+                {{ team.status }}
+              </span>
+            </td>
+            <td class="actions-column">
+              <button
+                type="button"
+                class="edit-action-button"
+                aria-label="Edit team"
+                title="Edit team"
+                (click)="openEditMode(team)">
+                Edit
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div *ngIf="teams.length === 0" class="empty-state">
+        <div class="empty-icon">&#128269;</div>
+        <h4>No teams found</h4>
+        <p>Try adjusting the search filters.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Unique popup classes avoid conflicts with global .modal styles. -->
+<div
+  *ngIf="isEditMode"
+  class="edit-team-popup-backdrop"
+  (click)="closeEditMode()">
+  <section
+    class="edit-team-popup"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="editTeamPopupTitle"
+    (click)="$event.stopPropagation()">
+    <header class="edit-team-popup-header">
+      <div>
+        <span class="popup-eyebrow">TEAM {{ editTeamForm.get('teamId')?.value }}</span>
+        <h2 id="editTeamPopupTitle">
+          Edit {{ editTeamForm.get('teamName')?.value }}
+        </h2>
+      </div>
+
+      <button
+        type="button"
+        class="edit-team-popup-close"
+        aria-label="Close edit team popup"
+        [disabled]="isSaving"
+        (click)="closeEditMode()">
+        &#215;
+      </button>
+    </header>
+
+    <form
+      [formGroup]="editTeamForm"
+      class="edit-team-popup-form"
+      (ngSubmit)="saveTeam()">
+      <div class="edit-team-popup-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="editTeamId">Team ID</label>
+            <input
+              id="editTeamId"
+              type="text"
+              class="input-readonly"
+              formControlName="teamId" />
+          </div>
+
+          <div class="form-group">
+            <label for="editTeamName">Project Name</label>
+            <input id="editTeamName" type="text" formControlName="teamName" />
+            <small *ngIf="isInvalid('teamName')" class="form-error">
+              Project name is required
+            </small>
+          </div>
+
+          <div class="form-group form-group-wide">
+            <label for="editDescription">Description</label>
+            <textarea
+              id="editDescription"
+              formControlName="description"
+              rows="3"
+              placeholder="Project description"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="editStatus">Status</label>
+            <select id="editStatus" formControlName="status">
+              <option value="Pending">Pending</option>
+              <option value="Ongoing">Ongoing</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="editTeamLeader">Team Leader ID</label>
+            <input
+              id="editTeamLeader"
+              type="number"
+              min="1"
+              formControlName="teamLeaderId" />
+          </div>
+
+          <div class="form-group">
+            <label for="editFaculty">Faculty ID</label>
+            <input
+              id="editFaculty"
+              type="number"
+              min="1"
+              formControlName="facultyId" />
+          </div>
+
+          <div class="form-group">
+            <label for="editBatch">Batch ID</label>
+            <input
+              id="editBatch"
+              type="number"
+              min="1"
+              formControlName="batchId" />
+          </div>
+
+          <div class="form-group">
+            <label for="editYear">Year</label>
+            <input id="editYear" type="number" formControlName="year" />
+          </div>
+
+          <div class="form-group">
+            <label for="editStartDate">Project Start Date</label>
+            <input
+              id="editStartDate"
+              type="date"
+              formControlName="projectStartDate" />
+          </div>
+
+          <div class="form-group">
+            <label for="editDeadline">Project Deadline</label>
+            <input
+              id="editDeadline"
+              type="date"
+              formControlName="projectDeadline" />
+          </div>
+        </div>
+
+        <section class="members-section">
+          <div class="members-header">
+            <div>
+              <h3>Team Members</h3>
+              <p>{{ members.length }} / {{ maxMembers }} members</p>
+            </div>
+
+            <button
+              type="button"
+              class="button button-secondary"
+              (click)="addMember()">
+              + Add Member
+            </button>
+          </div>
+
+          <div formArrayName="members" class="member-list">
+            <div
+              *ngFor="let member of members.controls; let index = index"
+              class="member-row">
+              <span class="member-number">{{ index + 1 }}</span>
+              <div class="member-control">
+                <label [for]="'member-' + index">Trainee ID</label>
+                <input
+                  [id]="'member-' + index"
+                  type="number"
+                  min="1"
+                  [formControlName]="index"
+                  placeholder="Enter trainee ID" />
+                <small *ngIf="isMemberInvalid(index)" class="form-error">
+                  A valid trainee ID is required
+                </small>
+              </div>
+              <button
+                type="button"
+                class="remove-member-button"
+                (click)="removeMember(index)">
+                Remove
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="edit-team-popup-footer">
+        <button
+          type="button"
+          class="button button-secondary"
+          [disabled]="isSaving"
+          (click)="closeEditMode()">
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="button button-primary"
+          [disabled]="isSaving">
+          {{ isSaving ? 'Saving...' : 'Save Changes' }}
+        </button>
+      </footer>
+    </form>
+  </section>
+</div>
+
+<div
+  *ngIf="toastMessage"
+  class="toast"
+  [class.success]="toastType === 'success'"
+  [class.error]="toastType === 'error'"
+  [class.info]="toastType === 'info'">
+  <span>{{ toastMessage }}</span>
+</div>

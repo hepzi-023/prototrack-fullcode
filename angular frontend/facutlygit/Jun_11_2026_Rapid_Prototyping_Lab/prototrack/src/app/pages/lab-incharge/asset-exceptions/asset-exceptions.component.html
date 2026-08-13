@@ -1,0 +1,419 @@
+<!-- Asset Exceptions page content only. Sidebar and header are provided by LabInchargeLayoutComponent. -->
+<div class="page-content-wrapper">
+
+  <!-- LIST VIEW -->
+  <div class="exceptions-view" *ngIf="currentView === 'list'">
+    <div class="exceptions-page-heading">
+      <div>
+        <h3>Exceptions Log</h3>
+        <p>Verify returned assets and view Senior Faculty resolution approvals.</p>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <button type="button" class="kpi-card red"
+        [class.active]="isStatusFilterActive('Open')"
+        (click)="filterByStatus('Open')">
+        <div class="kpi-icon-wrapper">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Open Cases</span>
+          <span class="kpi-value">{{ openCount }}</span>
+          <span class="kpi-desc">Requires Action</span>
+        </div>
+      </button>
+
+      <button type="button" class="kpi-card orange"
+        [class.active]="isStatusFilterActive('Waiting Approval')"
+        (click)="filterByStatus('Waiting Approval')">
+        <div class="kpi-icon-wrapper">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Waiting Approval</span>
+          <span class="kpi-value">{{ waitingCount }}</span>
+          <span class="kpi-desc">Senior Faculty</span>
+        </div>
+      </button>
+
+      <button type="button" class="kpi-card green"
+        [class.active]="isStatusFilterActive('Closed')"
+        (click)="filterByStatus('Closed')">
+        <div class="kpi-icon-wrapper">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Closed This Month</span>
+          <span class="kpi-value">{{ closedCount }}</span>
+          <span class="kpi-desc">View History</span>
+        </div>
+      </button>
+    </div>
+
+   <div class="filters-row">
+
+  <div class="filter-search-wrapper">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="8"></circle>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+
+    <input
+      type="search"
+      name="searchText"
+      [(ngModel)]="searchText"
+      (ngModelChange)="applyFilters()"
+      placeholder="Search by Team, Project, Asset, ID or Return ID..."
+      aria-label="Search exceptions"
+    />
+  </div>
+
+  <select
+    name="selectedFaculty"
+    [(ngModel)]="selectedFaculty"
+    (ngModelChange)="applyFilters()"
+    aria-label="Filter by faculty"
+  >
+    <option value="All">All Faculties</option>
+    <option *ngFor="let fac of faculties" [value]="fac">{{ fac }}</option>
+  </select>
+
+  <select
+    name="selectedStatus"
+    [(ngModel)]="selectedStatus"
+    (ngModelChange)="applyFilters()"
+    aria-label="Filter by status"
+  >
+    <option value="All">Status</option>
+    <option value="Open">Open</option>
+    <option value="Waiting Approval">Waiting Approval</option>
+    <option value="Closed">Closed</option>
+  </select>
+
+  <select
+    name="selectedType"
+    [(ngModel)]="selectedType"
+    (ngModelChange)="applyFilters()"
+    aria-label="Filter by type"
+  >
+    <option value="All">Type</option>
+    <option value="Missing">Missing</option>
+    <option value="Damaged">Damaged</option>
+  </select>
+
+  <div class="filter-date-wrapper">
+    <input
+      type="date"
+      name="selectedDate"
+      [(ngModel)]="selectedDate"
+      (ngModelChange)="applyFilters()"
+      aria-label="Filter by reported date"
+    />
+  </div>
+
+  <button
+    type="button"
+    id="btn-clear-filters"
+    (click)="clearFilters()"
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      aria-hidden="true"
+    >
+      <path
+        d="M3 12a9 9 0 1 0 9-9
+           9.75 9.75 0 0 0-6.74 2.74L3 8"
+      ></path>
+      <path d="M3 3v5h5"></path>
+    </svg>
+
+    Reset
+  </button>
+
+</div>
+
+      <!-- <select name="selectedFaculty" [(ngModel)]="selectedFaculty"
+        (ngModelChange)="applyFilters()" aria-label="Filter by faculty">
+        <option value="All">All Faculties</option>
+        <option value="Dr. Kumar">Dr. Kumar</option>
+        <option value="Priya Sharma">Priya Sharma</option>
+        <option value="Prof. Ramesh">Prof. Ramesh</option>
+      </select>
+
+      <select name="selectedStatus" [(ngModel)]="selectedStatus"
+        (ngModelChange)="applyFilters()" aria-label="Filter by status">
+        <option value="All">All Statuses</option>
+        <option value="Open">Open</option>
+        <option value="Waiting Approval">Waiting Approval</option>
+        <option value="Closed">Closed</option>
+      </select>
+
+      <select name="selectedType" [(ngModel)]="selectedType"
+        (ngModelChange)="applyFilters()" aria-label="Filter by exception type">
+        <option value="All">All Types</option>
+        <option value="Missing">Missing</option>
+        <option value="Damaged">Damaged</option>
+      </select> -->
+<!-- 
+      <div class="filter-date-wrapper">
+        <input type="date" name="selectedDate" [(ngModel)]="selectedDate"
+          (ngModelChange)="applyFilters()" aria-label="Filter by reported date">
+      </div>
+
+      <button type="button" id="btn-clear-filters" (click)="clearFilters()">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+        Reset
+      </button>
+    </div> -->
+
+    <section class="table-card">
+      <div class="table-responsive">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th scope="col">Exception ID</th>
+              <th scope="col">Asset</th>
+              <th scope="col">Type</th>
+              <th scope="col">Category</th>
+              <th scope="col">Team</th>
+              <th scope="col">Project</th>
+              <th scope="col">Days Open</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of filteredExceptions; trackBy: trackByExceptionId">
+              <td><strong>{{ item.id }}</strong></td>
+              <td>{{ item.asset }}</td>
+              <td>
+                <span class="badge" [class.missing]="item.type === 'Missing'" [class.damaged]="item.type === 'Damaged'">
+                  {{ item.type }}
+                </span>
+              </td>
+              <td>{{ item.category }}</td>
+              <td>{{ item.team }}</td>
+              <td>{{ item.project }}</td>
+              <td>{{ item.daysOpen }} days</td>
+              <td>
+                <span class="badge-status"
+                  [class.open]="item.status === 'Open'"
+                  [class.pending]="item.status === 'Waiting Approval'"
+                  [class.closed]="item.status === 'Closed'">
+                  {{ item.status }}
+                </span>
+              </td>
+              <td class="text-center">
+                <button type="button" class="btn btn-secondary btn-action" (click)="openException(item)">
+                  {{ item.status === 'Waiting Approval' ? 'Decision' : 'View' }}
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="filteredExceptions.length === 0">
+              <td colspan="9" class="table-empty-message">No exceptions found matching the selected filters.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- DETAILS VIEW -->
+  <ng-container *ngIf="currentView === 'details'">
+    <div class="exceptions-view" *ngIf="selectedException as exception">
+      <div class="view-back-row">
+        <button type="button" class="btn btn-secondary btn-back-list" (click)="backToList()">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Back to List
+        </button>
+      </div>
+
+      <div class="exception-detail-layout">
+        <div class="table-card">
+          <div class="exception-detail-header">
+            <div>
+              <h3>{{ exception.id }}</h3>
+              <p>Asset exception record details</p>
+            </div>
+            <span class="badge" [class.missing]="exception.type === 'Missing'" [class.damaged]="exception.type === 'Damaged'">
+              {{ exception.type }}
+            </span>
+          </div>
+
+          <div class="exception-meta-grid">
+            <div class="exception-meta-item"><span class="meta-label">Asset Name</span><span class="meta-value">{{ exception.asset }}</span></div>
+            <div class="exception-meta-item"><span class="meta-label">Asset ID</span><span class="meta-value">{{ exception.assetId }}</span></div>
+            <div class="exception-meta-item"><span class="meta-label">Category</span><span class="meta-value">{{ exception.category }}</span></div>
+          </div>
+
+          <div class="exception-meta-grid">
+            <div class="exception-meta-item"><span class="meta-label">Technical Faculty</span><span class="meta-value">{{ exception.faculty }}</span></div>
+            <div class="exception-meta-item"><span class="meta-label">Team</span><span class="meta-value">{{ exception.team }}</span></div>
+            <div class="exception-meta-item"><span class="meta-label">Project</span><span class="meta-value">{{ exception.project }}</span></div>
+          </div>
+
+          <div class="exception-meta-grid">
+            <div class="exception-meta-item"><span class="meta-label">Return ID</span><span class="meta-value">{{ exception.returnId }}</span></div>
+            <div class="exception-meta-item"><span class="meta-label">Reported By</span><span class="meta-value">{{ exception.reportedBy }}</span></div>
+            <div class="exception-meta-item"><span class="meta-label">Reported On</span><span class="meta-value">{{ exception.reportedOn }}</span></div>
+          </div>
+
+          <div class="exception-meta-grid meta-grid-separated">
+            <div class="exception-meta-item"><span class="meta-label">Returned On</span><span class="meta-value">{{ exception.returnedOn }}</span></div>
+            <div class="exception-meta-item"><span class="meta-label">Days Open</span><span class="meta-value">{{ exception.daysOpen }} days</span></div>
+            <div class="exception-meta-item">
+              <span class="meta-label">Current Status</span>
+              <span class="badge-status status-inline"
+                [class.open]="exception.status === 'Open'"
+                [class.pending]="exception.status === 'Waiting Approval'"
+                [class.closed]="exception.status === 'Closed'">
+                {{ exception.status }}
+              </span>
+            </div>
+          </div>
+
+          <div>
+            <span class="meta-label">Lab In-Charge Remarks</span>
+            <div class="remarks-box remarks-spacing">{{ exception.remarks }}</div>
+          </div>
+        </div>
+
+        <div class="detail-side-column">
+          <div class="table-card detail-status-card">
+            <div class="detail-status-label">Current Status</div>
+            <div class="detail-status-value">{{ exception.status }}</div>
+          </div>
+
+          <div class="table-card">
+            <h4 class="card-section-title">Timeline / History</h4>
+            <div class="timeline">
+              <div class="timeline-item"
+                *ngFor="let step of exception.timeline; let i = index; trackBy: trackByTimelineIndex"
+                [class.completed]="!!step.time"
+                [class.active]="!step.time"
+                [class.pending]="step.type === 'pending'"
+                [class.closed]="step.type === 'closed'">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <span class="timeline-time">{{ step.time || 'Pending Decision' }}</span>
+                  <span class="timeline-title">{{ step.title }}</span>
+                  <span class="timeline-desc">{{ step.desc }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- DECISION VIEW -->
+  <ng-container *ngIf="currentView === 'decision'">
+    <div class="exceptions-view" *ngIf="selectedException as exception">
+      <div class="view-back-row">
+        <button type="button" class="btn btn-secondary btn-back-list" (click)="backToList()">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Back to List
+        </button>
+      </div>
+
+      <div class="exception-detail-layout">
+        <div class="table-card">
+          <div class="exception-detail-header">
+            <div><h3>Exception Summary</h3><p>Faculty review decision outcome</p></div>
+            <span class="badge-status"
+              [class.open]="getDecisionBadgeClass() === 'open'"
+              [class.pending]="getDecisionBadgeClass() === 'pending'"
+              [class.closed]="getDecisionBadgeClass() === 'closed'">
+              {{ getDecisionTitle() }}
+            </span>
+          </div>
+
+          <div class="exception-meta-grid">
+            <div class="exception-meta-item"><span class="meta-label">Exception ID</span><span class="meta-value">{{ exception.id }}</span></div>
+            <div class="exception-meta-item"><span class="meta-label">Asset (Type)</span><span class="meta-value">{{ exception.asset }} ({{ exception.type }})</span></div>
+            <div class="exception-meta-item"><span class="meta-label">Team</span><span class="meta-value">{{ exception.team }}</span></div>
+          </div>
+
+          <div class="exception-meta-grid meta-grid-separated">
+            <div class="exception-meta-item"><span class="meta-label">Project</span><span class="meta-value">{{ exception.project }}</span></div>
+            <div class="exception-meta-item"><span class="meta-label">Reported On</span><span class="meta-value">{{ exception.reportedOn }}</span></div>
+            <div class="exception-meta-item"><span class="meta-label">Days Open</span><span class="meta-value">{{ exception.daysOpen }} days</span></div>
+          </div>
+
+          <div class="decision-box">
+            <div class="decision-box-header">
+              <h4>{{ getDecisionTitle() }}</h4>
+              <span class="decision-date">{{ getDecisionDate() }}</span>
+            </div>
+            <div class="decision-remarks">{{ getDecisionRemarks() }}</div>
+            <div class="decision-footer">
+              <span>Decision By: <strong>{{ getDecisionBy() }}</strong></span>
+              <span *ngIf="exception.decision?.attachment">Attachment: <strong>{{ exception.decision?.attachment }}</strong></span>
+            </div>
+          </div>
+
+          <div class="decision-actions">
+            <button type="button" class="btn btn-secondary" (click)="backToList()">Back to Queue</button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <h4 class="card-section-title">Timeline / History</h4>
+          <div class="timeline">
+            <div class="timeline-item"
+              *ngFor="let step of exception.timeline; let i = index; trackBy: trackByTimelineIndex"
+              [class.completed]="!!step.time"
+              [class.active]="!step.time"
+              [class.pending]="step.type === 'pending'"
+              [class.closed]="step.type === 'closed'">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">
+                <span class="timeline-time">{{ step.time || 'Pending Decision' }}</span>
+                <span class="timeline-title">{{ step.title }}</span>
+                <span class="timeline-desc">{{ step.desc }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <footer class="page-footer">
+    <div>&copy; 2026 RPLMS - Rapid Prototyping Lab Management System. All rights reserved.</div>
+    <div>Version 2.0.0</div>
+  </footer>

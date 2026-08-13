@@ -1,0 +1,177 @@
+<!-- PROFILE -->
+<section class="page active-page" id="profilePage">
+
+  <a class="back-link" routerLink="/faculty/dashboard">
+    <i class="fa-solid fa-arrow-left"></i> Back
+  </a>
+
+  <div class="profile-layout">
+
+    <!-- Profile Card -->
+    <div class="profile-sidebar-card">
+
+      <div class="profile-avatar-container">
+        <img *ngIf="profile.avatar" [src]="profile.avatar" class="avatar-img" alt="avatar">
+        <div *ngIf="!profile.avatar" class="avatar-img avatar-letter">
+          {{ avatarLetter }}
+        </div>
+
+        <button class="btn-camera-upload" (click)="photoInput.click()">
+          <i class="fa-solid fa-camera"></i>
+        </button>
+
+        <input #photoInput type="file" accept="image/*" hidden
+               (change)="onPhotoSelected($event)">
+      </div>
+
+      <h2>{{ profile.name }}</h2>
+
+      <span class="status-badge">Active Faculty</span>
+
+      <div class="student-id-container">
+        <span class="id-label">Faculty ID</span>
+        <span class="id-value">{{ profile.facultyId }}</span>
+      </div>
+
+    </div>
+
+    <!-- Right Column -->
+    <div class="profile-details-column">
+
+      <!-- Personal Information -->
+      <div class="details-card">
+        <div class="card-title"><h3>Personal Information</h3></div>
+
+        <div class="info-grid">
+          <div class="grid-item">
+            <div class="item-data">
+              <label>Full Name</label>
+              <p>{{ profile.name }}</p>
+            </div>
+          </div>
+
+          <div class="grid-item">
+            <div class="item-data">
+              <label>Email Address</label>
+              <p>{{ profile.email }}</p>
+            </div>
+          </div>
+
+          <div class="grid-item">
+            <div class="item-data">
+              <label>Phone Number</label>
+              <p>{{ profile.phone }}</p>
+            </div>
+          </div>
+
+          <div class="grid-item">
+            <div class="item-data">
+              <label>Account Role</label>
+              <p>{{ profile.role }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; margin-top:24px;">
+          <button class="btn-edit-profile" (click)="openEdit()">
+            <i class="fa-solid fa-pen-to-square"></i> Edit Details
+          </button>
+        </div>
+      </div>
+
+      <!-- Security -->
+      <div class="details-card security-card">
+        <div class="card-title"><h3>Security</h3></div>
+
+        <div class="security-grid">
+          <div class="grid-item">
+            <div class="item-data">
+              <label>Password</label>
+              <p class="masked-password">••••••••••••</p>
+            </div>
+          </div>
+
+          <div class="grid-item">
+            <div class="item-data">
+              <label>Last Password Changed</label>
+              <p>{{ profile.lastPasswordChanged }}</p>
+            </div>
+          </div>
+
+          <button class="btn-change-pwd" (click)="openPwd()">
+            <i class="fa-solid fa-key"></i> Change Password
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ========== EDIT DETAILS MODAL ========== -->
+<div class="modal-overlay active" *ngIf="showEditModal">
+  <div class="modal-container">
+    <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center;">
+      <h3>Edit Details</h3>
+      <button class="btn-close-modal" (click)="closeEdit()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form (ngSubmit)="saveEdit()">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" name="name" [(ngModel)]="editModel.name">
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" name="email" [(ngModel)]="editModel.email">
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="text" name="phone" [(ngModel)]="editModel.phone">
+        </div>
+        <div style="display:flex; gap:12px; justify-content:flex-end;">
+          <button type="button" class="btn-cancel" (click)="closeEdit()">Cancel</button>
+          <button type="submit" class="btn-submit">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ========== CHANGE PASSWORD MODAL ========== -->
+<div class="modal-overlay active" *ngIf="showPwdModal">
+  <div class="modal-container">
+    <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center;">
+      <h3>Change Password</h3>
+      <button class="btn-close-modal" (click)="closePwd()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form (ngSubmit)="savePwd()">
+        <div class="form-group">
+          <label>Current Password</label>
+          <input type="password" name="cur" [(ngModel)]="currentPwd">
+        </div>
+        <div class="form-group">
+          <label>New Password</label>
+          <input type="password" name="new" [(ngModel)]="newPwd">
+        </div>
+        <div class="form-group">
+          <label>Confirm New Password</label>
+          <input type="password" name="conf" [(ngModel)]="confirmPwd">
+        </div>
+
+        <p *ngIf="pwdError" style="color:#dc2626; font-size:13px; margin:0 0 12px;">
+          {{ pwdError }}
+        </p>
+
+        <div style="display:flex; gap:12px; justify-content:flex-end;">
+          <button type="button" class="btn-cancel" (click)="closePwd()">Cancel</button>
+          <button type="submit" class="btn-submit">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TOAST ========== -->
+<div class="toast" *ngIf="toastMsg">{{ toastMsg }}</div>

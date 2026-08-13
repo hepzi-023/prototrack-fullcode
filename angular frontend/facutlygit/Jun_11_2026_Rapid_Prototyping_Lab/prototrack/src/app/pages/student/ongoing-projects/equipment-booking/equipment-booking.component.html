@@ -1,0 +1,1955 @@
+<div class="equipment-booking-page">
+
+  <!-- =====================================================
+       PAGE HEADER
+  ====================================================== -->
+
+  <div class="equipment-page-header">
+
+    <div class="page-title-section">
+
+      <h1>
+        Equipment Booking
+      </h1>
+
+      <p>
+        Select and book equipment available in
+        the Rapid Prototyping Lab.
+      </p>
+
+    </div>
+
+  </div>
+
+  <!-- =====================================================
+       MAIN TABS
+  ====================================================== -->
+
+  <div class="equipment-tabs">
+
+    <!-- SELECT EQUIPMENT TAB -->
+
+    <button
+      type="button"
+      class="equipment-tab"
+      [class.active]="
+        currentView === 'select' ||
+        currentView === 'unit' ||
+        currentView === 'form'
+      "
+      (click)="showSelectEquipmentPage()">
+
+      <i class="fa-solid fa-toolbox"></i>
+
+      Select Equipment
+
+    </button>
+
+
+    <!-- MY BOOKINGS TAB -->
+
+    <button
+      type="button"
+      class="equipment-tab"
+      [class.active]="
+        currentView === 'bookings' ||
+        currentView === 'details'
+      "
+      (click)="showMyBookingsPage()">
+
+      <i class="fa-solid fa-calendar-days"></i>
+
+      My Bookings
+
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       VIEW 1
+       SELECT EQUIPMENT
+  ====================================================== -->
+
+  <section
+    *ngIf="currentView === 'select'"
+    class="equipment-selection-page">
+
+
+    <!-- ===================================================
+         SEARCH AND FILTER BAR
+    ==================================================== -->
+
+    <div class="equipment-toolbar">
+
+
+      <!-- SEARCH -->
+
+      <div class="search-box">
+
+        <i class="fa-solid fa-search"></i>
+
+        <input
+          type="text"
+          [(ngModel)]="equipmentSearch"
+          (input)="filterEquipment()"
+          placeholder="Search equipment..." />
+
+      </div>
+
+
+      <!-- CATEGORY FILTER -->
+
+      <div class="toolbar-filters">
+
+        <select
+          [(ngModel)]="equipmentCategory"
+          (change)="filterEquipment()">
+
+          <option value="All Categories">
+            All Categories
+          </option>
+
+          <option value="3D Printing">
+            3D Printing
+          </option>
+
+          <option value="Laser Cutting">
+            Laser Cutting
+          </option>
+
+          <option value="CNC Machines">
+            CNC Machines
+          </option>
+
+        </select>
+
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================
+         EQUIPMENT CARDS
+    ==================================================== -->
+
+    <div class="equipment-grid">
+
+
+      <!-- EQUIPMENT CARD -->
+
+      <div
+        class="equipment-card"
+        *ngFor="
+          let item of filteredEquipment
+        ">
+
+
+        <!-- ===============================================
+             EQUIPMENT IMAGE
+        ================================================ -->
+
+        <div
+          class="equipment-image"
+          [style.background]="
+            item.gradient
+          ">
+
+
+          <img
+            [src]="item.image"
+            [alt]="item.name"
+            class="equipment-img"
+            (error)="
+              handleImageError($event)
+            " />
+
+
+          <!-- CATEGORY -->
+
+          <span class="category-badge">
+
+            {{ item.category }}
+
+          </span>
+
+        </div>
+
+
+        <!-- ===============================================
+             EQUIPMENT CONTENT
+        ================================================ -->
+
+        <div class="equipment-card-content">
+
+
+          <!-- NAME -->
+
+          <h3>
+
+            {{ item.name }}
+
+          </h3>
+
+
+          <!-- DESCRIPTION -->
+
+          <p>
+
+            {{ item.description }}
+
+          </p>
+
+
+          <!-- =============================================
+               EQUIPMENT INFORMATION
+          ============================================== -->
+
+          <div class="equipment-info-row">
+
+
+            <!-- UNITS -->
+
+            <span>
+
+              <i class="fa-solid fa-cubes"></i>
+
+              {{ item.units }}
+
+              {{ item.units === 1
+                ? 'Unit'
+                : 'Units'
+              }}
+
+            </span>
+
+
+            <!-- AVAILABILITY -->
+
+            <span class="available-text">
+
+              <i class="fa-solid fa-circle"></i>
+
+              Available
+
+            </span>
+
+          </div>
+
+
+          <!-- =============================================
+               CARD ACTIONS
+          ============================================== -->
+
+          <div class="equipment-card-actions">
+
+
+            <!-- DETAILS -->
+
+            <button
+              type="button"
+              class="secondary-btn"
+              (click)="
+                viewEquipmentDetails(item)
+              ">
+
+              <i class="fa-regular fa-eye"></i>
+
+              Details
+
+            </button>
+
+
+            <!-- BOOK -->
+
+            <button
+              type="button"
+              class="primary-btn"
+              (click)="
+                openEquipmentSelection(item)
+              ">
+
+              <i class="fa-solid fa-calendar-plus"></i>
+
+              Book Equipment
+
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- =================================================
+           NO EQUIPMENT
+      ================================================== -->
+
+      <div
+        *ngIf="
+          filteredEquipment.length === 0
+        "
+        class="no-equipment">
+
+        <i class="fa-solid fa-box-open"></i>
+
+        <h3>
+          No equipment found
+        </h3>
+
+        <p>
+          Try changing your search or
+          category filter.
+        </p>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       EQUIPMENT DETAILS MODAL
+  ====================================================== -->
+
+  <div
+    *ngIf="equipmentDetails"
+    class="simple-modal-overlay"
+    (click)="
+      closeEquipmentDetails()
+    ">
+
+
+    <div
+      class="simple-modal"
+      (click)="
+        $event.stopPropagation()
+      ">
+
+
+      <!-- MODAL HEADER -->
+
+      <div class="simple-modal-header">
+
+        <div>
+
+          <span class="modal-label">
+            EQUIPMENT DETAILS
+          </span>
+
+          <h3>
+
+            {{ equipmentDetails.name }}
+
+          </h3>
+
+        </div>
+
+
+        <button
+          type="button"
+          class="modal-close-btn"
+          (click)="
+            closeEquipmentDetails()
+          "
+          aria-label="Close">
+
+          <i class="fa-solid fa-xmark"></i>
+
+        </button>
+
+      </div>
+
+
+      <!-- MODAL BODY -->
+
+      <div class="simple-modal-body">
+
+
+        <!-- IMAGE -->
+
+        <img
+          [src]="equipmentDetails.image"
+          [alt]="equipmentDetails.name"
+          (error)="
+            handleImageError($event)
+          " />
+
+
+        <!-- DESCRIPTION -->
+
+        <h4>
+          Description
+        </h4>
+
+        <p>
+
+          {{ equipmentDetails.description }}
+
+        </p>
+
+
+        <!-- INFORMATION -->
+
+        <div class="modal-information">
+
+
+          <div class="modal-meta">
+
+            <span>
+              Category
+            </span>
+
+            <strong>
+
+              {{ equipmentDetails.category }}
+
+            </strong>
+
+          </div>
+
+
+          <div class="modal-meta">
+
+            <span>
+              Available Units
+            </span>
+
+            <strong>
+
+              {{ equipmentDetails.units }}
+
+            </strong>
+
+          </div>
+
+
+          <div class="modal-meta">
+
+            <span>
+              Status
+            </span>
+
+            <strong class="modal-available">
+
+              <i class="fa-solid fa-circle"></i>
+
+              Available
+
+            </strong>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- MODAL FOOTER -->
+
+      <div class="simple-modal-footer">
+
+        <button
+          type="button"
+          class="secondary-btn"
+          (click)="
+            closeEquipmentDetails()
+          ">
+
+          Close
+
+        </button>
+
+
+        <button
+          type="button"
+          class="primary-btn"
+          (click)="
+            bookFromDetails()
+          ">
+
+          <i class="fa-solid fa-calendar-plus"></i>
+
+          Book Equipment
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       VIEW 2
+       SELECT EQUIPMENT UNIT
+
+       KEEP YOUR CURRENT GOOD UNIT PAGE HERE.
+       ====================================================== -->
+
+  <section
+    *ngIf="currentView === 'unit'"
+    class="unit-selection-page">
+
+
+    <!-- ===================================================
+         UNIT PAGE HEADER
+    ==================================================== -->
+
+    <div class="unit-header">
+
+
+      <button
+        type="button"
+        class="back-btn"
+        (click)="
+          showSelectEquipmentPage()
+        ">
+
+        <i class="fa-solid fa-arrow-left"></i>
+
+        Back to Equipment
+
+      </button>
+
+
+      <h1>
+        Select Equipment Unit
+      </h1>
+
+
+      <p>
+
+        Select a specific unit of
+        <strong>
+          {{ selectedEquipment?.name }}
+        </strong>
+        to continue.
+
+      </p>
+
+    </div>
+
+
+    <!-- ===================================================
+         SELECTED EQUIPMENT
+    ==================================================== -->
+
+    <div
+      *ngIf="selectedEquipment"
+      class="selected-equipment-summary">
+
+
+      <!-- IMAGE -->
+
+      <div
+        class="summary-image"
+        [style.background]="
+          selectedEquipment.gradient
+        ">
+
+
+        <img
+          [src]="selectedEquipment.image"
+          [alt]="selectedEquipment.name"
+          (error)="
+            handleImageError($event)
+          " />
+
+      </div>
+
+
+      <!-- DETAILS -->
+
+      <div class="summary-content">
+
+        <span class="summary-label">
+          SELECTED EQUIPMENT
+        </span>
+
+        <h2>
+
+          {{ selectedEquipment.name }}
+
+        </h2>
+
+        <p>
+
+          {{ selectedEquipment.description }}
+
+        </p>
+
+        <strong>
+
+          {{ selectedEquipment.units }}
+
+          available units
+
+        </strong>
+
+      </div>
+
+
+      <!-- STATUS -->
+
+      <div class="summary-status">
+
+        <i class="fa-solid fa-circle"></i>
+
+        Available
+
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================
+         AVAILABLE UNITS
+    ==================================================== -->
+
+    <div class="available-units">
+
+
+      <div class="section-heading">
+
+        <div>
+
+          <h2>
+            Select Unit
+          </h2>
+
+          <p>
+            Choose one specific equipment unit
+            for your booking.
+          </p>
+
+        </div>
+
+
+        <span class="unit-count">
+
+          {{ equipmentUnits.length }}
+
+          Units
+
+        </span>
+
+      </div>
+
+
+      <!-- UNIT LIST -->
+
+      <div class="unit-list">
+
+
+        <label
+          *ngFor="
+            let unit of equipmentUnits
+          "
+          class="unit-item"
+          [class.selected]="
+            selectedUnit === unit
+          ">
+
+
+          <div class="unit-item-left">
+
+
+            <span class="unit-icon">
+
+              <i class="fa-solid fa-cube"></i>
+
+            </span>
+
+
+            <div>
+
+              <strong>
+
+                {{ unit }}
+
+              </strong>
+
+              <small>
+
+                Available
+
+              </small>
+
+            </div>
+
+          </div>
+
+
+          <input
+            type="radio"
+            name="equipmentUnit"
+            [value]="unit"
+            [(ngModel)]="selectedUnit" />
+
+        </label>
+
+      </div>
+
+
+      <!-- UNIT ACTIONS -->
+
+      <div class="unit-actions">
+
+
+        <button
+          type="button"
+          class="secondary-btn"
+          (click)="
+            showSelectEquipmentPage()
+          ">
+
+          Cancel
+
+        </button>
+
+
+        <button
+          type="button"
+          class="primary-btn"
+          [disabled]="!selectedUnit"
+          (click)="
+            continueBooking()
+          ">
+
+          Continue
+
+          <i class="fa-solid fa-arrow-right"></i>
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- =====================================================
+     VIEW 3
+     EQUIPMENT BOOKING FORM
+====================================================== -->
+
+<section
+  *ngIf="currentView === 'form'"
+  class="booking-form-page">
+
+  <!-- BACK -->
+  <button
+    type="button"
+    class="booking-back-btn"
+    (click)="backToEquipmentUnit()">
+
+    <i class="fa-solid fa-arrow-left"></i>
+
+    Back
+
+  </button>
+
+
+  <!-- =================================================
+       TWO COLUMN LAYOUT
+  ================================================== -->
+
+  <div class="booking-two-column">
+
+
+    <!-- =================================================
+         LEFT COLUMN
+    ================================================== -->
+
+    <div class="equipment-booking-card">
+
+      <h1>
+        Equipment Booking
+      </h1>
+
+
+      <!-- EQUIPMENT -->
+
+      <div class="booking-field">
+
+        <label>
+          Equipment <span>*</span>
+        </label>
+
+        <input
+          type="text"
+          [value]="selectedEquipment?.name || ''"
+          readonly />
+
+      </div>
+
+
+      <!-- EQUIPMENT UNIT -->
+
+      <div class="booking-field">
+
+        <label>
+          Equipment Unit <span>*</span>
+        </label>
+
+        <input
+          type="text"
+          [value]="selectedUnit || ''"
+          readonly />
+
+      </div>
+
+
+      <!-- BOOKING DATE -->
+
+      <div class="booking-field">
+
+        <label for="bookingDate">
+          Booking Date <span>*</span>
+        </label>
+
+        <div class="date-input-wrapper">
+
+          <input
+            id="bookingDate"
+            type="date"
+            [(ngModel)]="bookingDate"
+            [min]="minBookingDate"
+            (change)="loadSlotAvailability()" />
+
+          <i class="fa-regular fa-calendar"></i>
+
+        </div>
+
+      </div>
+
+
+      <!-- FROM / TO TIME -->
+
+      <div class="booking-time-row">
+
+
+        <!-- FROM TIME -->
+
+        <div class="booking-field">
+
+          <label>
+            From Time <span>*</span>
+          </label>
+
+          <div class="time-input-wrapper">
+
+            <input
+              matTimepicker
+              #fromTimePicker="matTimepicker"
+              mode="12h"
+              class="booking-time-input"
+              placeholder="Select Start Time"
+              [(ngModel)]="fromTimeValue"
+              (ngModelChange)="onFromTimeChange($event)"
+              [readonly]="true"
+              [disableDialogOpenOnClick]="true" />
+
+            <button
+              type="button"
+              [matTimepickerToggle]="fromTimePicker"
+              class="time-picker-toggle"
+              (click)="$event.stopPropagation()">
+              <i class="fa-regular fa-clock"></i>
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- TO TIME -->
+
+        <div class="booking-field">
+
+          <label>
+            To Time <span>*</span>
+          </label>
+
+          <div class="time-input-wrapper">
+
+            <input
+              matTimepicker
+              #toTimePicker="matTimepicker"
+              mode="12h"
+              class="booking-time-input"
+              placeholder="Select End Time"
+              [(ngModel)]="toTimeValue"
+              (ngModelChange)="onToTimeChange($event)"
+              [readonly]="true"
+              [disableDialogOpenOnClick]="true" />
+
+            <button
+              type="button"
+              [matTimepickerToggle]="toTimePicker"
+              class="time-picker-toggle"
+              (click)="$event.stopPropagation()">
+              <i class="fa-regular fa-clock"></i>
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- PURPOSE -->
+
+      <div class="booking-field purpose-field">
+
+        <label>
+          Purpose
+        </label>
+
+        <textarea
+          [(ngModel)]="bookingPurpose"
+          maxlength="500"
+          placeholder="Enter the purpose of booking...">
+        </textarea>
+
+      </div>
+
+
+      <!-- SUBMIT -->
+
+      <div class="booking-submit-container">
+
+        <button
+          type="button"
+          class="primary-btn booking-submit-btn"
+          [disabled]="
+            isSubmittingBooking ||
+            !bookingDate ||
+            !fromTime ||
+            !toTime
+          "
+          (click)="submitBooking()">
+
+          <i *ngIf="isSubmittingBooking" class="fa-solid fa-spinner fa-spin" style="margin-right: 6px;"></i>
+          {{ isSubmittingBooking ? 'Submitting...' : 'Submit Booking' }}
+
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <!-- =================================================
+         RIGHT COLUMN
+    ================================================== -->
+
+    <div class="slot-availability-card">
+
+      <h2>
+        Slot Availability
+      </h2>
+
+
+      <p class="slot-subtitle">
+
+        Select a booking date to view
+        equipment availability.
+
+      </p>
+
+
+      <!-- LEGEND -->
+
+      <div class="slot-legend">
+
+        <span>
+
+          <i class="slot-dot available"></i>
+
+          Available
+
+        </span>
+
+
+        <span>
+
+          <i class="slot-dot maintenance"></i>
+
+          Maintenance
+
+        </span>
+
+
+        <span>
+
+          <i class="slot-dot booked"></i>
+
+          Booked
+
+        </span>
+
+      </div>
+
+
+      <!-- TIMELINE -->
+
+      <div
+        *ngIf="bookingDate"
+        class="availability-timeline">
+
+
+        <!-- TIME LABELS -->
+
+        <div class="availability-time-labels">
+
+          <span>09:00 AM</span>
+
+          <span>11:00 AM</span>
+
+          <span>01:00 PM</span>
+
+          <span>03:00 PM</span>
+
+          <span>05:00 PM</span>
+
+        </div>
+
+
+        <!-- TRACK -->
+
+        <div class="availability-track">
+
+          <button
+            *ngFor="
+              let slot of availableTimeSlots
+            "
+            type="button"
+            class="availability-slot"
+
+            [class.available]="
+              slot.status === 'available'
+            "
+
+            [class.maintenance]="
+              slot.status === 'maintenance'
+            "
+
+            [class.booked]="
+              slot.status === 'booked'
+            "
+
+            [style.left.%]="slot.leftPct"
+
+            [style.width.%]="slot.widthPct"
+
+            [disabled]="
+              slot.status !== 'available'
+            "
+
+            (click)="
+              slot.status === 'available'
+                ? selectTimelineSlot(
+                    slot.from,
+                    slot.to
+                  )
+                : null
+            ">
+
+
+            <i
+              *ngIf="
+                slot.status === 'available'
+              "
+              class="fa-solid fa-check">
+            </i>
+
+
+            <i
+              *ngIf="
+                slot.status === 'maintenance'
+              "
+              class="fa-solid fa-wrench">
+            </i>
+
+
+            <i
+              *ngIf="
+                slot.status === 'booked'
+              "
+              class="fa-solid fa-xmark">
+            </i>
+
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- NO DATE -->
+
+      <div
+        *ngIf="!bookingDate"
+        class="no-date-message">
+
+        <i class="fa-regular fa-calendar"></i>
+
+        <p>
+          Select a booking date to view
+          equipment availability.
+        </p>
+
+      </div>
+
+
+      <!-- =================================================
+           TIME SLOT DETAILS
+      ================================================== -->
+
+      <div class="time-slot-details">
+
+        <h3>
+
+          <i class="fa-solid fa-list"></i>
+
+          Time Slots Details
+
+        </h3>
+
+
+        <div class="slot-details-list">
+
+
+          <div
+            *ngFor="
+              let slot of availableTimeSlots
+            "
+            class="slot-detail-item"
+
+            [class.available]="
+              slot.status === 'available'
+            "
+
+            [class.maintenance]="
+              slot.status === 'maintenance'
+            "
+
+            [class.booked]="
+              slot.status === 'booked'
+            ">
+
+
+            <div class="slot-detail-content">
+
+              <strong>
+
+                {{ slot.from }}
+                -
+                {{ slot.to }}
+
+              </strong>
+
+
+              <small
+                *ngIf="
+                  slot.status === 'available'
+                ">
+
+                <i class="fa-regular fa-hand-pointer"></i>
+
+                Click to select this time
+
+              </small>
+
+
+              <small
+                *ngIf="
+                  slot.status === 'maintenance'
+                ">
+
+                Equipment under calibration/service
+
+              </small>
+
+
+              <small
+                *ngIf="
+                  slot.status === 'booked'
+                ">
+
+                This time slot is already booked
+
+              </small>
+
+            </div>
+
+
+            <span class="slot-status-label">
+
+              {{
+                slot.status === 'available'
+                  ? 'AVAILABLE'
+                  : slot.status === 'maintenance'
+                    ? 'MAINTENANCE'
+                    : 'BOOKED'
+              }}
+
+            </span>
+
+          </div>
+
+
+          <div
+            *ngIf="
+              bookingDate &&
+              availableTimeSlots.length === 0
+            "
+            class="no-slots">
+
+            No time slots available.
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+    <!-- =====================================================
+       VIEW 4
+       MY BOOKINGS
+  ====================================================== -->
+
+  <section
+    *ngIf="
+      currentView === 'bookings'
+    "
+    class="my-bookings-page">
+
+
+    <!-- ===================================================
+         BOOKINGS HEADER
+    ==================================================== -->
+
+    <div class="bookings-header">
+
+      <div>
+
+        <button
+          type="button"
+          class="back-btn"
+          (click)="showSelectEquipmentPage()">
+
+          <i class="fa-solid fa-arrow-left"></i>
+
+          Back to Equipment
+
+        </button>
+
+
+        <h1>
+          My Bookings
+        </h1>
+
+        <p>
+          View and manage your equipment
+          booking requests.
+        </p>
+
+      </div>
+
+
+      <button
+        type="button"
+        class="primary-btn"
+        (click)="showSelectEquipmentPage()">
+
+        <i class="fa-solid fa-plus"></i>
+
+        New Booking
+
+      </button>
+
+    </div>
+
+
+    <!-- ===================================================
+         BOOKING FILTERS
+    ==================================================== -->
+
+    <div class="booking-filters">
+
+
+      <!-- SEARCH -->
+
+      <div class="search-box">
+
+        <i class="fa-solid fa-search"></i>
+
+        <input
+          type="text"
+          [(ngModel)]="bookingSearch"
+          (input)="filterBookings()"
+          placeholder="Search booking ID, equipment or unit..." />
+
+      </div>
+
+
+      <!-- EQUIPMENT -->
+
+      <select
+        [(ngModel)]="bookingEquipmentFilter"
+        (change)="filterBookings()">
+
+        <option value="All Equipment">
+          All Equipment
+        </option>
+
+        <option
+          *ngFor="
+            let item of equipment
+          "
+          [value]="item.name">
+
+          {{ item.name }}
+
+        </option>
+
+      </select>
+
+
+      <!-- STATUS -->
+
+      <select
+        [(ngModel)]="bookingStatusFilter"
+        (change)="filterBookings()">
+
+        <option value="All Status">
+          All Status
+        </option>
+
+        <option value="pending">
+          Pending
+        </option>
+
+        <option value="approval-pending">
+          Approval Pending
+        </option>
+
+        <option value="approved">
+          Approved
+        </option>
+
+        <option value="rejected">
+          Rejected
+        </option>
+
+        <option value="completed">
+          Completed
+        </option>
+
+        <option value="cancelled">
+          Cancelled
+        </option>
+
+      </select>
+
+
+      <!-- RESET -->
+
+      <button
+        type="button"
+        class="reset-filter-btn"
+        (click)="resetBookingFilters()">
+
+        <i class="fa-solid fa-rotate-left"></i>
+
+        Reset
+
+      </button>
+
+    </div>
+
+
+    <!-- ===================================================
+         BOOKINGS TABLE
+    ==================================================== -->
+
+    <div class="bookings-table-container">
+
+
+      <table
+        class="bookings-table">
+
+
+        <!-- TABLE HEADER -->
+
+        <thead>
+
+          <tr>
+
+            <th>
+              Booking ID
+            </th>
+
+            <th>
+              Equipment
+            </th>
+
+            <th>
+              Unit
+            </th>
+
+            <th>
+              Date
+            </th>
+
+            <th>
+              Time Slot
+            </th>
+
+            <th>
+              Purpose
+            </th>
+
+            <th class="text-center">
+              Status
+            </th>
+
+            <th class="text-center">
+              Action
+            </th>
+
+          </tr>
+
+        </thead>
+
+
+        <!-- TABLE BODY -->
+
+        <tbody>
+
+
+          <tr
+            *ngFor="
+              let booking of filteredBookings
+            "
+            class="booking-row">
+
+
+            <!-- BOOKING ID -->
+
+            <td>
+
+              <strong class="booking-id">
+
+                {{ booking.id }}
+
+              </strong>
+
+            </td>
+
+
+            <!-- EQUIPMENT -->
+
+            <td>
+
+              <strong>
+
+                {{ booking.equipment }}
+
+              </strong>
+
+            </td>
+
+
+            <!-- UNIT -->
+
+            <td>
+
+              {{ booking.unit }}
+
+            </td>
+
+
+            <!-- DATE -->
+
+            <td>
+
+              {{ booking.date }}
+
+            </td>
+
+
+            <!-- TIME -->
+
+            <td>
+
+              {{ booking.timeSlot }}
+
+            </td>
+
+
+            <!-- PURPOSE -->
+
+            <td class="purpose-cell">
+
+              {{ booking.purpose }}
+
+            </td>
+
+
+            <!-- STATUS -->
+
+            <td class="text-center">
+
+
+              <span
+                class="booking-status"
+                [ngClass]="
+                  'status-' + booking.status
+                ">
+
+
+                <i
+                  *ngIf="
+                    booking.status ===
+                    'approved'
+                  "
+                  class="fa-solid fa-circle-check">
+                </i>
+
+
+                <i
+                  *ngIf="
+                    booking.status ===
+                    'pending' ||
+                    booking.status ===
+                    'approval-pending'
+                  "
+                  class="fa-solid fa-clock">
+                </i>
+
+
+                <i
+                  *ngIf="
+                    booking.status ===
+                    'rejected'
+                  "
+                  class="fa-solid fa-circle-xmark">
+                </i>
+
+
+                <i
+                  *ngIf="
+                    booking.status ===
+                    'completed'
+                  "
+                  class="fa-solid fa-check-double">
+                </i>
+
+
+                <i
+                  *ngIf="
+                    booking.status ===
+                    'cancelled'
+                  "
+                  class="fa-solid fa-ban">
+                </i>
+
+
+                {{
+                  booking.status ===
+                  'approval-pending'
+                    ? 'Approval Pending'
+                    : (
+                        booking.status
+                          | titlecase
+                      )
+                }}
+
+              </span>
+
+            </td>
+
+
+            <!-- ACTION -->
+
+            <td class="text-center">
+
+              <button
+                type="button"
+                class="view-booking-btn"
+                (click)="
+                  viewBookingDetails(booking)
+                ">
+
+                <i
+                  class="fa-regular fa-eye">
+                </i>
+
+                View
+
+              </button>
+
+            </td>
+
+          </tr>
+
+
+          <!-- =================================================
+               NO BOOKINGS
+          ================================================== -->
+
+          <tr
+            *ngIf="
+              filteredBookings.length === 0
+            ">
+
+            <td
+              colspan="8"
+              class="no-bookings">
+
+
+              <i
+                class="fa-solid fa-calendar-xmark">
+              </i>
+
+
+              <h3>
+                No bookings found
+              </h3>
+
+
+              <p>
+                There are no booking requests
+                matching your filters.
+              </p>
+
+
+              <button
+                type="button"
+                class="primary-btn"
+                (click)="showSelectEquipmentPage()">
+
+                <i class="fa-solid fa-plus"></i>
+
+                Create New Booking
+
+              </button>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       VIEW 5
+       BOOKING DETAILS
+  ====================================================== -->
+
+  <section
+    *ngIf="
+      currentView === 'details' &&
+      selectedBooking
+    "
+    class="booking-details-page">
+
+
+    <!-- ===================================================
+         DETAILS HEADER
+    ==================================================== -->
+
+    <div class="booking-details-header">
+
+
+      <button
+        type="button"
+        class="back-btn"
+        (click)="backToMyBookings()">
+
+        <i class="fa-solid fa-arrow-left"></i>
+
+        Back to My Bookings
+
+      </button>
+
+
+      <span
+        class="booking-status large-status"
+        [ngClass]="
+          'status-' +
+          selectedBooking.status
+        ">
+
+
+        {{
+          selectedBooking.status ===
+          'approval-pending'
+            ? 'Approval Pending'
+            : (
+                selectedBooking.status
+                  | titlecase
+              )
+        }}
+
+      </span>
+
+    </div>
+
+
+    <!-- ===================================================
+         BOOKING DETAILS CARD
+    ==================================================== -->
+
+    <div class="booking-details-card">
+
+
+      <!-- HEADER -->
+
+      <div class="details-card-header">
+
+
+        <div>
+
+          <span class="details-label">
+            BOOKING REQUEST
+          </span>
+
+
+          <h1>
+
+            {{ selectedBooking.id }}
+
+          </h1>
+
+        </div>
+
+
+        <div class="details-icon">
+
+          <i class="fa-solid fa-calendar-check"></i>
+
+        </div>
+
+      </div>
+
+
+      <!-- DETAILS GRID -->
+
+      <div class="details-grid">
+
+
+        <!-- EQUIPMENT -->
+
+        <div class="detail-item">
+
+          <span>
+            Equipment
+          </span>
+
+          <strong>
+
+            {{ selectedBooking.equipment }}
+
+          </strong>
+
+        </div>
+
+
+        <!-- UNIT -->
+
+        <div class="detail-item">
+
+          <span>
+            Equipment Unit
+          </span>
+
+          <strong>
+
+            {{ selectedBooking.unit }}
+
+          </strong>
+
+        </div>
+
+
+        <!-- DATE -->
+
+        <div class="detail-item">
+
+          <span>
+            Booking Date
+          </span>
+
+          <strong>
+
+            {{ selectedBooking.date }}
+
+          </strong>
+
+        </div>
+
+
+        <!-- TIME -->
+
+        <div class="detail-item">
+
+          <span>
+            Time Slot
+          </span>
+
+          <strong>
+
+            {{ selectedBooking.timeSlot }}
+
+          </strong>
+
+        </div>
+
+
+        <!-- PURPOSE -->
+
+        <div
+          class="detail-item detail-item-full">
+
+          <span>
+            Booking Purpose
+          </span>
+
+          <strong>
+
+            {{ selectedBooking.purpose }}
+
+          </strong>
+
+        </div>
+
+      </div>
+
+
+      <!-- =================================================
+           ACTIONS
+      ================================================== -->
+
+      <div class="booking-detail-actions">
+
+
+        <button
+          type="button"
+          class="secondary-btn"
+          (click)="backToMyBookings()">
+
+          <i class="fa-solid fa-arrow-left"></i>
+
+          Back
+
+        </button>
+
+
+        <button
+          *ngIf="
+            selectedBooking.status !==
+            'cancelled' &&
+            selectedBooking.status !==
+            'completed'
+          "
+          type="button"
+          class="danger-btn"
+          (click)="
+            cancelBooking(selectedBooking)
+          ">
+
+          <i class="fa-solid fa-ban"></i>
+
+          Cancel Booking
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       TOAST NOTIFICATION
+  ====================================================== -->
+
+  <div
+    *ngIf="toastMessage"
+    class="toast-notification"
+    [ngClass]="
+      'toast-' + toastType
+    ">
+
+
+    <div class="toast-icon">
+
+
+      <i
+        *ngIf="
+          toastType === 'success'
+        "
+        class="fa-solid fa-circle-check">
+      </i>
+
+
+      <i
+        *ngIf="
+          toastType === 'error'
+        "
+        class="fa-solid fa-circle-xmark">
+      </i>
+
+
+      <i
+        *ngIf="
+          toastType === 'warning'
+        "
+        class="fa-solid fa-triangle-exclamation">
+      </i>
+
+    </div>
+
+
+    <div class="toast-message">
+
+      {{ toastMessage }}
+
+    </div>
+
+
+    <button
+      type="button"
+      class="toast-close"
+      (click)="clearToast()">
+
+      <i class="fa-solid fa-xmark"></i>
+
+    </button>
+
+  </div>
+
+
+</div>

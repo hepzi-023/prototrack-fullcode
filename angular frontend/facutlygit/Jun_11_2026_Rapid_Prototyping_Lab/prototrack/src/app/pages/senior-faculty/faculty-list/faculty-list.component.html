@@ -1,0 +1,428 @@
+<section class="faculty-page">
+  <div class="page-heading">
+    <div>
+      <h1>Faculty List</h1>
+      <p>
+        View, search, edit, and manage all faculty members registered in the
+        Rapid Prototyping Lab.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="refresh-button"
+      [disabled]="isLoading"
+      (click)="loadFaculty()">
+      {{ isLoading ? 'Loading...' : 'Refresh' }}
+    </button>
+  </div>
+
+  <div class="summary-cards-row">
+    <div class="summary-card">
+      <div class="summary-card-icon total">
+        <span class="summary-symbol">&#128101;</span>
+      </div>
+      <div class="summary-card-info">
+        <span class="summary-card-count">{{ totalFaculty }}</span>
+        <span class="summary-card-label">Total Faculty</span>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-card-icon assigned">
+        <span class="summary-symbol">&#10003;</span>
+      </div>
+      <div class="summary-card-info">
+        <span class="summary-card-count">{{ assignedFaculty }}</span>
+        <span class="summary-card-label">Assigned Faculty</span>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-card-icon unassigned">
+        <span class="summary-symbol">&#215;</span>
+      </div>
+      <div class="summary-card-info">
+        <span class="summary-card-count">{{ unassignedFaculty }}</span>
+        <span class="summary-card-label">Unassigned Faculty</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls-card">
+    <div class="filters-row">
+      <div class="search-wrapper">
+        <span class="search-icon"></span>
+        <input
+          #facultySearchInput
+          type="search"
+          class="search-input"
+          placeholder="Search by Faculty ID or Name..."
+          [value]="searchText"
+          (input)="onSearchChange(facultySearchInput.value)" />
+      </div>
+
+      <div class="filter-wrapper">
+        <label for="facultyTypeFilter" class="filter-label">Faculty Type</label>
+        <select
+          #facultyTypeSelect
+          id="facultyTypeFilter"
+          class="custom-select"
+          [value]="selectedFacultyType"
+          (change)="onFacultyTypeChange(facultyTypeSelect.value)">
+          <option value="All">All</option>
+          <option *ngFor="let role of roles" [value]="role.roleName">
+            {{ role.roleName }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-wrapper">
+        <label for="facultyStatusFilter" class="filter-label">Status</label>
+        <select
+          #statusSelect
+          id="facultyStatusFilter"
+          class="custom-select"
+          [value]="selectedStatus"
+          (change)="onStatusChange(statusSelect.value)">
+          <option value="All">All</option>
+          <option value="Assigned">Assigned</option>
+          <option value="Unassigned">Unassigned</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <div *ngIf="isLoading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading faculty members...</p>
+      </div>
+
+      <table *ngIf="!isLoading && paginatedFaculty.length > 0" class="data-table">
+        <thead>
+          <tr>
+            <th>SI No</th>
+            <th>
+              <button type="button" class="sort-button" (click)="sortBy('facultyId')">
+                Faculty ID
+                <span *ngIf="sortColumn === 'facultyId'">
+                  {{ sortDirection === 'asc' ? '↑' : '↓' }}
+                </span>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="sort-button" (click)="sortBy('name')">
+                Full Name
+                <span *ngIf="sortColumn === 'name'">
+                  {{ sortDirection === 'asc' ? '↑' : '↓' }}
+                </span>
+              </button>
+            </th>
+            <th>Role</th>
+            <th>Status</th>
+            <th class="actions-column">Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let faculty of paginatedFaculty; let index = index">
+            <td>{{ pageStartIndex + index + 1 }}</td>
+            <td><strong>{{ faculty.facultyId }}</strong></td>
+            <td>{{ faculty.name }}</td>
+            <td>{{ faculty.roleName }}</td>
+            <td>
+              <span
+                class="status-badge"
+                [class.assigned]="faculty.status === 'Assigned'"
+                [class.unassigned]="faculty.status === 'Unassigned'">
+                {{ faculty.status }}
+              </span>
+            </td>
+            <td class="actions-column">
+              <button
+                type="button"
+                class="view-button"
+                title="View faculty details"
+                aria-label="View faculty details"
+                (click)="openFacultyModal(faculty); $event.stopPropagation()">
+                <span class="eye-icon" aria-hidden="true"></span>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div *ngIf="!isLoading && paginatedFaculty.length === 0" class="empty-state">
+        <div class="empty-search-icon"></div>
+        <h4>No faculty members found</h4>
+        <p>Try changing the search text, faculty type, or status filter.</p>
+      </div>
+    </div>
+
+    <div class="pagination">
+      <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>
+      <div class="page-buttons">
+        <button
+          type="button"
+          class="page-button"
+          aria-label="Previous page"
+          [disabled]="currentPage === 1"
+          (click)="previousPage()">
+          &#8249;
+        </button>
+        <button
+          type="button"
+          class="page-button"
+          aria-label="Next page"
+          [disabled]="currentPage === totalPages"
+          (click)="nextPage()">
+          &#8250;
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Faculty details/edit popup -->
+<div
+  *ngIf="isFacultyModalOpen && selectedFaculty"
+  class="faculty-popup-backdrop"
+  (click)="closeFacultyModal()">
+  <section
+    class="faculty-popup faculty-popup-large"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="facultyPopupTitle"
+    (click)="$event.stopPropagation()">
+    <header class="faculty-popup-header">
+      <h2 id="facultyPopupTitle">
+        {{ modalMode === 'view' ? 'Faculty Details' : 'Edit Faculty' }}
+      </h2>
+      <button
+        type="button"
+        class="faculty-popup-close"
+        aria-label="Close faculty popup"
+        (click)="closeFacultyModal()">
+        &#215;
+      </button>
+    </header>
+
+    <ng-container *ngIf="modalMode === 'view'">
+      <div class="faculty-popup-body">
+        <div class="faculty-profile-header">
+          <div class="faculty-avatar">{{ getInitials(selectedFaculty.name) }}</div>
+          <div class="faculty-profile-info">
+            <h3>{{ selectedFaculty.name }}</h3>
+            <p>{{ selectedFaculty.roleName }}</p>
+          </div>
+        </div>
+
+        <div class="details-grid">
+          <div class="detail-item">
+            <span class="detail-label">Faculty ID</span>
+            <span class="detail-value">{{ selectedFaculty.facultyId }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Full Name</span>
+            <span class="detail-value">{{ selectedFaculty.name || '-' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Email</span>
+            <span class="detail-value">{{ selectedFaculty.email || '-' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Mobile Number</span>
+            <span class="detail-value">{{ selectedFaculty.phone || '-' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Gender</span>
+            <span class="detail-value">{{ selectedFaculty.gender || '-' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Role</span>
+            <span class="detail-value">{{ selectedFaculty.roleName || '-' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Status</span>
+            <span
+              class="status-badge popup-status"
+              [class.assigned]="selectedFaculty.status === 'Assigned'"
+              [class.unassigned]="selectedFaculty.status === 'Unassigned'">
+              {{ selectedFaculty.status }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <footer class="faculty-popup-footer">
+        <button type="button" class="button button-secondary" (click)="enableEditMode()">
+          Edit
+        </button>
+        <button type="button" class="button button-danger" (click)="openDeleteConfirmation()">
+          Delete
+        </button>
+      </footer>
+    </ng-container>
+
+    <form
+      *ngIf="modalMode === 'edit'"
+      [formGroup]="editFacultyForm"
+      (ngSubmit)="saveFacultyChanges()">
+      <div class="faculty-popup-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="editFacultyId">Faculty ID</label>
+            <input
+              id="editFacultyId"
+              type="text"
+              class="input-readonly"
+              formControlName="facultyId" />
+          </div>
+
+          <div class="form-group">
+            <label for="editFacultyName">Full Name</label>
+            <input id="editFacultyName" type="text" formControlName="name" />
+            <small *ngIf="isInvalid('name')" class="form-error">
+              {{ getFormError('name') }}
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label for="editFacultyEmail">Email</label>
+            <input id="editFacultyEmail" type="email" formControlName="email" />
+            <small *ngIf="isInvalid('email')" class="form-error">
+              {{ getFormError('email') }}
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label for="editFacultyPhone">Mobile Number</label>
+            <input
+              id="editFacultyPhone"
+              type="tel"
+              maxlength="10"
+              formControlName="phone" />
+            <small *ngIf="isInvalid('phone')" class="form-error">
+              {{ getFormError('phone') }}
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label for="editFacultyGender">Gender</label>
+            <select id="editFacultyGender" formControlName="gender">
+              <option value="">Select gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+            <small *ngIf="isInvalid('gender')" class="form-error">
+              {{ getFormError('gender') }}
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label for="editFacultyRole">Role</label>
+            <select id="editFacultyRole" formControlName="roleId">
+              <option value="">Select role</option>
+              <option *ngFor="let role of roles" [value]="role.roleId">
+                {{ role.roleName }}
+              </option>
+            </select>
+            <small *ngIf="isInvalid('roleId')" class="form-error">
+              {{ getFormError('roleId') }}
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label for="editFacultyStatus">Status</label>
+            <select id="editFacultyStatus" formControlName="status">
+              <option value="Assigned">Assigned</option>
+              <option value="Unassigned">Unassigned</option>
+            </select>
+            <small *ngIf="isInvalid('status')" class="form-error">
+              {{ getFormError('status') }}
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <footer class="faculty-popup-footer">
+        <button
+          type="button"
+          class="button button-secondary"
+          [disabled]="isSaving"
+          (click)="cancelEdit()">
+          Cancel
+        </button>
+        <button type="submit" class="button button-primary" [disabled]="isSaving">
+          {{ isSaving ? 'Saving...' : 'Save Changes' }}
+        </button>
+      </footer>
+    </form>
+  </section>
+</div>
+
+<!-- Delete confirmation popup -->
+<div
+  *ngIf="isDeleteModalOpen"
+  class="faculty-popup-backdrop faculty-delete-backdrop"
+  (click)="closeDeleteConfirmation()">
+  <section
+    class="faculty-popup faculty-popup-small"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="deletePopupTitle"
+    (click)="$event.stopPropagation()">
+    <header class="faculty-popup-header">
+      <h2 id="deletePopupTitle">Confirm Deletion</h2>
+      <button
+        type="button"
+        class="faculty-popup-close"
+        aria-label="Close delete confirmation"
+        [disabled]="isDeleting"
+        (click)="closeDeleteConfirmation()">
+        &#215;
+      </button>
+    </header>
+
+    <div class="faculty-popup-body">
+      <p class="delete-message">
+        Are you sure you want to delete
+        <strong>{{ selectedFaculty?.name }}</strong>?
+        This action cannot be undone.
+      </p>
+    </div>
+
+    <footer class="faculty-popup-footer">
+      <button
+        type="button"
+        class="button button-secondary"
+        [disabled]="isDeleting"
+        (click)="closeDeleteConfirmation()">
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="button button-danger"
+        [disabled]="isDeleting"
+        (click)="confirmDelete()">
+        {{ isDeleting ? 'Deleting...' : 'Delete' }}
+      </button>
+    </footer>
+  </section>
+</div>
+
+<div
+  *ngIf="toastMessage"
+  class="toast"
+  [class.success]="toastType === 'success'"
+  [class.error]="toastType === 'error'"
+  [class.info]="toastType === 'info'">
+  <span class="toast-symbol">
+    <ng-container [ngSwitch]="toastType">
+      <span *ngSwitchCase="'success'">&#10003;</span>
+      <span *ngSwitchCase="'error'">!</span>
+      <span *ngSwitchDefault>i</span>
+    </ng-container>
+  </span>
+  <span>{{ toastMessage }}</span>
+</div>

@@ -1,0 +1,1152 @@
+<div
+  class="material-returns-page"
+  [class.dashboard-mode]="currentView === 'dashboard'"
+  [class.queue-mode]="currentView === 'queue'"
+  [class.verify-mode]="currentView === 'verify'"
+  [class.success-mode]="currentView === 'success'">
+
+  <!-- =========================================================
+       VIEW 1: DASHBOARD
+       ========================================================= -->
+  <div class="content-page" *ngIf="currentView === 'dashboard'">
+
+    <div class="dashboard-categories-grid">
+
+      <!-- Tool Returns Card -->
+      <div class="category-kpi-card tool-kpi-card">
+
+        <div class="category-kpi-header">
+          <div class="category-kpi-title-wrap">
+
+            <span class="category-kpi-icon-box tool-icon-box">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+              </svg>
+            </span>
+
+            <span class="category-kpi-title-text">
+              TOOL RETURNS
+            </span>
+
+          </div>
+        </div>
+
+        <div class="category-kpi-list">
+
+          <div class="category-kpi-row">
+            <span class="category-kpi-label">Pending Returns Today</span>
+            <span class="category-kpi-value">{{ toolPendingCount }}</span>
+          </div>
+
+          <div class="category-kpi-row">
+            <span class="category-kpi-label">Completed Returns</span>
+            <span class="category-kpi-value">{{ toolCompletedCount }}</span>
+          </div>
+
+        </div>
+
+        <button
+          class="category-nav-btn tool-nav-btn"
+          type="button"
+          (click)="openQueue('tool')">
+          ➔ Open Tool Returns Queue ➔
+        </button>
+
+      </div>
+
+      <!-- Component Returns Card -->
+      <div class="category-kpi-card component-kpi-card">
+
+        <div class="category-kpi-header">
+          <div class="category-kpi-title-wrap">
+
+            <span class="category-kpi-icon-box component-icon-box">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                <rect x="9" y="9" width="6" height="6"></rect>
+              </svg>
+            </span>
+
+            <span class="category-kpi-title-text">
+              COMPONENT RETURNS
+            </span>
+
+          </div>
+        </div>
+
+        <div class="category-kpi-list">
+
+          <div class="category-kpi-row">
+            <span class="category-kpi-label">Pending Returns Today</span>
+            <span class="category-kpi-value">{{ componentPendingCount }}</span>
+          </div>
+
+          <div class="category-kpi-row">
+            <span class="category-kpi-label">Completed Returns</span>
+            <span class="category-kpi-value">{{ componentCompletedCount }}</span>
+          </div>
+
+        </div>
+
+        <button
+          class="category-nav-btn component-nav-btn"
+          type="button"
+          (click)="openQueue('component')">
+          ➔ Open Component Returns Queue ➔
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- Today's Summary -->
+    <div class="summary-section">
+
+      <h3 class="summary-heading">
+        Today's Summary
+      </h3>
+
+      <div class="summary-strip">
+
+        <div class="summary-item summary-item-blue">
+          <span class="summary-value">{{ totalReturnsExpectedToday }}</span>
+          <span class="summary-label">Total Returns Expected Today</span>
+        </div>
+
+        <div class="summary-item summary-item-purple">
+          <span class="summary-value">{{ outstandingTodayCount }}</span>
+          <span class="summary-label">Outstanding (Not Returned) Today</span>
+        </div>
+
+        <div class="summary-item summary-item-red">
+          <span class="summary-value">{{ exceptionTodayCount }}</span>
+          <span class="summary-label">Asset Exceptions (Missing/Damaged) Today</span>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- =========================================================
+       VIEW 2: QUEUE
+       ========================================================= -->
+  <div class="content-page" *ngIf="currentView === 'queue'">
+
+    <div class="queue-title-bar">
+
+      <button
+        class="back-link-btn"
+        type="button"
+        (click)="backToDashboard()">
+
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+
+      
+
+      </button>
+
+      <span class="queue-header-title">
+        {{ activeCategoryTitle }} Queue
+      </span>
+
+    </div>
+
+    <!-- Tabs -->
+    <div class="returns-tabs-wrapper">
+
+      <div class="returns-tabs">
+
+        <button
+          class="returns-tab-btn"
+          type="button"
+          [class.active]="activeCategory === 'tool'"
+          (click)="switchCategory('tool')">
+          Tool Returns
+        </button>
+
+        <button
+          class="returns-tab-btn"
+          type="button"
+          [class.active]="activeCategory === 'component'"
+          (click)="switchCategory('component')">
+          Component Returns
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- Queue Controls -->
+    <div class="queue-controls-wrapper return-controls-wrapper">
+
+      <div class="search-box-compact">
+
+        <svg
+          class="search-svg-icon"
+          viewBox="0 0 24 24"
+          width="15"
+          height="15"
+          fill="none"
+          stroke="#94A3B8"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round">
+
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+
+        </svg>
+
+        <input
+          type="text"
+          placeholder="Search by Team, Leader, Project, Tool, Return ID..."
+          autocomplete="off"
+          [(ngModel)]="returnFilters.search">
+
+      </div>
+
+      <div class="queue-filter-row">
+
+        <select
+          class="filter-pill"
+          [(ngModel)]="returnFilters.faculty">
+
+          <option value="All">All Faculties</option>
+          <option *ngFor="let fac of faculties" [value]="fac">{{ fac }}</option>
+
+        </select>
+
+        <select
+          class="filter-pill"
+          [(ngModel)]="returnFilters.status">
+
+          <option value="All">Status</option>
+          <option value="Pending">Pending</option>
+          <option value="Completed">Completed</option>
+
+        </select>
+
+        <div
+          class="filter-date-btn"
+          *ngIf="activeCategory === 'tool'">
+
+          <svg
+            viewBox="0 0 24 24"
+            width="13"
+            height="13"
+            fill="none"
+            stroke="#64748B"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round">
+
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+
+          </svg>
+
+          <input
+            type="date"
+            class="filter-date-input"
+            [(ngModel)]="returnFilters.date">
+
+        </div>
+
+        <select class="filter-pill">
+          <option value="oldest">Sort By: Oldest</option>
+          <option value="latest">Sort By: Newest</option>
+        </select>
+
+      </div>
+
+      <button
+        class="btn-clear-filters"
+        type="button"
+        (click)="resetFilters()">
+
+        <svg
+          viewBox="0 0 24 24"
+          width="13"
+          height="13"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round">
+
+          <polyline points="1 4 1 10 7 10"></polyline>
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+
+        </svg>
+
+        Reset
+
+      </button>
+
+    </div>
+
+    <!-- Queue Table -->
+    <div class="table-outer-container">
+
+      <div class="table-scroll-container">
+
+        <table class="data-table">
+
+          <thead>
+            <tr>
+              <th>Return ID</th>
+              <th>Team</th>
+              <th>Project</th>
+              <th>Team Leader</th>
+              <th>Pending Items</th>
+              <th>Expected Return</th>
+              <th>Status</th>
+              <th class="text-center">Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let ret of filteredReturns">
+
+              <td>
+                <strong>{{ ret.id }}</strong>
+              </td>
+
+              <td>{{ ret.team }}</td>
+
+              <td>{{ ret.project }}</td>
+
+              <td>{{ ret.leader }}</td>
+
+              <td>
+                <span class="text-secondary">
+                  {{ getPendingItemsText(ret) }}
+                </span>
+              </td>
+
+              <td>{{ ret.expectedReturn }}</td>
+
+              <td>
+                <span
+                  [class.status-badge-pending]="ret.status === 'Pending'"
+                  [class.status-badge-completed]="ret.status === 'Completed'">
+                  {{ ret.status }}
+                </span>
+              </td>
+
+              <td class="text-center">
+
+                <button
+                  *ngIf="ret.status === 'Pending'"
+                  class="btn btn-primary btn-sm"
+                  type="button"
+                  (click)="verifyReturn(ret.id)">
+                  Verify Return
+                </button>
+
+                <button
+                  *ngIf="ret.status === 'Completed'"
+                  class="btn btn-outline btn-sm"
+                  type="button"
+                  (click)="viewSuccessDetails(ret.id)">
+                  View Details
+                </button>
+
+              </td>
+
+            </tr>
+
+            <tr *ngIf="filteredReturns.length === 0">
+              <td colspan="8" class="text-center text-muted empty-table-cell">
+                No {{ activeCategory === 'tool' ? 'tool' : 'component' }} returns found matching filters.
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+    <!-- Pagination Bar -->
+    <div class="table-actions-footer">
+
+      <div class="footer-selection-info">
+        Showing {{ filteredReturns.length > 0 ? 1 : 0 }}
+        to {{ filteredReturns.length }}
+        of {{ filteredReturns.length }} entries
+      </div>
+
+      <div class="footer-buttons pagination-buttons">
+
+        <button class="btn btn-outline btn-page disabled" type="button">
+          Prev
+        </button>
+
+        <button class="btn btn-primary btn-page" type="button">
+          1
+        </button>
+
+        <button class="btn btn-outline btn-page" type="button">
+          2
+        </button>
+
+        <button class="btn btn-outline btn-page" type="button">
+          Next
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- =========================================================
+       VIEW 3: VERIFY RETURN
+       ========================================================= -->
+  <div class="content-page" *ngIf="currentView === 'verify' && activeReturn as ret">
+
+    <div class="page-subheader">
+
+      <div class="subheader-details-back">
+
+        <button
+          class="back-link-btn"
+          type="button"
+          (click)="backToQueue()">
+
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            class="back-arrow">
+
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+
+          </svg>
+
+          <span class="view-heading-breadcrumb">
+            Return Status / {{ activeCategoryTitle }} /
+            <strong>Verify Return</strong>
+          </span>
+
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- Metadata -->
+    <div class="return-metadata-panel">
+
+      <div class="meta-item">
+        <span class="meta-label">Team</span>
+        <span class="meta-value">{{ ret.team }}</span>
+      </div>
+
+      <div class="meta-item">
+        <span class="meta-label">Project</span>
+        <span class="meta-value">{{ ret.project }}</span>
+      </div>
+
+      <div class="meta-item">
+        <span class="meta-label">Team Leader</span>
+        <span class="meta-value">{{ ret.leader }}</span>
+      </div>
+
+      <div class="meta-item">
+        <span class="meta-label">Technical Faculty</span>
+        <span class="meta-value">{{ ret.faculty }}</span>
+      </div>
+
+      <div class="meta-item">
+        <span class="meta-label">Issue Date</span>
+        <span class="meta-value">{{ ret.issuedDate }}</span>
+      </div>
+
+      <div class="meta-item">
+        <span class="meta-label">Expected Return</span>
+        <span class="meta-value">{{ ret.expectedReturn }}</span>
+      </div>
+
+    </div>
+
+    <!-- Verification Table -->
+    <div class="table-outer-container">
+
+      <div class="table-scroll-container">
+
+        <table class="data-table">
+
+          <thead>
+            <tr>
+              <th>{{ activeItemLabel }}</th>
+              <th class="text-right">Issued</th>
+              <th class="text-right">Already Returned</th>
+              <th class="text-center col-verify-qty">Returned Today *</th>
+              <th class="text-center col-verify-qty">Good</th>
+              <th class="text-center col-verify-qty">Damaged</th>
+              <th class="text-center col-verify-qty">Missing</th>
+              <th class="text-right">Outstanding</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let item of ret.items; let i = index">
+
+              <td>
+                <strong>{{ item.name }}</strong>
+              </td>
+
+              <td class="text-right font-medium">
+                {{ item.issued }}
+              </td>
+
+              <td class="text-right text-secondary">
+                {{ item.alreadyReturned }}
+              </td>
+
+              <td class="text-center col-verify-qty">
+                <input
+                  type="number"
+                  class="qty-cell-input"
+                  min="0"
+                  [max]="getMaxReturnable(item)"
+                  [(ngModel)]="item.returnedToday"
+                  (change)="updateReturnedToday(item)">
+              </td>
+
+              <td class="text-center col-verify-qty">
+                <input
+                  type="number"
+                  class="qty-cell-input"
+                  min="0"
+                  [max]="item.returnedToday"
+                  [(ngModel)]="item.good"
+                  (change)="updateGood(item, i)">
+              </td>
+
+              <td class="text-center col-verify-qty">
+                <input
+                  type="number"
+                  class="qty-cell-input"
+                  min="0"
+                  [max]="item.returnedToday"
+                  [(ngModel)]="item.damaged"
+                  (change)="updateDamaged(item, i)">
+              </td>
+
+              <td class="text-center col-verify-qty">
+                <input
+                  type="number"
+                  class="qty-cell-input"
+                  min="0"
+                  [max]="item.returnedToday"
+                  [(ngModel)]="item.missing"
+                  (change)="updateMissing(item, i)">
+              </td>
+
+              <td class="text-right font-medium">
+                {{ getOutstanding(item) }}
+              </td>
+
+              <td>
+
+                <ng-container *ngIf="item.damaged > 0">
+
+                  <span class="exception-label-badge damaged">
+                    Damaged: {{ item.damaged }}
+                  </span>
+
+                  <button
+                    class="btn-edit-exception"
+                    type="button"
+                    (click)="openExceptionModal(i, 'damaged')">
+                    ✎
+                  </button>
+
+                </ng-container>
+
+                <ng-container *ngIf="item.missing > 0">
+
+                  <span class="exception-label-badge missing">
+                    Missing: {{ item.missing }}
+                  </span>
+
+                  <button
+                    class="btn-edit-exception"
+                    type="button"
+                    (click)="openExceptionModal(i, 'missing')">
+                    ✎
+                  </button>
+
+                </ng-container>
+
+                <span *ngIf="item.damaged === 0 && item.missing === 0">
+                  -
+                </span>
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+    <!-- Verification Summary -->
+    <div class="verification-summary-bar">
+
+      <div class="summary-metric-box">
+        <span class="metric-val">{{ returnedTodayTotal }}</span>
+        <span class="metric-lbl">Returned Today</span>
+      </div>
+
+      <div class="summary-metric-box metric-green">
+        <span class="metric-val">{{ goodTotal }}</span>
+        <span class="metric-lbl">Good</span>
+      </div>
+
+      <div class="summary-metric-box metric-red">
+        <span class="metric-val">{{ damagedTotal }}</span>
+        <span class="metric-lbl">Damaged</span>
+      </div>
+
+      <div class="summary-metric-box metric-orange">
+        <span class="metric-val">{{ missingTotal }}</span>
+        <span class="metric-lbl">Missing</span>
+      </div>
+
+      <div class="summary-metric-box metric-blue">
+        <span class="metric-val">{{ outstandingTotal }}</span>
+        <span class="metric-lbl">Outstanding</span>
+      </div>
+
+      <div class="summary-metric-box metric-purple">
+        <span class="metric-val">{{ exceptionsTotal }}</span>
+        <span class="metric-lbl">Asset Exceptions</span>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="table-actions-footer">
+
+      <div class="footer-left-actions">
+
+        <button
+          class="btn btn-outline"
+          type="button"
+          (click)="cancelVerification()">
+          Cancel
+        </button>
+
+      </div>
+
+      <div class="footer-buttons">
+
+        <button
+          class="btn btn-primary"
+          type="button"
+          (click)="requestCompleteVerification()">
+          Complete Verification
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- =========================================================
+       VIEW 4: SUCCESS SUMMARY
+       ========================================================= -->
+  <div class="content-page" *ngIf="currentView === 'success' && activeReturn as ret">
+
+    <div class="page-subheader">
+
+      <div class="subheader-details-back">
+        <span class="view-heading-breadcrumb">
+          Return Status / {{ activeCategoryTitle }} /
+          <strong>Verification Summary</strong>
+        </span>
+      </div>
+
+    </div>
+
+    <div class="success-splash-card">
+
+      <div class="success-check-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+
+      <h2>Verification Completed Successfully!</h2>
+
+      <p>
+        The return has been recorded and asset exceptions created.
+      </p>
+
+    </div>
+
+    <div class="success-summary-grid">
+
+      <!-- Return Details -->
+      <div class="summary-card">
+
+        <h4 class="card-section-title">Return Details</h4>
+
+        <div class="summary-list">
+
+          <div class="summary-list-item">
+            <span class="list-lbl">Team</span>
+            <span class="list-val">{{ ret.team }}</span>
+          </div>
+
+          <div class="summary-list-item">
+            <span class="list-lbl">Project</span>
+            <span class="list-val">{{ ret.project }}</span>
+          </div>
+
+          <div class="summary-list-item">
+            <span class="list-lbl">Team Leader</span>
+            <span class="list-val">{{ ret.leader }}</span>
+          </div>
+
+          <div class="summary-list-item">
+            <span class="list-lbl">Verified By</span>
+            <span class="list-val">Lab In-Charge</span>
+          </div>
+
+          <div class="summary-list-item">
+            <span class="list-lbl">Verified On</span>
+            <span class="list-val">{{ ret.verifiedOn || getCurrentDateTime() }}</span>
+          </div>
+
+          <div class="summary-list-item">
+            <span class="list-lbl">Return ID</span>
+            <span class="list-val">{{ ret.id }}</span>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Return Summary -->
+      <div class="summary-card">
+
+        <h4 class="card-section-title">Return Summary</h4>
+
+        <div class="summary-list">
+
+          <div class="summary-list-item">
+            <span class="list-lbl">Total Items Issued</span>
+            <span class="list-val">{{ successIssuedTotal }}</span>
+          </div>
+
+          <div class="summary-list-item">
+            <span class="list-lbl">Total Already Returned</span>
+            <span class="list-val">{{ successAlreadyReturnedTotal }}</span>
+          </div>
+
+          <div class="summary-list-item">
+            <span class="list-lbl">Returned Today</span>
+            <span class="list-val">{{ returnedTodayTotal }}</span>
+          </div>
+
+          <div class="summary-list-item">
+            <span class="list-lbl">Good</span>
+            <span class="list-val text-green">{{ goodTotal }}</span>
+          </div>
+
+          <div class="summary-list-item">
+            <span class="list-lbl">Damaged</span>
+            <span class="list-val text-red">{{ damagedTotal }}</span>
+          </div>
+
+          <div class="summary-list-item">
+            <span class="list-lbl">Missing</span>
+            <span class="list-val text-orange">{{ missingTotal }}</span>
+          </div>
+
+          <div class="summary-list-item">
+            <span class="list-lbl">Outstanding</span>
+            <span class="list-val text-blue">{{ outstandingTotal }}</span>
+          </div>
+
+          <div class="summary-list-item">
+            <span class="list-lbl">Asset Exceptions Created</span>
+            <span class="list-val text-purple">{{ exceptionsTotal }}</span>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Exceptions -->
+      <div class="summary-card">
+
+        <h4 class="card-section-title">Asset Exceptions Created</h4>
+
+        <div class="exceptions-stack">
+
+          <div
+            class="exception-mini-card"
+            *ngFor="let item of exceptionItems; let i = index"
+            [class.missing]="item.missing > 0">
+
+            <div class="exception-header-mini">
+
+              <span>EX-2025-00{{ 46 + i }}</span>
+
+              <span
+                class="exception-label-badge"
+                [class.damaged]="item.damaged > 0"
+                [class.missing]="item.missing > 0">
+
+                {{ item.damaged > 0 ? 'Damaged' : 'Missing' }}
+
+              </span>
+
+            </div>
+
+            <div class="exception-meta-mini">
+              {{ item.name }}
+              (Qty: {{ item.damaged > 0 ? item.damaged : item.missing }})
+            </div>
+
+            <div class="exception-remarks-mini">
+              "{{ item.remarks }}"
+            </div>
+
+          </div>
+
+          <div
+            class="text-center text-muted empty-exception-box"
+            *ngIf="exceptionItems.length === 0">
+            No exceptions created for this return.
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="table-actions-footer">
+
+      <div class="footer-left-actions">
+
+        <button
+          class="btn btn-outline"
+          type="button"
+          (click)="showToast('Already showing verification receipt details.')">
+          View Return Details
+        </button>
+
+      </div>
+
+      <div class="footer-buttons">
+
+        <button
+          class="btn btn-primary"
+          type="button"
+          (click)="backToQueue()">
+          Back to Queue
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- =========================================================
+       MODAL: DAMAGED
+       ========================================================= -->
+  <div class="modal-backdrop" *ngIf="showDamagedModal && activeReturn && activeExceptionTarget">
+
+    <div class="modal-card">
+
+      <div class="modal-header">
+        <h3>Mark Damaged Asset</h3>
+
+        <button
+          class="modal-close-btn"
+          type="button"
+          (click)="cancelExceptionModal('damaged')">
+          &times;
+        </button>
+      </div>
+
+      <div class="modal-body">
+
+        <div class="form-group">
+          <label>{{ activeItemLabel }}</label>
+          <input
+            type="text"
+            class="form-control-disabled"
+            disabled
+            [value]="activeReturn.items[activeExceptionTarget.itemIndex].name">
+        </div>
+
+        <div class="form-group">
+          <label>Quantity</label>
+          <input
+            type="number"
+            class="form-control-disabled"
+            disabled
+            [value]="activeReturn.items[activeExceptionTarget.itemIndex].damaged">
+        </div>
+
+        <div class="form-group">
+          <label>
+            Reason / Remarks
+            <span class="required-star">*</span>
+          </label>
+
+          <textarea
+            class="form-control"
+            rows="3"
+            placeholder="Enter details about the damage..."
+            [(ngModel)]="damagedRemarks">
+          </textarea>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          class="btn btn-outline"
+          type="button"
+          (click)="cancelExceptionModal('damaged')">
+          Cancel
+        </button>
+
+        <button
+          class="btn btn-primary"
+          type="button"
+          (click)="saveDamagedRemarks()">
+          Save Details
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- =========================================================
+       MODAL: MISSING
+       ========================================================= -->
+  <div class="modal-backdrop" *ngIf="showMissingModal && activeReturn && activeExceptionTarget">
+
+    <div class="modal-card">
+
+      <div class="modal-header">
+        <h3>Mark Missing Asset</h3>
+
+        <button
+          class="modal-close-btn"
+          type="button"
+          (click)="cancelExceptionModal('missing')">
+          &times;
+        </button>
+      </div>
+
+      <div class="modal-body">
+
+        <div class="form-group">
+          <label>{{ activeItemLabel }}</label>
+          <input
+            type="text"
+            class="form-control-disabled"
+            disabled
+            [value]="activeReturn.items[activeExceptionTarget.itemIndex].name">
+        </div>
+
+        <div class="form-group">
+          <label>Quantity</label>
+          <input
+            type="number"
+            class="form-control-disabled"
+            disabled
+            [value]="activeReturn.items[activeExceptionTarget.itemIndex].missing">
+        </div>
+
+        <div class="form-group">
+          <label>
+            Reason / Remarks
+            <span class="required-star">*</span>
+          </label>
+
+          <textarea
+            class="form-control"
+            rows="3"
+            placeholder="Enter details about the missing item..."
+            [(ngModel)]="missingRemarks">
+          </textarea>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          class="btn btn-outline"
+          type="button"
+          (click)="cancelExceptionModal('missing')">
+          Cancel
+        </button>
+
+        <button
+          class="btn btn-primary"
+          type="button"
+          (click)="saveMissingRemarks()">
+          Save Details
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- =========================================================
+       MODAL: CONFIRM VERIFICATION
+       ========================================================= -->
+  <div class="modal-backdrop" *ngIf="showConfirmVerificationModal">
+
+    <div class="modal-card">
+
+      <div class="modal-header">
+        <h3>Complete Verification?</h3>
+
+        <button
+          class="modal-close-btn"
+          type="button"
+          (click)="closeConfirmVerificationModal()">
+          &times;
+        </button>
+      </div>
+
+      <div class="modal-body">
+
+        <p class="confirm-intro-text">
+          You are about to complete the verification. Please confirm the summary below:
+        </p>
+
+        <div class="confirm-summary-list">
+
+          <div class="confirm-summary-row">
+            <div class="row-icon-label">
+              <span class="confirm-icon icon-good">&checkmark;</span>
+              <span>Good Items</span>
+            </div>
+            <strong>{{ goodTotal }}</strong>
+          </div>
+
+          <div class="confirm-summary-row">
+            <div class="row-icon-label">
+              <span class="confirm-icon icon-damaged">▲</span>
+              <span>Damaged Items</span>
+            </div>
+            <strong>{{ damagedTotal }}</strong>
+          </div>
+
+          <div class="confirm-summary-row">
+            <div class="row-icon-label">
+              <span class="confirm-icon icon-missing">⚠</span>
+              <span>Missing Items</span>
+            </div>
+            <strong>{{ missingTotal }}</strong>
+          </div>
+
+          <div class="confirm-summary-row">
+            <div class="row-icon-label">
+              <span class="confirm-icon icon-outstanding">●</span>
+              <span>Outstanding Items</span>
+            </div>
+            <strong>{{ outstandingTotal }}</strong>
+          </div>
+
+          <div class="confirm-summary-row row-purple">
+            <div class="row-icon-label">
+              <span class="confirm-icon icon-exceptions">★</span>
+              <span>Asset Exceptions That Will Be Created</span>
+            </div>
+            <strong>{{ exceptionsTotal }}</strong>
+          </div>
+
+        </div>
+
+        <div class="confirm-warning-box">
+          <span>
+            Good items will be added to inventory and asset exceptions will be created for damaged/missing items.
+          </span>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          class="btn btn-outline"
+          type="button"
+          (click)="closeConfirmVerificationModal()">
+          Cancel
+        </button>
+
+        <button
+          class="btn btn-primary"
+          type="button"
+          (click)="completeVerification()">
+          Confirm &amp; Complete
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Toast -->
+  <!-- Toast Notification -->
+    <div
+        class="toast"
+        [class.toast-success]="toastType === 'success'"
+        [class.toast-error]="toastType === 'error'"
+        [class.show]="showToastBox"
+        *ngIf="showToastBox">
+
+        <span class="toast-icon">
+            ✓
+        </span>
+
+        <span class="toast-message">
+            {{ toastMessage }}
+        </span>
+
+    </div>
+
+
+</div>

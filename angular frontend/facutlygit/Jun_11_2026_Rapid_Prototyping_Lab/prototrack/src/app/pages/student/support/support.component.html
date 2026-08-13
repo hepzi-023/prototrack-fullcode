@@ -1,0 +1,610 @@
+<div class="content-wrapper">
+  <!-- SUPPORT TABS -->
+  <div
+    class="support-tabs"
+    *ngIf="!selectedTicket"
+  >
+    <button
+      type="button"
+      class="support-tab"
+      [class.active]="activeTab === 'open'"
+      (click)="setTab('open')"
+    >
+      <span
+        class="button-icon"
+        aria-hidden="true"
+      >
+        ●
+      </span>
+
+      <span>Open Queries</span>
+    </button>
+
+    <button
+      type="button"
+      class="support-tab"
+      [class.active]="activeTab === 'answered'"
+      (click)="setTab('answered')"
+    >
+      <span
+        class="button-icon"
+        aria-hidden="true"
+      >
+        ✓
+      </span>
+
+      <span>Answered Queries</span>
+    </button>
+  </div>
+
+  <!-- LOAD ERROR -->
+  <div
+    class="panel"
+    *ngIf="loadErrorMessage && !selectedTicket"
+  >
+    <p class="field-error">
+      {{ loadErrorMessage }}
+    </p>
+
+    <button
+      type="button"
+      class="btn btn-outline"
+      [disabled]="isLoading"
+      (click)="retryLoad()"
+    >
+      Retry
+    </button>
+  </div>
+
+  <!-- OPEN QUERIES -->
+  <section
+    class="support-panel"
+    [class.active]="
+      activeTab === 'open' &&
+      !selectedTicket
+    "
+  >
+    <div class="panel">
+      <div class="panel-header panel-header-between">
+        <h3>Open Queries</h3>
+
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="isLoading"
+          (click)="openRaiseModal()"
+        >
+          <span
+            class="button-icon"
+            aria-hidden="true"
+          >
+            +
+          </span>
+
+          <span>Ask your Faculty</span>
+        </button>
+      </div>
+
+      <div
+        class="empty-state"
+        *ngIf="isLoading"
+      >
+        Loading queries...
+      </div>
+
+      <div
+        class="table-wrapper"
+        *ngIf="!isLoading"
+      >
+        <table>
+          <thead>
+            <tr>
+              <th>Query ID</th>
+              <th>Subject</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr
+              *ngFor="
+                let ticket of openTickets;
+                trackBy: trackByTicketId
+              "
+            >
+              <td class="ticket-id">
+                #{{ ticket.id }}
+              </td>
+
+              <td class="ticket-subject">
+                {{ ticket.subject }}
+              </td>
+
+              <td>
+                <span
+                  class="status-pill"
+                  [ngClass]="getStatusClass(ticket.status)"
+                >
+                  {{ ticket.status }}
+                </span>
+              </td>
+
+              <td>
+                {{ ticket.created }}
+              </td>
+
+              <td>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline"
+                  (click)="viewTicketDetail(ticket)"
+                >
+                  View Details
+                </button>
+              </td>
+            </tr>
+
+            <tr *ngIf="openTickets.length === 0">
+              <td
+                colspan="5"
+                class="empty-state"
+              >
+                No open queries found.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANSWERED QUERIES -->
+  <section
+    class="support-panel"
+    [class.active]="
+      activeTab === 'answered' &&
+      !selectedTicket
+    "
+  >
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Answered Queries</h3>
+      </div>
+
+      <div
+        class="empty-state"
+        *ngIf="isLoading"
+      >
+        Loading queries...
+      </div>
+
+      <div
+        class="table-wrapper"
+        *ngIf="!isLoading"
+      >
+        <table>
+          <thead>
+            <tr>
+              <th>Query ID</th>
+              <th>Subject</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr
+              *ngFor="
+                let ticket of answeredTickets;
+                trackBy: trackByTicketId
+              "
+            >
+              <td class="ticket-id">
+                #{{ ticket.id }}
+              </td>
+
+              <td class="ticket-subject">
+                {{ ticket.subject }}
+              </td>
+
+              <td>
+                <span
+                  class="status-pill"
+                  [ngClass]="getStatusClass(ticket.status)"
+                >
+                  {{ ticket.status }}
+                </span>
+              </td>
+
+              <td>
+                {{ ticket.created }}
+              </td>
+
+              <td>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline"
+                  (click)="viewTicketDetail(ticket)"
+                >
+                  View Details
+                </button>
+              </td>
+            </tr>
+
+            <tr *ngIf="answeredTickets.length === 0">
+              <td
+                colspan="5"
+                class="empty-state"
+              >
+                No answered queries found.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TICKET DETAILS -->
+  <section
+    class="ticket-detail-panel"
+    *ngIf="selectedTicket as ticket"
+  >
+    <div class="detail-navigation">
+      <button
+        type="button"
+        class="btn-text"
+        (click)="closeTicketDetail()"
+      >
+        <span aria-hidden="true">←</span>
+        <span>Back to Queries</span>
+      </button>
+    </div>
+
+    <div
+      class="empty-state"
+      *ngIf="isLoadingDetail"
+    >
+      Loading query details...
+    </div>
+
+    <p
+      class="field-error"
+      *ngIf="ticketErrorMessage"
+    >
+      {{ ticketErrorMessage }}
+    </p>
+
+    <div
+      class="ticket-detail-layout"
+      *ngIf="!isLoadingDetail"
+    >
+      <div class="ticket-main">
+        <!-- TICKET SUMMARY -->
+        <div class="panel ticket-summary-panel">
+          <div class="ticket-heading-row">
+            <div class="ticket-heading">
+              <p class="ticket-detail-id">
+                #{{ ticket.id }}
+              </p>
+
+              <h2>{{ ticket.subject }}</h2>
+            </div>
+
+            <span
+              class="status-pill"
+              [ngClass]="getStatusClass(ticket.status)"
+            >
+              {{ ticket.status }}
+            </span>
+          </div>
+
+          <div class="description-box">
+            <h4>Description</h4>
+
+            <p>
+              {{ ticket.description }}
+            </p>
+          </div>
+
+          <div
+            class="attachment-box"
+            *ngIf="ticket.attachmentName"
+          >
+            <span
+              class="attachment-symbol"
+              aria-hidden="true"
+            >
+              ▧
+            </span>
+
+            <div>
+              <span class="attachment-label">
+                Attachment
+              </span>
+
+              <strong>
+                {{ ticket.attachmentName }}
+              </strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVITY THREAD -->
+        <div class="panel activity-panel">
+          <h3 class="section-heading">
+            Activity Thread
+          </h3>
+
+          <div
+            class="activity-thread"
+            *ngIf="
+              ticket.comments.length > 0;
+              else noActivity
+            "
+          >
+            <article
+              class="comment-item"
+              *ngFor="
+                let comment of ticket.comments;
+                trackBy: trackByCommentId
+              "
+            >
+              <div
+                class="comment-avatar"
+                [class.faculty-avatar]="
+                  comment.role === 'Faculty'
+                "
+                [class.student-avatar]="
+                  comment.role === 'Student'
+                "
+              >
+                {{ getInitials(comment.author) }}
+              </div>
+
+              <div class="comment-content">
+                <div class="comment-meta">
+                  <strong>
+                    {{ comment.author }}
+
+                    <span
+                      *ngIf="comment.role === 'Faculty'"
+                    >
+                      (Faculty)
+                    </span>
+
+                    <span
+                      *ngIf="comment.role === 'Student'"
+                    >
+                      (You)
+                    </span>
+                  </strong>
+
+                  <span class="comment-date">
+                    {{ comment.date }}
+                  </span>
+                </div>
+
+                <div
+                  class="comment-message"
+                  [class.faculty-comment]="
+                    comment.role === 'Faculty'
+                  "
+                  [class.student-comment]="
+                    comment.role === 'Student'
+                  "
+                >
+                  <div>
+                    {{ comment.content }}
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <ng-template #noActivity>
+            <div class="activity-empty-state">
+              No activity is currently available for this
+              query.
+            </div>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- TICKET SIDEBAR -->
+      <aside class="ticket-sidebar">
+        <div class="panel metadata-panel">
+          <h3 class="metadata-title">
+            Details
+          </h3>
+
+          <div class="metadata-row">
+            <span>Assignee:</span>
+
+            <span class="assignee">
+              <span class="assignee-avatar">
+                {{ getInitials(ticket.assignee) }}
+              </span>
+
+              <span>
+                {{ ticket.assignee }}
+              </span>
+            </span>
+          </div>
+        </div>
+
+        <div class="panel metadata-panel">
+          <h3 class="metadata-title">
+            Dates
+          </h3>
+
+          <div class="metadata-list">
+            <div class="metadata-row">
+              <span>Created:</span>
+
+              <strong>
+                {{ ticket.created }}
+              </strong>
+            </div>
+
+            <div class="metadata-row">
+              <span>Updated:</span>
+
+              <strong>
+                {{ ticket.updated }}
+              </strong>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<!-- ASK YOUR FACULTY MODAL -->
+<div
+  class="support-modal-overlay"
+  *ngIf="isRaiseModalOpen"
+>
+  <button
+    type="button"
+    class="support-modal-backdrop"
+    aria-label="Close Ask your Faculty modal"
+    [disabled]="isSubmittingTicket"
+    (click)="closeRaiseModal()"
+  ></button>
+
+  <section
+    class="support-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="raise-ticket-title"
+  >
+    <div class="support-modal-header">
+      <div class="support-modal-heading">
+        <h3 id="raise-ticket-title">
+          Ask your Faculty
+        </h3>
+
+        <p>
+          Describe your project-related question clearly.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="support-modal-close"
+        aria-label="Close modal"
+        [disabled]="isSubmittingTicket"
+        (click)="closeRaiseModal()"
+      >
+        ×
+      </button>
+    </div>
+
+    <form
+      #ticketForm="ngForm"
+      (ngSubmit)="submitNewTicket(ticketForm)"
+      novalidate
+    >
+      <div class="support-form-group">
+        <label for="ticketDescription">
+          Query
+
+          <span class="required-label">
+            Required
+          </span>
+        </label>
+
+        <textarea
+          id="ticketDescription"
+          name="ticketDescription"
+          [(ngModel)]="newDescription"
+          #descriptionModel="ngModel"
+          required
+          minlength="5"
+          maxlength="2000"
+          rows="6"
+          [disabled]="isSubmittingTicket"
+          placeholder="Describe your question or issue related to the project..."
+        ></textarea>
+
+        <div class="field-meta">
+          <div>
+            <p
+              class="field-error"
+              *ngIf="
+                descriptionModel.errors?.['required'] &&
+                (
+                  descriptionModel.touched ||
+                  newTicketSubmitted
+                )
+              "
+            >
+              Please enter your query.
+            </p>
+
+            <p
+              class="field-error"
+              *ngIf="
+                descriptionModel.errors?.['minlength'] &&
+                (
+                  descriptionModel.touched ||
+                  newTicketSubmitted
+                )
+              "
+            >
+              Query must contain at least 5 characters.
+            </p>
+
+            <p
+              class="field-error"
+              *ngIf="ticketErrorMessage"
+            >
+              {{ ticketErrorMessage }}
+            </p>
+          </div>
+
+          <span class="character-count">
+            {{ newDescription.length }}/2000
+          </span>
+        </div>
+      </div>
+
+      <div class="support-modal-footer">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          [disabled]="isSubmittingTicket"
+          (click)="closeRaiseModal()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="isSubmittingTicket"
+        >
+          <span
+            class="button-icon"
+            aria-hidden="true"
+          >
+            ➤
+          </span>
+
+          <span>
+            {{
+              isSubmittingTicket
+                ? 'Submitting...'
+                : 'Submit Query'
+            }}
+          </span>
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

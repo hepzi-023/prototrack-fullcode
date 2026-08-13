@@ -1,0 +1,210 @@
+<div class="page-heading">
+  <h1>Enquiry Management</h1>
+  <p>Review and answer technical queries and doubt clarifications raised by project teams.</p>
+</div>
+
+<!-- ======================== TEAMS ENQUIRIES LIST VIEW ======================== -->
+<ng-container *ngIf="!selectedGroup">
+
+  <!-- Batch Filter Bar -->
+  <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 16px; background: white; padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border);">
+    <label style="font-weight: 600; font-size: 13.5px; color: var(--text-heading);">
+      <i class="fa-solid fa-layer-group" style="margin-right: 4px; color: var(--primary);"></i> Batch:
+    </label>
+    <select [(ngModel)]="selectedBatch" (change)="filterGroups()" style="padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); font-size: 13.5px; background: var(--surface-hover); outline: none; min-width: 140px; width: auto;">
+      <option value="all">All Batches</option>
+      <option *ngFor="let b of batches" [value]="b">{{ b }}</option>
+    </select>
+  </div>
+
+  <!-- Search Filter -->
+  <div class="panel" style="padding: 16px; margin-bottom: 20px;">
+    <input
+      type="search"
+      [(ngModel)]="searchText"
+      (input)="filterGroups()"
+      placeholder="Search by team, project ID or enquiry topic..."
+      style="padding: 10px 14px; border-radius: 8px; width: 100%;">
+  </div>
+
+  <div *ngIf="filteredGroups.length === 0" class="panel" style="text-align: center; padding: 40px;">
+    <p class="muted">No enquiry teams matching the filter.</p>
+  </div>
+
+  <div class="enquiry-team-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
+    <div
+      *ngFor="let group of filteredGroups"
+      class="panel"
+      style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.2s; border-radius: 12px;">
+
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+          <h3 style="margin: 0; font-size: 17px; font-weight: 700; color: var(--primary);">
+            {{ group.team }}
+          </h3>
+          <span class="status-pill status-draft" style="font-size: 11px;">
+            {{ group.batch }}
+          </span>
+        </div>
+
+        <p style="margin: 0 0 16px 0; font-size: 13px; color: var(--text-muted);">
+          PRJ-{{ group.projectId }} • {{ group.enquiries.length }} Total Enquiries
+        </p>
+
+        <div style="display: flex; gap: 10px; margin-bottom: 16px;">
+          <div style="flex: 1; background: #fef3c7; color: #d97706; padding: 8px 12px; border-radius: 6px; text-align: center; font-size: 12.5px; font-weight: 700;">
+            {{ getPendingCount(group) }} Pending
+          </div>
+          <div style="flex: 1; background: #dcfce7; color: #16a34a; padding: 8px 12px; border-radius: 6px; text-align: center; font-size: 12.5px; font-weight: 700;">
+            {{ getAnsweredCount(group) }} Answered
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="review-btn"
+        style="width: 100%; justify-content: center; color: black;"
+        (click)="openTeam(group)">
+        View Enquiries <i class="fa-solid fa-arrow-right"></i>
+      </button>
+
+    </div>
+  </div>
+
+</ng-container>
+
+<!-- ======================== TEAM ENQUIRIES CONVERSATION VIEW ======================== -->
+<ng-container *ngIf="selectedGroup">
+
+  <div style="margin-bottom: 20px;">
+    <button
+      type="button"
+      class="btn-secondary"
+      (click)="closeTeam()"
+      style="padding: 8px 16px;">
+      <i class="fa-solid fa-arrow-left"></i> Back to Teams
+    </button>
+  </div>
+
+  <div class="panel" style="padding: 20px; margin-bottom: 24px; border-radius: 12px; background: white; border: 1px solid var(--border);">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <div>
+        <h2 style="margin: 0; font-size: 20px; font-weight: 800; color: var(--primary);">
+          {{ selectedGroup.team }} — Technical Queries
+        </h2>
+        <p style="margin: 4px 0 0 0; font-size: 13.5px; color: var(--text-muted);">
+          PRJ-{{ selectedGroup.projectId }} • {{ selectedGroup.batch }}
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 10px;">
+        <span class="status-pill status-review">
+          {{ getPendingCount(selectedGroup) }} Pending
+        </span>
+        <span class="status-pill status-approved">
+          {{ getAnsweredCount(selectedGroup) }} Answered
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2-Column Pending vs Answered -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+
+    <!-- PENDING COLUMN -->
+    <div>
+      <h3 style="font-size: 16px; font-weight: 700; color: #d97706; margin: 0 0 16px 0; display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-hourglass-half"></i> Pending Questions ({{ pendingEnquiries.length }})
+      </h3>
+
+      <div *ngIf="pendingEnquiries.length === 0" class="panel" style="text-align: center; padding: 30px;">
+        <p class="muted">No pending enquiries for this team.</p>
+      </div>
+
+      <div *ngFor="let eq of pendingEnquiries" class="panel" style="margin-bottom: 16px; border-left: 4px solid #d97706; padding: 18px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+          <span style="font-size: 12px; font-weight: 700; color: var(--primary);">
+            Stage {{ eq.stageNo }}: {{ eq.stageName }}
+          </span>
+          <span style="font-size: 11px; color: var(--text-faint);">{{ eq.time }}</span>
+        </div>
+
+        <p style="font-size: 14px; font-weight: 600; color: var(--text-heading); margin: 0 0 10px 0; line-height: 1.4;">
+          {{ eq.question }}
+        </p>
+
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
+          Asked by: <b>{{ eq.sender }}</b> ({{ eq.senderRole }})
+        </div>
+
+        <!-- Inline Reply Form -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px;">
+          <label style="font-size: 12px; font-weight: 700; color: var(--text-heading); display: block; margin-bottom: 6px;">
+            Faculty Response:
+          </label>
+          <textarea
+            [(ngModel)]="eq.replyText"
+            rows="2"
+            class="form-control"
+            placeholder="Type clarification or guidance here..."
+            style="font-size: 13px; margin-bottom: 8px;"></textarea>
+          <div style="text-align: right;">
+            <button
+              type="button"
+              class="btn-primary"
+              style="padding: 6px 14px; font-size: 12px;"
+              (click)="sendReply(eq)">
+              <i class="fa-solid fa-paper-plane"></i> Send Response
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANSWERED COLUMN -->
+    <div>
+      <h3 style="font-size: 16px; font-weight: 700; color: #16a34a; margin: 0 0 16px 0; display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-circle-check"></i> Answered Enquiries ({{ answeredEnquiries.length }})
+      </h3>
+
+      <div *ngIf="answeredEnquiries.length === 0" class="panel" style="text-align: center; padding: 30px;">
+        <p class="muted">No answered enquiries yet.</p>
+      </div>
+
+      <div *ngFor="let eq of answeredEnquiries" class="panel" style="margin-bottom: 16px; border-left: 4px solid #16a34a; padding: 18px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+          <span style="font-size: 12px; font-weight: 700; color: var(--primary);">
+            Stage {{ eq.stageNo }}: {{ eq.stageName }}
+          </span>
+          <span class="status-pill status-approved" style="font-size: 10px; padding: 2px 8px;">Answered</span>
+        </div>
+
+        <p style="font-size: 14px; font-weight: 600; color: var(--text-heading); margin: 0 0 8px 0; line-height: 1.4;">
+          Q: {{ eq.question }}
+        </p>
+
+        <div style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 12px;">
+          Asked by: {{ eq.sender }} • {{ eq.time }}
+        </div>
+
+        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px; font-size: 13.5px; color: #166534;">
+          <div style="font-weight: 700; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; color: #15803d;">
+            <i class="fa-solid fa-reply"></i> Faculty Guidance
+          </div>
+          {{ eq.response }}
+          <div *ngIf="eq.respondedOn" style="font-size: 10.5px; color: #86efac; margin-top: 6px; text-align: right;">
+            {{ eq.respondedOn }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</ng-container>
+
+<!-- Toast -->
+<div class="toast" *ngIf="toastMessage">
+  <i class="fa-solid fa-circle-info"></i> {{ toastMessage }}
+</div>

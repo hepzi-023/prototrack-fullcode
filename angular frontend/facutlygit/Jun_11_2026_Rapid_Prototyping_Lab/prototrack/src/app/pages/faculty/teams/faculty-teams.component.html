@@ -1,0 +1,595 @@
+<section class="teams-page">
+
+  <div *ngIf="loading" class="panel" style="text-align:center; padding: 40px;">
+    <p class="muted"><i class="fa-solid fa-spinner fa-spin" style="margin-right: 8px;"></i> Loading teams...</p>
+  </div>
+
+  <div *ngIf="errorMessage && !loading" class="panel" style="background:#fee2e2; border-color:#fecaca; color:#dc2626;">
+    {{ errorMessage }}
+  </div>
+
+  <!-- ======================== LIST VIEW ======================== -->
+  <ng-container *ngIf="!loading && !selectedTeam">
+
+    <!-- Batch Filter -->
+    <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 16px; background: white; padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border);">
+      <label for="teamsBatchFilter" style="font-weight: 600; font-size: 13.5px; color: var(--text-heading);">
+        <i class="fa-solid fa-layer-group" style="margin-right: 4px; color: var(--primary);"></i> Batch:
+      </label>
+      <select id="teamsBatchFilter" [(ngModel)]="selectedBatch" (change)="onBatchChange()" style="padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); font-size: 13.5px; background: var(--surface-hover); outline: none; min-width: 140px; width: auto;">
+        <option value="all">All Batches</option>
+        <option *ngFor="let b of batches" [value]="b">{{ b }}</option>
+      </select>
+    </div>
+
+    <div class="top-grid">
+
+      <div class="search-card">
+        <h3>Search by Project ID or Name</h3>
+
+        <div class="search-box">
+          <input
+            type="search"
+            [(ngModel)]="searchText"
+            (input)="searchTeams()"
+            placeholder="Enter Project ID e.g., PRJ-1 or project name">
+
+          <button
+            type="button"
+            (click)="searchTeams()">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+        </div>
+
+        <button
+          *ngIf="searchText"
+          type="button"
+          class="clear-btn"
+          (click)="clearSearch()"
+          style="margin-top: 10px;">
+          Clear Search
+        </button>
+      </div>
+
+      <div class="quick-stats">
+        <div>
+          <h3>{{ teams.length }}</h3>
+          <p>Total Teams</p>
+        </div>
+
+        <div>
+          <h3>{{ completedCount }}</h3>
+          <p>Completed</p>
+        </div>
+
+        <div>
+          <h3>{{ inProgressCount }}</h3>
+          <p>In Progress</p>
+        </div>
+
+        <div>
+          <h3>{{ notStartedCount }}</h3>
+          <p>Not Started</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Current Projects Section -->
+    <div class="panel" style="margin-bottom: 24px; padding: 24px; border-radius: 12px; background: white; border: 1px solid var(--border);">
+      <h3 style="color: #003366; margin: 0 0 16px 0; font-size: 1.15rem; font-weight: 700; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">
+        <i class="fa-solid fa-spinner" style="margin-right: 8px; color: var(--primary);"></i> Current Projects
+      </h3>
+
+      <div *ngIf="currentTeams.length === 0" class="empty-state">
+        <p class="muted">No current projects matching the filters.</p>
+      </div>
+
+      <div class="teams-container" *ngIf="currentTeams.length > 0">
+        <div *ngFor="let team of currentTeams" class="team-row-card">
+
+          <div class="team-row-left">
+            <div class="team-row-avatar">
+              {{ team.project.projectName.charAt(0).toUpperCase() }}
+            </div>
+
+            <div>
+              <h3>
+                PRJ-{{ team.project.projectId }} • {{ team.project.projectName }}
+              </h3>
+
+              <p>
+                {{ team.project.description || 'Rapid Prototyping Project' }}
+              </p>
+
+              <div class="team-row-meta">
+                <span>
+                  <i class="fa-solid fa-user-tie"></i>
+                  SPOC: {{ getScrumMember(team.members)?.traineeId ? ('Trainee #' + getScrumMember(team.members)?.traineeId) : 'Not Assigned' }}
+                </span>
+
+                <span>
+                  <i class="fa-solid fa-layer-group"></i>
+                  {{ getBatchName(team.project.batchId) }}
+                </span>
+
+                <span>
+                  <i class="fa-solid fa-flag"></i>
+                  {{ team.currentStageName }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="team-row-right">
+            <div class="team-row-progress">
+              <span class="progress-label">
+                {{ team.progress }}% Complete
+              </span>
+
+              <div class="progress-bar-wrapper">
+                <div
+                  class="progress-bar-fill"
+                  [style.width.%]="team.progress">
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="btn-primary" style="color:black;"
+              (click)="openTeam(team)">
+              View Project <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Completed Projects Section -->
+    <div class="panel" style="padding: 24px; border-radius: 12px; background: white; border: 1px solid var(--border);">
+      <h3 style="color: #003366; margin: 0 0 16px 0; font-size: 1.15rem; font-weight: 700; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">
+        <i class="fa-solid fa-circle-check" style="margin-right: 8px; color: #16a34a;"></i> Completed Projects
+      </h3>
+
+      <div *ngIf="completedTeams.length === 0" class="empty-state">
+        <p class="muted">No completed projects.</p>
+      </div>
+
+      <div class="teams-container" *ngIf="completedTeams.length > 0">
+        <div *ngFor="let team of completedTeams" class="team-row-card">
+
+          <div class="team-row-left">
+            <div class="team-row-avatar completed-avatar">
+              {{ team.project.projectName.charAt(0).toUpperCase() }}
+            </div>
+
+            <div>
+              <h3>
+                PRJ-{{ team.project.projectId }} • {{ team.project.projectName }}
+              </h3>
+
+              <p>{{ team.project.description }}</p>
+
+              <div class="team-row-meta">
+                <span><i class="fa-solid fa-layer-group"></i> {{ getBatchName(team.project.batchId) }}</span>
+                <span class="status-pill status-approved"><i class="fa-solid fa-circle-check"></i> Completed</span>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="team-row-right">
+            <div class="team-row-progress">
+              <span class="progress-label">{{ team.progress }}% Complete</span>
+              <div class="progress-bar-wrapper">
+                <div class="progress-bar-fill" style="width: 100%; background: #16a34a;"></div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="btn-primary"
+              (click)="openTeam(team)">
+              View Project <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+
+  <!-- ======================== DETAIL VIEW ======================== -->
+  <ng-container *ngIf="selectedTeam">
+
+    <div class="team-toolbar" style="margin-bottom: 20px;">
+      <button
+        type="button"
+        class="back-btn"
+        (click)="closeTeam()">
+        <i class="fa-solid fa-arrow-left"></i> Back to Teams
+      </button>
+    </div>
+
+    <div class="project-header" style="background: white; padding: 24px; border-radius: 12px; border: 1px solid var(--border);">
+      <div>
+        <h2 style="font-size: 22px; font-weight: 800; color: var(--primary);">
+          PRJ-{{ selectedTeam.project.projectId }} — {{ selectedTeam.project.projectName }}
+        </h2>
+
+        <p style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">
+          {{ selectedTeam.project.description || 'Rapid Prototyping System' }}
+        </p>
+
+        <div style="margin-top: 8px; font-size: 13px; color: var(--text-muted);">
+          <i class="fa-solid fa-layer-group" style="margin-right: 4px; color: var(--primary);"></i> Batch: <b>{{ getBatchName(selectedTeam.project.batchId) }}</b>
+        </div>
+      </div>
+
+
+      <span class="project-badge" [style.background]="selectedTeam.progress === 100 ? '#dcfce7' : '#eef2ff'" [style.color]="selectedTeam.progress === 100 ? '#15803d' : '#4f46e5'">
+        {{ selectedTeam.progress === 100 ? '✅ Completed' : selectedTeam.progress + '% Complete' }}
+      </span>
+    </div>
+
+    <div class="detail-grid" style="margin-top: 20px;">
+
+      <div class="project-info-card">
+        <div class="info-row">
+          <span>SPOC / Leader</span>
+          <b>{{ getScrumMember(selectedTeam.members)?.traineeId ? ('Trainee #' + getScrumMember(selectedTeam.members)?.traineeId) : 'Not Assigned' }}</b>
+        </div>
+
+        <div class="info-row">
+          <span>Technical Staff</span>
+          <b>Dr. Faculty Name</b>
+        </div>
+
+        <div class="info-row">
+          <span>Current Stage</span>
+          <b>{{ selectedTeam.currentStageName }}</b>
+        </div>
+
+        <div class="info-row">
+          <span>Project Deadline</span>
+          <b>{{ selectedTeam.project.deadline || '15 Jul 2026' }}</b>
+        </div>
+
+        <div class="info-row">
+          <span>Batch</span>
+          <b>{{ getBatchName(selectedTeam.project.batchId) }}</b>
+        </div>
+      </div>
+
+      <div class="progress-card" style="text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+        <h3 style="margin-bottom: 10px;">Overall Progress</h3>
+        <div class="progress-big" style="color: var(--primary);">
+          {{ selectedTeam.progress }}%
+        </div>
+        <p style="margin-top: 8px; font-size: 13px; color: var(--text-muted); font-weight: 600;">
+          {{ getApprovedStagesCount(selectedTeam) }} of {{ selectedTeam.stages.length }} stages approved
+        </p>
+      </div>
+
+    </div>
+
+    <!-- StageMaster Timeline Section -->
+    <div class="panel">
+      <h3 class="section-title">
+        <i class="fa-solid fa-list-check" style="color: var(--primary);"></i> Stage Documents (Dynamic StageMaster)
+      </h3>
+
+      <div class="stage-timeline">
+
+        <div
+          *ngFor="let stage of selectedTeam.stages"
+          class="stage-timeline-item"
+          [class.locked]="getStatusClass(stage.submissionStatus) === 'status-locked'">
+
+          <div class="timeline-left">
+            <div
+              class="status-circle"
+              [ngClass]="getStatusClass(stage.submissionStatus)">
+              <i *ngIf="stage.submissionStatus === 'APPROVED'" class="fa-solid fa-check"></i>
+              <i *ngIf="stage.submissionStatus === 'LOCKED' || stage.submissionStatus === 'NOT_STARTED'" class="fa-solid fa-lock"></i>
+              <span *ngIf="stage.submissionStatus !== 'APPROVED' && stage.submissionStatus !== 'LOCKED' && stage.submissionStatus !== 'NOT_STARTED'">
+                {{ stage.stageMaster.stageNo }}
+              </span>
+            </div>
+          </div>
+
+          <div class="timeline-middle">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: var(--text-heading);">
+                {{ stage.stageMaster.stageNo }}. {{ stage.stageMaster.stageName }}
+              </h4>
+            </div>
+
+            <p style="margin: 4px 0 6px 0; font-size: 13px; color: var(--text-muted);">
+              {{ stage.stageMaster.description || 'Track deliverables and technical progression for this stage.' }}
+            </p>
+
+            <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
+              <span style="font-size: 11.5px; color: var(--text-faint); font-weight: 600;">
+                Version {{ stage.versionNo || 1 }}
+              </span>
+
+              <!-- Inline Deadline Editor -->
+              <span *ngIf="editingDeadlineStageNo !== stage.stageMaster.stageNo" style="font-size: 11.5px; color: var(--text-muted); font-weight: 500; display: inline-flex; align-items: center; gap: 6px;">
+                <i class="fa-regular fa-calendar-days" style="color: var(--text-faint);"></i> 
+                Deadline: <strong style="color: var(--text-body);">{{ stage.stageDeadline || 'Not Set' }}</strong>
+                <button
+                  type="button"
+                  (click)="startEditDeadline($event, stage)"
+                  style="background: none; border: none; padding: 0 4px; color: var(--primary); cursor: pointer; font-size: 11px; font-weight: 600; text-decoration: underline;">
+                  <i class="fa-solid fa-pen" style="font-size: 9px;"></i> Set
+                </button>
+              </span>
+
+              <span *ngIf="editingDeadlineStageNo === stage.stageMaster.stageNo" style="display: inline-flex; align-items: center; gap: 6px;" (click)="$event.stopPropagation()">
+                <input
+                  type="date"
+                  [(ngModel)]="tempDeadline"
+                  style="padding: 2px 6px; font-size: 11px; border: 1px solid var(--border); border-radius: 4px; outline: none; width: auto;">
+                <button
+                  type="button"
+                  (click)="saveDeadline($event, stage)"
+                  style="background: #10b981; color: white; border: none; padding: 3px 6px; border-radius: 4px; cursor: pointer; font-size: 10px; font-weight: 700;">
+                  <i class="fa-solid fa-check"></i>
+                </button>
+                <button
+                  type="button"
+                  (click)="cancelEditDeadline($event)"
+                  style="background: #ef4444; color: white; border: none; padding: 3px 6px; border-radius: 4px; cursor: pointer; font-size: 10px; font-weight: 700;">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </span>
+            </div>
+          </div>
+
+          <div class="timeline-right">
+            <span
+              class="status-pill"
+              [ngClass]="getStatusClass(stage.submissionStatus)">
+              {{ getStatusLabel(stage.submissionStatus) }}
+            </span>
+
+            <div style="display: flex; gap: 8px;">
+              <button
+                type="button"
+                class="review-btn"
+                *ngIf="stage.submissionStatus === 'SUBMITTED' || stage.submissionStatus === 'UNDER REVIEW'"
+                (click)="openStageModal(stage, 'review')">
+                <i class="fa-solid fa-clipboard-check" style="margin-right: 4px;"></i> Review
+              </button>
+
+              <button
+                type="button"
+                class="view-btn"
+                *ngIf="stage.submissionStatus !== 'SUBMITTED' && stage.submissionStatus !== 'UNDER REVIEW'"
+                (click)="openStageModal(stage, 'view')">
+                Details
+              </button>
+            </div>
+          </div>
+
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Team Members Grid Section -->
+    <div class="panel">
+      <h3 class="section-title">
+        <i class="fa-solid fa-users" style="color: var(--primary);"></i> Team Members
+        <span class="muted" style="font-weight: 500; font-size: 13px; margin-left: 6px;">(click member to view details / promote SPOC)</span>
+      </h3>
+
+      <div *ngIf="selectedTeam.members.length === 0" class="empty-state">
+        <p class="muted">No team members assigned.</p>
+      </div>
+
+      <div class="member-grid" *ngIf="selectedTeam.members.length > 0">
+        <div
+          *ngFor="let member of selectedTeam.members"
+          class="member-card"
+          style="cursor: pointer; transition: all 0.2s;"
+          (click)="openMemberModal(member)">
+
+          <div class="member-avatar">
+            T{{ member.traineeId }}
+          </div>
+
+          <div class="member-info">
+            <h4>Trainee #{{ member.traineeId }}</h4>
+            <span class="status-pill" [style.background]="(member.memberRole || '').toLowerCase() === 'spoc' ? '#eef2ff' : '#f8fafc'" [style.color]="(member.memberRole || '').toLowerCase() === 'spoc' ? '#4f46e5' : '#64748b'">
+              {{ member.memberRole || 'Member' }}
+            </span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+
+  <!-- ======================== REVIEW MODAL ======================== -->
+  <div class="modal-overlay" *ngIf="selectedStage" (click)="closeStageModal()">
+    <div class="modal" style="max-width: 650px;" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <h2>
+            Stage {{ selectedStage.stageMaster.stageNo }} - {{ selectedStage.stageMaster.stageName }}
+          </h2>
+
+          <p>
+            Project: {{ selectedTeam?.project?.projectName }} (PRJ-{{ selectedTeam?.project?.projectId }})
+          </p>
+        </div>
+
+        <button type="button" class="close-btn" (click)="closeStageModal()">×</button>
+      </div>
+
+      <div class="modal-body">
+
+        <div class="stage-detail-grid" style="margin-bottom: 20px;">
+          <div>
+            <strong>Status</strong>
+            <p><span class="status-pill" [ngClass]="getStatusClass(selectedStage.submissionStatus)">{{ getStatusLabel(selectedStage.submissionStatus) }}</span></p>
+          </div>
+          <div>
+            <strong>Version</strong>
+            <p>V{{ selectedStage.versionNo || 1 }}</p>
+          </div>
+          <div>
+            <strong>Submitted On</strong>
+            <p>{{ selectedStage.submittedOn ? (selectedStage.submittedOn | date:'mediumDate') : 'Not Submitted' }}</p>
+          </div>
+          <div>
+            <strong>Stage Deadline</strong>
+            <p>{{ selectedStage.stageDeadline ? (selectedStage.stageDeadline | date:'mediumDate') : 'Not Set' }}</p>
+          </div>
+        </div>
+
+        <!-- Document Deliverable Inspection Section -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h4 style="font-size: 14px; font-weight: 700; color: var(--primary); margin: 0;">
+              <i class="fa-solid fa-file-lines" style="margin-right: 6px;"></i> Uploaded Student Deliverable
+            </h4>
+            <span *ngIf="loadingDoc" style="font-size: 12px; color: var(--text-muted);">
+              <i class="fa-solid fa-spinner fa-spin"></i> Checking document microservice...
+            </span>
+          </div>
+
+          <!-- Real Documents from Document Microservice -->
+          <div *ngIf="!loadingDoc && stageDocuments.length > 0">
+            <div *ngFor="let doc of stageDocuments" style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: white; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 8px;">
+              <div>
+                <p style="font-size: 13.5px; font-weight: 600; color: var(--text-heading); margin: 0;">
+                  <i class="fa-solid fa-file-pdf" style="color: #dc2626; margin-right: 6px;"></i>
+                  {{ doc.fileName || doc.originalFileName || ('Document-' + doc.documentId + '.pdf') }}
+                </p>
+                <p style="font-size: 11.5px; color: var(--text-muted); margin: 4px 0 0 0;">
+                  Version V{{ doc.versionNo || 1 }} • Uploaded by Trainee #{{ doc.uploadedBy || 'Student' }} • {{ doc.uploadedAt ? (doc.uploadedAt | date:'medium') : 'Recent' }}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                (click)="viewUploadedDocument(doc)"
+                style="background: #eef2ff; color: #4f46e5; border: 1px solid #c7d2fe; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;">
+                <i class="fa-solid fa-eye"></i> View File
+              </button>
+            </div>
+          </div>
+
+          <!-- Pure Empty State when NO document exists in Document Microservice -->
+          <div *ngIf="!loadingDoc && stageDocuments.length === 0" style="padding: 16px; background: #fffbeb; border: 1px dashed #fcd34d; border-radius: 6px; text-align: center;">
+            <i class="fa-solid fa-file-circle-xmark" style="font-size: 24px; color: #d97706; margin-bottom: 6px;"></i>
+            <p style="font-size: 13.5px; font-weight: 600; color: #92400e; margin: 0;">No Document Uploaded</p>
+            <p style="font-size: 12px; color: #b45309; margin: 4px 0 0 0;">
+              No deliverable document found in the document microservice for this stage.
+            </p>
+          </div>
+        </div>
+
+        <div class="form-group" *ngIf="reviewMode === 'review'">
+          <label><b>Faculty Remarks / Feedback</b> <span style="color: #dc2626;">*</span></label>
+          <textarea
+            [(ngModel)]="reviewComment"
+            rows="3"
+            class="form-control"
+            placeholder="Enter review remarks, mandatory corrections, or approval notes..."></textarea>
+        </div>
+
+        <div class="modal-actions" *ngIf="reviewMode === 'review'" style="display: flex; gap: 10px; justify-content: flex-end;">
+          <button type="button" class="approve-btn" (click)="reviewSubmission('APPROVED')">
+            <i class="fa-solid fa-check"></i> Approve
+          </button>
+          <button type="button" class="reject-btn" (click)="reviewSubmission('REJECTED')">
+            <i class="fa-solid fa-xmark"></i> Reject
+          </button>
+          <button type="button" class="rework-btn" (click)="reviewSubmission('REWORK_REQUIRED')">
+            <i class="fa-solid fa-rotate-left"></i> Request Rework
+          </button>
+        </div>
+
+
+
+        <div *ngIf="reviewMode === 'view'" style="text-align: right;">
+          <button type="button" class="btn-secondary" (click)="closeStageModal()">Close</button>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================== MEMBER DETAIL MODAL ======================== -->
+  <div class="modal-overlay" *ngIf="showMemberModal && selectedMember" (click)="closeMemberModal()">
+    <div class="modal" style="max-width: 420px;" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Member Details</h2>
+        <button type="button" class="close-btn" (click)="closeMemberModal()">×</button>
+      </div>
+
+      <div class="modal-body" style="text-align: center;">
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: #eef2ff; color: #4f46e5; font-size: 22px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px auto;">
+          T{{ selectedMember.traineeId }}
+        </div>
+        <h3 style="font-size: 17px; font-weight: 700; color: var(--text-heading);">Trainee #{{ selectedMember.traineeId }}</h3>
+        <span class="status-pill" [style.background]="(selectedMember.memberRole || '').toLowerCase() === 'spoc' ? '#eef2ff' : '#f8fafc'" [style.color]="(selectedMember.memberRole || '').toLowerCase() === 'spoc' ? '#4f46e5' : '#64748b'" style="margin-top: 6px;">
+          {{ selectedMember.memberRole || 'Member' }}
+        </span>
+
+        <div style="margin-top: 20px; text-align: left; background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid var(--border); font-size: 13.5px; display: flex; flex-direction: column; gap: 8px;">
+          <div><span style="color: var(--text-muted);">Trainee ID:</span> <b>{{ selectedMember.traineeId }}</b></div>
+          <div><span style="color: var(--text-muted);">Project:</span> <b>PRJ-{{ selectedMember.projectId }}</b></div>
+          <div><span style="color: var(--text-muted);">Role:</span> <b>{{ selectedMember.memberRole || 'Member' }}</b></div>
+        </div>
+
+        <button
+          *ngIf="(selectedMember.memberRole || '').toLowerCase() !== 'spoc'"
+          type="button"
+          class="btn-primary"
+          style="width: 100%; margin-top: 20px; justify-content: center;"
+          (click)="promoteToSPOC(selectedMember)">
+          <i class="fa-solid fa-user-shield"></i> Set as SPOC
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== KB UPLOAD CONFIRMATION MODAL ======================== -->
+  <div class="modal-overlay" *ngIf="showKbConfirmModal">
+    <div class="modal" style="max-width: 450px; text-align: center; padding: 30px;" (click)="$event.stopPropagation()">
+      <div style="color: #16a34a; font-size: 50px; margin-bottom: 15px;">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <h2 style="color: #003366; margin-bottom: 10px; font-size: 22px;">Final Stage Approved!</h2>
+      <p style="color: var(--text-muted); margin-bottom: 25px; line-height: 1.5; font-size: 14px;">
+        Congratulations on approving the project's final stage! Would you like to upload this project deployment document to the Knowledge Base?
+      </p>
+      <div style="display: flex; gap: 15px; justify-content: center;">
+        <button type="button" class="btn-primary" style="background: #16a34a; border-color: #16a34a; padding: 10px 24px; font-weight: 600;" (click)="confirmKbUpload()">
+          Yes, Upload
+        </button>
+        <button type="button" class="btn-secondary" style="padding: 10px 24px; font-weight: 600;" (click)="skipKbUpload()">
+          No, Skip
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" *ngIf="toastMessage">
+    <i class="fa-solid fa-circle-info"></i> {{ toastMessage }}
+  </div>
+
+</section>

@@ -1,0 +1,381 @@
+<div class="content-wrapper">
+<!-- =========================================
+     STATS CARDS
+========================================= -->
+
+<div class="stats-grid">
+
+  <div class="stat-card">
+    <div class="p-stat-icon total">
+      <i class="fas fa-folder"></i>
+    </div>
+    <div class="p-stat-info">
+      <span class="p-stat-label">Total Projects</span>
+      <span class="p-stat-val">{{ totalProjects }}</span>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="p-stat-icon completed-icon">
+      <i class="fas fa-check-circle"></i>
+    </div>
+    <div class="p-stat-info">
+      <span class="p-stat-label">Completed</span>
+      <span class="p-stat-val">{{ completedProjects }}</span>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="p-stat-icon in-progress-icon">
+      <i class="fas fa-clock"></i>
+    </div>
+    <div class="p-stat-info">
+      <span class="p-stat-label">In Progress</span>
+      <span class="p-stat-val">{{ inProgressProjects }}</span>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="p-stat-icon notstarted">
+      <i class="fas fa-minus-circle"></i>
+    </div>
+    <div class="p-stat-info">
+      <span class="p-stat-label">Not Started</span>
+      <span class="p-stat-val">{{ notStartedProjects }}</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- =========================================
+     SEARCH + FILTER
+========================================= -->
+
+<div class="search-filter-bar">
+
+  <div class="search-panel">
+
+    <div class="search-bar-wrap">
+
+      <input
+        type="text"
+        placeholder="Search by Project ID or Project Name"
+        [(ngModel)]="searchText"
+        (input)="filterProjects()">
+
+      <button type="button">
+        <i class="fas fa-search"></i>
+      </button>
+
+    </div>
+
+  </div>
+
+  <div class="filter-panel">
+
+  <select
+    [(ngModel)]="selectedYear"
+    (change)="filterProjects()">
+
+    <option value="">All Years</option>
+
+    <option
+      *ngFor="let year of years"
+      [value]="year">
+
+      {{ year }}
+
+    </option>
+
+  </select>
+
+  <select
+    [(ngModel)]="selectedBatch"
+    (change)="filterProjects()">
+
+    <option value="">All Batches</option>
+
+    <option
+      *ngFor="let batch of batches"
+      [value]="batch.batchName">
+
+      {{ batch.batchName }}
+
+    </option>
+
+  </select>
+
+  <select
+    [(ngModel)]="selectedFaculty"
+    (change)="filterProjects()">
+
+    <option value="">All Faculty</option>
+
+    <option
+      *ngFor="let faculty of faculties"
+      [value]="faculty.name">
+
+      {{ faculty.name }}
+
+    </option>
+
+  </select>
+
+  <select
+    [(ngModel)]="selectedStatus"
+    (change)="filterProjects()">
+
+    <option value="">All Status</option>
+    <option value="Completed">Completed</option>
+    <option value="In Progress">In Progress</option>
+    <option value="Not Started">Not Started</option>
+
+  </select>
+
+  </div>
+
+</div>
+
+<!-- =========================================
+     PROJECT CARDS
+========================================= -->
+
+<div class="project-grid">
+
+  <div
+    class="project-card"
+    *ngFor="let project of filteredProjects"
+    (click)="openProject(project)">
+
+    <div class="project-card-header">
+
+      <h3>{{ project.id }}</h3>
+
+      <span
+        class="status"
+        [ngClass]="{
+          'completed': project.status === 'Completed',
+          'progress-status': project.status === 'In Progress',
+          'planned': project.status === 'Not Started'
+        }">
+
+        {{ project.status }}
+
+      </span>
+
+    </div>
+
+    <p class="project-title">
+      {{ project.title }}
+    </p>
+
+    <div class="project-meta">
+      <span>Year: {{ project.year }}</span>
+      <span>Batch: {{ project.batch }}</span>
+    </div>
+
+    <div class="project-progress-section">
+
+      <div class="progress-info">
+        <span>Progress</span>
+        <strong>{{ project.progress }}%</strong>
+      </div>
+
+      <div class="progress">
+
+        <div
+          class="progress-fill"
+          [ngClass]="getProgressColor(project.progress)"
+          [style.width.%]="project.progress">
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+</div>
+<!-- =========================================
+     MODAL POPUP
+========================================= -->
+
+<div
+  class="project-modal"
+  *ngIf="isModalOpen">
+
+  <div class="project-modal-content">
+
+    <button
+      class="project-modal-close"
+      (click)="closeProject()">
+      ✕
+    </button>
+
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; padding-right: 36px;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <h2 class="proj-id" style="margin: 0;">
+          {{ selectedProject.id }}
+        </h2>
+
+        <span class="proj-badge">
+          {{ selectedProject.status }}
+        </span>
+      </div>
+
+      <!-- Manual Start Project / Initialize Stages Button -->
+      <button 
+        *ngIf="selectedProject.status !== 'Completed'"
+        type="button" 
+        class="btn-start-project" 
+        [disabled]="isInitializingStages"
+        (click)="initializeProjectStages(selectedProject.projectIdNum)"
+        style="padding: 8px 16px; background: linear-gradient(135deg, #16a34a, #15803d); color: white; border: none; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 10px rgba(22,163,74,0.25);">
+        <span>{{ isInitializingStages ? 'Initializing Stages...' : '🚀 Start Project & Initialize Stages' }}</span>
+      </button>
+    </div>
+
+    <hr>
+
+    <div class="project-detail-wrapper">
+
+      <!-- LEFT -->
+
+      <div class="project-left">
+
+        <div class="detail-row">
+          <span class="label">Project Title</span>
+          <span>:</span>
+          <span class="value">{{ selectedProject.title }}</span>
+        </div>
+
+        <div class="detail-row">
+          <span class="label">Team Leader</span>
+          <span>:</span>
+          <span class="value">{{ selectedProject.teamLeader }}</span>
+        </div>
+
+        <div class="detail-row">
+          <span class="label">Technical Staff</span>
+          <span>:</span>
+          <span class="value">{{ selectedProject.technicalStaff }}</span>
+        </div>
+
+        <div class="detail-row">
+          <span class="label">Member 1</span>
+          <span>:</span>
+          <span class="value">{{ selectedProject.member1 }}</span>
+        </div>
+
+        <div class="detail-row">
+          <span class="label">Member 2</span>
+          <span>:</span>
+          <span class="value">{{ selectedProject.member2 }}</span>
+        </div>
+
+        <div class="detail-row">
+          <span class="label">Member 3</span>
+          <span>:</span>
+          <span class="value">{{ selectedProject.member3 }}</span>
+        </div>
+
+        <div class="detail-row">
+          <span class="label">Created On</span>
+          <span>:</span>
+          <span class="value">{{ selectedProject.createdOn }}</span>
+        </div>
+
+        <div class="detail-row">
+          <span class="label">Started On</span>
+          <span>:</span>
+          <span class="value">{{ selectedProject.startedOn }}</span>
+        </div>
+
+        <div class="detail-row">
+          <span class="label">Stage Status</span>
+          <span>:</span>
+          <span class="value">{{ selectedProject.stageStatus }}</span>
+        </div>
+
+        <div class="detail-row">
+          <span class="label">Stage Deadline</span>
+          <span>:</span>
+          <span class="value">{{ selectedProject.stageDeadline }}</span>
+        </div>
+
+        <div class="detail-row">
+          <span class="label">Project Deadline</span>
+          <span>:</span>
+          <span class="value deadline">
+            {{ selectedProject.projectDeadline }}
+          </span>
+        </div>
+
+        <div class="detail-row description-row">
+          <span class="label">Project Description</span>
+          <span>:</span>
+          <span class="value">
+            {{ selectedProject.projectDescription }}
+          </span>
+        </div>
+
+      </div>
+
+      <!-- RIGHT -->
+
+      <div class="project-right">
+
+        <h3 class="progress-heading">
+          Project Progress
+        </h3>
+
+        <div
+          class="progress-circle"
+          [style.--progress]="selectedProject.progress">
+
+          <div class="progress-inner">
+
+            <h2>{{ selectedProject.progress }}%</h2>
+
+            <p>Overall Progress</p>
+
+            <small>Task Completion</small>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <hr>
+
+    <!-- TIMELINE -->
+
+    <div class="timeline-section">
+
+      <h3>Progress Timeline</h3>
+
+      <div class="timeline">
+        <div
+          class="step"
+          *ngFor="let step of projectTimelineSteps"
+          [ngClass]="{
+            'completed': step.status === 'completed',
+            'active': step.status === 'active'
+          }">
+          <div class="circle">
+            <span *ngIf="step.status === 'completed'">✓</span>
+            <span *ngIf="step.status !== 'completed'">{{ step.index }}</span>
+          </div>
+          <span>{{ step.name }}</span>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

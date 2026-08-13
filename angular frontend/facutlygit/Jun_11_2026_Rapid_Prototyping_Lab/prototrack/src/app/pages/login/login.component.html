@@ -1,0 +1,165 @@
+<div class="login-container">
+  <div class="login-card">
+
+    <!-- LEFT PANEL -->
+    <div class="left-section">
+
+      <div class="logo">
+        <img
+          src="asset/logo.png.jpeg"
+          alt="ProtoTrack Logo"
+          class="logo-image">
+      </div>
+
+      <h1 >  Laboratory Management System
+      </h1>
+
+      <p class="system-description">
+        Manage laboratory resources, equipment booking,
+        project approvals, inventory tracking and reports
+        through a centralized platform.
+      </p>
+
+      <div class="footer-text">
+        Secure ProtoTrack Access Portal
+      </div>
+
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-section">
+
+      <h2 class="form-title">
+        Login
+      </h2>
+
+      <p class="form-subtitle">
+        Sign in to access your ProtoTrack dashboard.
+      </p>
+
+      <div
+        *ngIf="errorMessage"
+        class="message error">
+
+        {{ errorMessage }}
+
+      </div>
+
+      <form
+        [formGroup]="loginForm"
+        (ngSubmit)="login()">
+
+        <!-- EMAIL -->
+        <div class="form-group">
+
+          <label for="email">
+            Email Address
+          </label>
+
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            placeholder="Enter Email Address">
+
+          <small
+            class="validation-error"
+            *ngIf="
+              loginForm.get('email')?.touched &&
+              loginForm.get('email')?.invalid
+            ">
+            Please enter a valid email.
+          </small>
+
+        </div>
+
+        <!-- PASSWORD -->
+        <div class="form-group">
+
+          <label for="password">
+            Password
+          </label>
+
+          <input
+            type="password"
+            id="password"
+            formControlName="password"
+            placeholder="Enter Password">
+
+          <small
+            class="validation-error"
+            *ngIf="
+              loginForm.get('password')?.touched &&
+              loginForm.get('password')?.invalid
+            ">
+            Password is required.
+          </small>
+
+        </div>
+
+        <!-- OPTIONS -->
+        <div class="options">
+
+          <label class="remember-me">
+            <input type="checkbox">
+            Remember Me
+          </label>
+
+          <a routerLink="/forgot-password">
+            Forgot Password?
+          </a>
+
+        </div>
+
+        <!-- TERMS -->
+        <div class="terms-box">
+
+          <label>
+
+            <input
+              type="checkbox"
+              formControlName="terms">
+
+            <span>
+              I agree to the
+              <a routerLink="/policy">
+                Terms &amp; Conditions
+              </a>
+              and will use ProtoTrack responsibly.
+            </span>
+
+          </label>
+
+        </div>
+
+        <small
+          class="validation-error"
+          *ngIf="
+            loginForm.get('terms')?.touched &&
+            loginForm.get('terms')?.invalid
+          ">
+          Please accept Terms &amp; Conditions.
+        </small>
+
+        <!-- LOGIN BUTTON -->
+        <button
+          type="submit"
+          class="login-button"
+          [disabled]="loading">
+
+          {{ loading ? 'Logging in...' : 'LOGIN' }}
+
+        </button>
+
+      </form>
+
+      <div class="footer-link">
+        <a routerLink="/">
+          ← Back to Home Page
+        </a>
+      </div>
+
+    </div>
+
+  </div>
+</div>

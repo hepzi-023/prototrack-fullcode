@@ -1,0 +1,257 @@
+<!-- KNOWLEDGE BASE -->
+<section class="page active-page" id="knowledgeBasePage">
+
+  <div class="team-toolbar" style="margin-bottom: 20px;">
+    <a class="back-btn back-link" routerLink="/faculty">
+      <i class="fa-solid fa-arrow-left"></i> Back
+    </a>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="kb-stats-grid"
+       style="display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-bottom:24px;">
+
+    <div class="kb-stat-card" style="background:#fff; padding:20px; border-radius:12px;">
+      <div class="stat-icon-wrap"><i class="fa-solid fa-folder-open"></i></div>
+      <div>
+        <span>Total Repository Documents</span>
+        <h2>{{ totalDocs }}</h2>
+      </div>
+    </div>
+
+    <div class="kb-stat-card" style="background:#fff; padding:20px; border-radius:12px;">
+      <div class="stat-icon-wrap"><i class="fa-solid fa-file-signature"></i></div>
+      <div>
+        <span>Pending View Requests</span>
+        <h2>{{ pendingRequests.length }}</h2>
+      </div>
+    </div>
+
+    <div class="kb-stat-card" style="background:#fff; padding:20px; border-radius:12px;">
+      <div class="stat-icon-wrap"><i class="fa-solid fa-circle-check"></i></div>
+      <div>
+        <span>Approved View Requests</span>
+        <h2>{{ approvedRequests.length }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Tabs -->
+  <div class="kb-tabs">
+    <button class="kb-tab-btn" [class.active]="activeTab === 'browse'" (click)="setTab('browse')">
+      <i class="fa-solid fa-folder-open"></i> Browse Repository
+    </button>
+
+    <button class="kb-tab-btn" [class.active]="activeTab === 'requests'" (click)="setTab('requests')">
+      <i class="fa-solid fa-file-signature"></i> Student Access Requests
+    </button>
+
+    <button class="kb-tab-btn" [class.active]="activeTab === 'history'" (click)="setTab('history')">
+      <i class="fa-solid fa-clock-rotate-left"></i> Requested View History
+    </button>
+  </div>
+
+  <!-- ============ BROWSE REPOSITORY ============ -->
+  <div class="kb-tab-content" *ngIf="activeTab === 'browse'">
+
+    <div class="panel">
+      <div class="search-box">
+        <input type="search" [(ngModel)]="searchTerm"
+               placeholder="Search by title, category, description...">
+
+        <button class="btn-primary" (click)="openAddModal()">
+          <i class="fa-solid fa-plus"></i> Add Document
+        </button>
+      </div>
+
+      <div class="filters-wrap filter-row">
+        <select [(ngModel)]="filterCategory">
+          <option value="all">All Categories</option>
+          <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+        </select>
+
+        <select [(ngModel)]="filterVisibility">
+          <option value="all">All Visibility</option>
+          <option *ngFor="let v of visibilities" [value]="v">{{ v }}</option>
+        </select>
+
+        <button class="btn-secondary" (click)="clearFilters()">Clear</button>
+      </div>
+    </div>
+
+    <div>
+      <span>Showing {{ filteredDocs.length }} documents</span>
+    </div>
+
+    <!-- loading / error / empty -->
+    <p class="muted" *ngIf="loadingDocs">Loading repository documents...</p>
+    <p class="muted" *ngIf="errorMsg && !loadingDocs">{{ errorMsg }}</p>
+    <p class="muted" *ngIf="!loadingDocs && !errorMsg && filteredDocs.length === 0">
+      No repository documents found.
+    </p>
+
+    <div class="kb-projects-grid" *ngIf="!loadingDocs">
+      <div class="kb-project-card"
+           *ngFor="let doc of filteredDocs; trackBy: trackByDoc">
+        <h4>{{ doc.title }}</h4>
+        <p><b>Category:</b> {{ doc.category || '-' }}</p>
+        <p><b>Description:</b> {{ doc.description || '-' }}</p>
+        <p><b>Published By:</b> {{ doc.publishedBy }}</p>
+        <p><b>Visibility:</b> {{ doc.visibility || '-' }}</p>
+        <p><b>Published On:</b> {{ doc.publishedOn || '-' }}</p>
+
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <button class="view-btn" (click)="viewDocument(doc)">
+            <i class="fa-solid fa-eye"></i> View
+          </button>
+          <button class="btn-reject" (click)="deleteDocument(doc)">
+            <i class="fa-solid fa-trash"></i> Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============ STUDENT REQUESTS ============ -->
+  <div class="kb-tab-content" *ngIf="activeTab === 'requests'">
+    <div class="panel">
+      <h3>Pending Access Requests</h3>
+
+      <p class="muted" *ngIf="loadingRequests">Loading requests...</p>
+      <p class="muted" *ngIf="!loadingRequests && pendingRequests.length === 0">
+        No pending requests.
+      </p>
+
+      <div class="table-wrapper" *ngIf="!loadingRequests && pendingRequests.length > 0">
+        <table>
+          <thead>
+            <tr>
+              <th>Request ID</th>
+              <th>Student ID</th>
+              <th>Knowledge ID</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let req of pendingRequests; trackBy: trackByReq">
+              <td>{{ req.requestId }}</td>
+              <td>{{ req.studentId }}</td>
+              <td>{{ req.knowledgeId }}</td>
+              <td>
+                <span class="status-pill" [ngClass]="statusClass(req.requestStatus)">
+                  {{ req.requestStatus }}
+                </span>
+              </td>
+              <td>
+                <button class="btn-accept" (click)="approve(req)">Approve</button>
+                <button class="btn-reject" (click)="reject(req)">Reject</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ REQUEST HISTORY ============ -->
+  <div class="kb-tab-content" *ngIf="activeTab === 'history'">
+    <div class="panel">
+      <h3>Request View History</h3>
+
+      <p class="muted" *ngIf="!loadingRequests && historyRequests.length === 0">
+        No reviewed requests yet.
+      </p>
+
+      <div class="table-wrapper" *ngIf="historyRequests.length > 0">
+        <table>
+          <thead>
+            <tr>
+              <th>Request ID</th>
+              <th>Student ID</th>
+              <th>Knowledge ID</th>
+              <th>Approved By</th>
+              <th>Approved On</th>
+              <th>Remarks</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let req of historyRequests; trackBy: trackByReq">
+              <td>{{ req.requestId }}</td>
+              <td>{{ req.studentId }}</td>
+              <td>{{ req.knowledgeId }}</td>
+              <td>{{ req.approvedBy || '-' }}</td>
+              <td>{{ req.approvedOn || '-' }}</td>
+              <td>{{ req.remarks || '-' }}</td>
+              <td>
+                <span class="status-pill" [ngClass]="statusClass(req.requestStatus)">
+                  {{ req.requestStatus }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ============ ADD DOCUMENT MODAL ============ -->
+<div class="modal-overlay active" *ngIf="showAddModal">
+  <div class="modal-container">
+    <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center;">
+      <h3>Add Repository Document</h3>
+      <button class="btn-close-modal" (click)="closeAddModal()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <form (ngSubmit)="saveDocument()">
+
+        <div class="form-group">
+          <label>Title *</label>
+          <input type="text" [(ngModel)]="newDoc.title" name="title" required>
+        </div>
+
+        <div class="form-group">
+          <label>Category</label>
+          <select [(ngModel)]="newDoc.category" name="category">
+            <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Visibility</label>
+          <select [(ngModel)]="newDoc.visibility" name="visibility">
+            <option *ngFor="let v of visibilities" [value]="v">{{ v }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Project Stage ID</label>
+          <input type="number" [(ngModel)]="newDoc.projectStageId" name="projectStageId">
+        </div>
+
+        <div class="form-group">
+          <label>Document ID</label>
+          <input type="number" [(ngModel)]="newDoc.documentId" name="documentId">
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea rows="3" [(ngModel)]="newDoc.description" name="description"></textarea>
+        </div>
+
+        <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:12px;">
+          <button type="button" class="btn-cancel" (click)="closeAddModal()">Cancel</button>
+          <button type="submit" class="btn-submit" [disabled]="saving">
+            {{ saving ? 'Saving...' : 'Save Document' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

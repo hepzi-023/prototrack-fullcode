@@ -1,0 +1,97 @@
+<div class="content-wrapper">
+    <div class="dashboard-header">
+        <div>
+            <h1 style="font-size:24px;font-weight:700;margin-bottom:8px;">Hello, {{ studentName }}! 👋</h1>
+            <p style="color:var(--text-muted);font-size:14px;">Welcome to ILP Rapid Prototyping Lab Management System</p>
+        </div>
+    </div>
+
+    <div class="premium-dashboard-grid">
+        <!-- Row 1 -->
+        <div class="premium-card">
+            <div class="premium-card-icon" style="color:#0284c7;background:#e0f2fe;"><i class="fa-regular fa-folder-open"></i></div>
+            <div class="premium-card-content">
+                <span class="premium-card-title">Current Project</span>
+                <h3 class="premium-card-value" style="font-size:16px;">{{ projectName }}</h3>
+                <a routerLink="/student/projects/ongoing" class="premium-card-link">View Details &rarr;</a>
+            </div>
+        </div>
+
+        <div class="premium-card">
+            <div class="premium-card-icon" style="color:#059669;background:#d1fae5;"><i class="fa-solid fa-layer-group"></i></div>
+            <div class="premium-card-content">
+                <span class="premium-card-title">Current Stage</span>
+                <h3 class="premium-card-value">{{ currentStageName }}</h3>
+                <span class="premium-card-subtitle" *ngIf="totalStages > 0">Stage {{ currentStageNumber }} of {{ totalStages }}</span>
+            </div>
+        </div>
+
+        <div class="premium-card">
+            <div class="premium-progress-circle">
+                <svg viewBox="0 0 36 36" class="circular-chart blue">
+                    <path class="circle-bg"
+                        d="M18 2.0845
+                          a 15.9155 15.9155 0 0 1 0 31.831
+                          a 15.9155 15.9155 0 0 1 0 -31.831"
+                    />
+                    <path class="circle"
+                        [attr.stroke-dasharray]="progressPercent + ', 100'"
+                        d="M18 2.0845
+                          a 15.9155 15.9155 0 0 1 0 31.831
+                          a 15.9155 15.9155 0 0 1 0 -31.831"
+                    />
+                </svg>
+            </div>
+            <div class="premium-card-content">
+                <span class="premium-card-title">Overall Progress</span>
+                <h3 class="premium-card-value">{{ progressPercent }}%</h3>
+                <div class="premium-mini-progress">
+                    <div class="mini-bar" [style.width.%]="progressPercent"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="premium-card">
+            <div class="premium-card-icon" style="color:#d97706;background:#fef3c7;"><i class="fa-regular fa-calendar"></i></div>
+            <div class="premium-card-content">
+                <span class="premium-card-title">Days Remaining</span>
+                <h3 class="premium-card-value">{{ daysRemaining }}</h3>
+                <span class="premium-card-subtitle">Days to next deadline</span>
+            </div>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="premium-card">
+            <div class="premium-card-icon" style="color:#2563eb;background:#dbeafe;"><i class="fa-regular fa-clipboard"></i></div>
+            <div class="premium-card-content">
+                <span class="premium-card-title">Pending Reviews</span>
+                <h3 class="premium-card-value">{{ pendingReviewsCount }}</h3>
+                <span class="premium-card-subtitle">Submissions under review</span>
+            </div>
+        </div>
+
+        <div class="premium-card">
+            <div class="premium-card-icon" style="color:#dc2626;background:#fee2e2;"><i class="fa-regular fa-comment-dots"></i></div>
+            <div class="premium-card-content">
+                <span class="premium-card-title">Open Enquiry</span>
+                <h3 class="premium-card-value">{{ openEnquiriesCount }}</h3>
+            </div>
+        </div>
+
+        <div class="premium-card">
+            <div class="premium-card-icon" style="color:#0d9488;background:#ccfbf1;"><i class="fa-regular fa-calendar-check"></i></div>
+            <div class="premium-card-content">
+                <span class="premium-card-title">Upcoming Booking</span>
+                <h3 class="premium-card-value" style="font-size:16px;">{{ upcomingBookingDate }}</h3>
+            </div>
+        </div>
+
+        <div class="premium-card">
+            <div class="premium-card-icon" style="color:#ea580c;background:#ffedd5;"><i class="fa-regular fa-bell"></i></div>
+            <div class="premium-card-content">
+                <span class="premium-card-title">Unread Notifications</span>
+                <h3 class="premium-card-value">{{ unreadNotificationsCount }}</h3>
+            </div>
+        </div>
+    </div>
+</div>

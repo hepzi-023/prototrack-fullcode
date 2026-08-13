@@ -1,0 +1,413 @@
+<section
+  class="overview-shell"
+  aria-labelledby="overview-project-title"
+>
+  <!-- PROJECT HERO CARD -->
+  <article class="overview-card project-hero-card">
+    <div class="project-hero-content">
+      <div
+        class="overview-hero-media"
+        aria-hidden="true"
+      >
+        <i class="fa-solid fa-robot"></i>
+      </div>
+
+      <h2 id="overview-project-title">
+        {{ project.name }}
+      </h2>
+
+      <div class="project-status-pill">
+        <span
+          class="status-dot"
+          aria-hidden="true"
+        ></span>
+
+        <span>{{ project.status }}</span>
+      </div>
+
+      <div class="project-progress">
+        <p class="project-progress-value">
+          {{ getProgressValue(project.progress) }}%
+        </p>
+
+        <p class="project-progress-label">
+          Overall Progress
+        </p>
+
+        <div
+          class="project-progress-bar"
+          role="progressbar"
+          aria-label="Overall project progress"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="
+            getProgressValue(project.progress)
+          "
+        >
+          <span
+            class="project-progress-fill"
+            [style.width.%]="
+              getProgressValue(project.progress)
+            "
+          ></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-stats">
+      <div class="project-stat">
+        <div
+          class="stat-icon stat-icon-purple"
+          aria-hidden="true"
+        >
+          <i class="fa-solid fa-flag"></i>
+        </div>
+
+        <span class="stat-label">
+          Current Stage
+        </span>
+
+        <strong class="stat-value">
+          {{ project.currentStage }}
+        </strong>
+      </div>
+
+      <div class="project-stat">
+        <div
+          class="stat-icon stat-icon-orange"
+          aria-hidden="true"
+        >
+          <i class="fa-regular fa-calendar-days"></i>
+        </div>
+
+        <span class="stat-label">
+          Days Remaining
+        </span>
+
+        <strong class="stat-value stat-number">
+          {{ project.daysRemaining }}
+        </strong>
+      </div>
+
+      <div class="project-stat">
+        <div
+          class="stat-icon stat-icon-red"
+          aria-hidden="true"
+        >
+          <i class="fa-regular fa-calendar-check"></i>
+        </div>
+
+        <span class="stat-label">
+          Final Submission
+        </span>
+
+        <strong class="stat-value stat-date">
+          {{ project.submissionDate }}
+        </strong>
+      </div>
+    </div>
+  </article>
+
+  <!-- PROJECT INFORMATION -->
+  <article
+    class="overview-panel project-information-card"
+    aria-labelledby="project-information-heading"
+  >
+    <h3
+      id="project-information-heading"
+      class="section-title"
+    >
+      <span
+        class="section-icon"
+        aria-hidden="true"
+      >
+        <i class="fa-solid fa-circle-info"></i>
+      </span>
+
+      <span>Project Information</span>
+    </h3>
+
+    <div class="project-info-grid">
+      <div class="project-info-row">
+        <div class="project-info-label">
+          <i
+            class="fa-regular fa-id-card"
+            aria-hidden="true"
+          ></i>
+
+          <span>Project ID</span>
+        </div>
+
+        <strong class="project-info-value">
+          {{ project.id }}
+        </strong>
+      </div>
+
+      <div class="project-info-row">
+        <div class="project-info-label">
+          <i
+            class="fa-solid fa-folder-open"
+            aria-hidden="true"
+          ></i>
+
+          <span>Project Name</span>
+        </div>
+
+        <strong class="project-info-value">
+          {{ project.name }}
+        </strong>
+      </div>
+
+      <div class="project-info-row">
+        <div class="project-info-label">
+          <i
+            class="fa-regular fa-calendar-plus"
+            aria-hidden="true"
+          ></i>
+
+          <span>Start Date</span>
+        </div>
+
+        <strong class="project-info-value">
+          {{ project.startDate }}
+        </strong>
+      </div>
+
+      <div class="project-info-row">
+        <div class="project-info-label">
+          <i
+            class="fa-regular fa-calendar-check"
+            aria-hidden="true"
+          ></i>
+
+          <span>Final Submission</span>
+        </div>
+
+        <strong class="project-info-value">
+          {{ project.submissionDate }}
+        </strong>
+      </div>
+    </div>
+  </article>
+
+  <!-- TEAM INFORMATION -->
+  <article
+    class="overview-panel team-information-card"
+    aria-labelledby="team-information-heading"
+  >
+    <h3
+      id="team-information-heading"
+      class="section-title"
+    >
+      <span
+        class="section-icon"
+        aria-hidden="true"
+      >
+        <i class="fa-solid fa-users"></i>
+      </span>
+
+      <span>Team Information</span>
+    </h3>
+
+    <div class="team-columns">
+      <!-- FACULTY GUIDE -->
+      <section class="team-column">
+        <h4 class="team-title">
+          Faculty Guide
+        </h4>
+
+        <div class="member-row">
+          <div
+            class="avatar-chip purple"
+            aria-hidden="true"
+          >
+            {{ facultyGuide.initials }}
+          </div>
+
+          <div class="member-content">
+            <p class="member-name">
+              {{ facultyGuide.name }}
+            </p>
+
+            <p class="member-role">
+              {{ facultyGuide.designation }}
+            </p>
+
+            @if (facultyGuide.department) {
+              <p class="member-role member-department">
+                {{ facultyGuide.department }}
+              </p>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- TEAM LEADER -->
+      <section class="team-column">
+        <h4 class="team-title">
+          Team Leader
+        </h4>
+
+        <div class="member-row">
+          <div
+            class="avatar-chip blue"
+            aria-hidden="true"
+          >
+            {{ teamLeader.initials }}
+          </div>
+
+          <div class="member-content">
+            <p class="member-name">
+              {{ teamLeader.name }}
+            </p>
+
+            <p class="member-role">
+              {{ teamLeader.role }}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TEAM MEMBERS -->
+      <section class="team-column members-column">
+        <h4 class="team-title">
+          Team Members ({{ teamMembers.length }})
+        </h4>
+
+        @if (teamMembers.length > 0) {
+          <div class="team-members-list">
+            @for (
+              member of teamMembers;
+              track member.id
+            ) {
+              <div class="member-row team-member-row">
+                <div
+                  [class]="getMemberAvatarClass(member.color)"
+                  aria-hidden="true"
+                >
+                  {{ member.initials }}
+                </div>
+
+                <div class="member-content">
+                  <p class="member-name">
+                    {{ member.name }}
+                  </p>
+
+                  @if (member.role) {
+                    <p class="member-role">
+                      {{ member.role }}
+                    </p>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="team-empty-state">
+            <i
+              class="fa-solid fa-user-group"
+              aria-hidden="true"
+            ></i>
+
+            <span>
+              No team members have been added.
+            </span>
+          </div>
+        }
+      </section>
+    </div>
+  </article>
+
+  <!-- OVERALL STAGE PROGRESS -->
+  <article
+    class="overview-panel stage-progress-panel"
+    aria-labelledby="overall-stage-progress-heading"
+  >
+    <div class="stage-header">
+      <h3 id="overall-stage-progress-heading">
+        <span
+          class="section-icon"
+          aria-hidden="true"
+        >
+          <i class="fa-solid fa-route"></i>
+        </span>
+
+        <span>Overall Stage Progress</span>
+      </h3>
+    </div>
+
+    <div class="stage-scroll-wrapper">
+      <div
+        class="overview-stepper"
+        role="list"
+        aria-label="Overall project stage progress"
+      >
+        @for (
+          stage of displayStages;
+          track stage.number
+        ) {
+          <button
+            type="button"
+            class="overview-step"
+            role="listitem"
+            [class.completed]="
+              isCompleted(stage.status)
+            "
+            [class.current]="
+              isCurrent(stage.status)
+            "
+            [class.locked]="
+              isLocked(stage.status)
+            "
+            [attr.aria-current]="
+              isCurrent(stage.status)
+                ? 'step'
+                : null
+            "
+            [attr.aria-label]="
+              'Stage ' +
+              stage.number +
+              ': ' +
+              stage.name +
+              '. Status: ' +
+              getStageStatusLabel(stage.status)
+            "
+            (click)="openStageDetail(stage.number)"
+          >
+            <span
+              class="stage-circle"
+              aria-hidden="true"
+            >
+              @if (isCompleted(stage.status)) {
+                <i class="fa-solid fa-check"></i>
+              } @else {
+                {{ stage.number }}
+              }
+            </span>
+
+            <span class="stage-title">
+              {{ stage.name }}
+            </span>
+
+            <span class="stage-state">
+              {{ getStageStatusLabel(stage.status) }}
+            </span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="overview-stepper-note">
+      <i
+        class="fa-solid fa-circle-info"
+        aria-hidden="true"
+      ></i>
+
+      <span>
+        You are currently in
+        <strong>{{ getCurrentStageName() }}</strong>
+        stage.
+      </span>
+    </div>
+  </article>
+</section>

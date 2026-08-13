@@ -1,0 +1,470 @@
+<div class="content-wrapper">
+
+  <!-- ===========================
+       MASTER DASHBOARD
+  ============================ -->
+
+  <div *ngIf="!selectedProject" class="completed-projects-page">
+
+    <!-- ===========================
+         Statistics Cards
+    ============================ -->
+
+    <div class="stats-panel">
+
+      <div class="stat-card">
+        <div class="stat-icon completed-icon">
+          <i class="fa-solid fa-medal"></i>
+        </div>
+
+        <div class="stat-content">
+          <p>Total Completed Projects</p>
+          <h3>{{ projects.length }}</h3>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon stage-icon">
+          <i class="fa-solid fa-check-double"></i>
+        </div>
+
+        <div class="stat-content">
+          <p>Total Stages Completed</p>
+          <h3>
+            {{ projects.length * 10 }} /
+            {{ projects.length * 10 }}
+          </h3>
+        </div>
+      </div>
+
+      <div class="stat-card large-card">
+        <div class="stat-icon calendar-icon">
+          <i class="fa-regular fa-calendar-check"></i>
+        </div>
+
+        <div class="stat-content">
+          <p>Last Completed Project</p>
+
+          <h4>
+            {{ lastCompletedProjectName }}
+          </h4>
+
+          <span>
+            {{ lastCompletedDate }}
+          </span>
+        </div>
+      </div>
+
+      <div class="stat-card large-card">
+        <div class="stat-icon trophy-icon">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+
+        <div class="stat-content">
+          <p>Overall Completion</p>
+
+          <h3>100%</h3>
+
+          <span>
+            All assigned projects completed
+          </span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ===========================
+         Projects Container
+    ============================ -->
+
+    <div class="projects-container">
+
+      <!-- ===========================
+           Filters
+      ============================ -->
+
+      <div class="filter-section">
+
+        <div class="search-box">
+
+          <i class="fa-solid fa-search"></i>
+
+          <input
+            type="text"
+            [(ngModel)]="searchQuery"
+            (ngModelChange)="filterProjects()"
+            placeholder="Search projects by name or description..."
+          />
+
+        </div>
+
+        <div class="filter-actions">
+
+          <!-- Status Filter -->
+          <select
+            [(ngModel)]="selectedStatus"
+            (change)="filterProjects()"
+          >
+
+            <option value="">
+              All Statuses
+            </option>
+
+            <option value="completed">
+              Completed
+            </option>
+
+            <option value="ongoing">
+              Ongoing
+            </option>
+
+            <option value="pending">
+              Pending
+            </option>
+
+          </select>
+
+          <!-- Sort -->
+          <select
+            [(ngModel)]="sortBy"
+            (change)="sortProjects()"
+          >
+
+            <option value="recent">
+              Sort by : Recently Completed
+            </option>
+
+            <option value="oldest">
+              Sort by : Oldest First
+            </option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+      <!-- ===========================
+           Projects Table
+      ============================ -->
+
+      <div class="table-wrapper">
+
+        <table class="projects-table">
+
+          <thead>
+
+            <tr>
+
+              <th class="column-number">
+                #
+              </th>
+
+              <th>
+                Project Name
+              </th>
+
+              <th>
+                Faculty Mentor
+              </th>
+
+              <th>
+                Completed On
+              </th>
+
+              <th class="text-center">
+                Status
+              </th>
+
+              <th class="text-center">
+                Action
+              </th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            <tr
+              *ngFor="
+                let p of paginatedProjects;
+                let i = index
+              "
+              class="project-row"
+            >
+
+              <td class="project-number">
+
+                {{
+                  (currentPage - 1) * pageSize + i + 1
+                }}
+
+              </td>
+
+              <td class="project-name">
+
+                <strong>
+                  {{ p.projectName }}
+                </strong>
+
+                <small>
+                  {{ p.description }}
+                </small>
+
+              </td>
+
+              <td>
+                {{ p.facultyId }}
+              </td>
+
+              <td>
+                {{ p.deadline }}
+              </td>
+
+              <td class="text-center">
+
+                <span class="status-badge">
+
+                  <i class="fa-solid fa-circle-check"></i>
+
+                  {{ p.projectStatus }}
+
+                </span>
+
+              </td>
+
+              <td class="text-center">
+
+                <button
+                  type="button"
+                  class="view-details-btn"
+                  (click)="viewDetails(p)"
+                >
+
+                  <i class="fa-regular fa-eye"></i>
+
+                  View Details
+
+                </button>
+
+              </td>
+
+            </tr>
+
+            <tr
+              *ngIf="filteredProjects.length === 0"
+            >
+
+              <td
+                colspan="6"
+                class="no-projects"
+              >
+
+                No completed projects found.
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- ===========================
+           PAGINATION
+      ============================ -->
+
+      <div
+        class="pagination-container"
+        *ngIf="filteredProjects.length > 0"
+      >
+
+        <p class="pagination-info">
+
+          Showing
+
+          <strong>
+            {{ paginationStart }}
+          </strong>
+
+          to
+
+          <strong>
+            {{ paginationEnd }}
+          </strong>
+
+          of
+
+          <strong>
+            {{ filteredProjects.length }}
+          </strong>
+
+          projects
+
+        </p>
+
+        <div class="pagination-controls">
+
+          <button
+            type="button"
+            class="pagination-btn"
+            [disabled]="currentPage === 1"
+            (click)="previousPage()"
+          >
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+
+          <ng-container
+            *ngFor="let page of paginationPages"
+          >
+
+            <span
+              *ngIf="page === '...'"
+              class="pagination-dots"
+            >
+              ...
+            </span>
+
+            <button
+              *ngIf="page !== '...'"
+              type="button"
+              class="pagination-btn page-number"
+              [class.active]="currentPage === page"
+              (click)="goToPage(page)"
+            >
+              {{ page }}
+            </button>
+
+          </ng-container>
+
+          <button
+            type="button"
+            class="pagination-btn"
+            [disabled]="
+              currentPage === totalPages ||
+              totalPages === 0
+            "
+            (click)="nextPage()"
+          >
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ===========================
+       PROJECT DETAILS VIEW
+  ============================ -->
+
+  <div
+    *ngIf="selectedProject"
+    class="project-details-page"
+  >
+
+    <div class="details-header-actions">
+
+      <button
+        type="button"
+        class="back-button"
+        (click)="closeDetails()"
+      >
+
+        <i class="fa-solid fa-arrow-left"></i>
+
+        Back to Projects
+
+      </button>
+
+    </div>
+
+    <div class="project-details-panel">
+
+      <div class="project-details-header">
+
+        <div class="project-heading">
+
+          <h2>
+            {{ selectedProject.projectName }}
+          </h2>
+
+          <p>
+            {{ selectedProject.description }}
+          </p>
+
+        </div>
+
+        <span class="completed-status">
+
+          <i class="fa-solid fa-award"></i>
+
+          Successfully Completed
+
+        </span>
+
+      </div>
+
+      <div class="project-details-content">
+
+        <div class="project-information-section">
+
+          <h3>
+            Project Details
+          </h3>
+
+          <ul class="project-information-list">
+
+            <li>
+
+              <strong>
+                Mentor:
+              </strong>
+
+              <span>
+                {{ selectedProject.facultyId }}
+              </span>
+
+            </li>
+
+            <li>
+
+              <strong>
+                Completion Date:
+              </strong>
+
+              <span>
+                {{ selectedProject.deadline }}
+              </span>
+
+            </li>
+
+            <li>
+
+              <strong>
+                Status:
+              </strong>
+
+              <span>
+                {{ selectedProject.projectStatus }}
+              </span>
+
+            </li>
+
+          </ul>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

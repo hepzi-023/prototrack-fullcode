@@ -1,0 +1,244 @@
+<div class="requests-page-shell">
+  <!-- ================= DASHBOARD ================= -->
+  <section *ngIf="view === 'dashboard'" class="dashboard-view">
+    <div class="dashboard-categories-grid">
+      <article class="category-kpi-card tool-kpi-card">
+        <header class="category-kpi-header">
+          <div class="category-kpi-title-wrap">
+            <span class="category-kpi-icon-box tool-icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94L14.7 6.3z"/></svg>
+            </span>
+            <span class="category-kpi-title-text">TOOL REQUESTS</span>
+          </div>
+        </header>
+        <div class="category-kpi-list">
+          <div class="category-kpi-row"><span>Awaiting Handover Today</span><strong>{{ toolCounts.pending }}</strong></div>
+          <div class="category-kpi-row"><span>Partially Handed Over Today</span><strong>{{ toolCounts.partial }}</strong></div>
+          <div class="category-kpi-row"><span>Fully Handed Over Today</span><strong>{{ toolCounts.completed }}</strong></div>
+        </div>
+        <button class="category-nav-btn tool-nav-btn" type="button" (click)="openQueue('tool')">Open Tool Queue →</button>
+      </article>
+
+      <article class="category-kpi-card component-kpi-card">
+        <header class="category-kpi-header">
+          <div class="category-kpi-title-wrap">
+            <span class="category-kpi-icon-box component-icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3m6-3v3M9 20v3m6-3v3M20 9h3m-3 6h3M1 9h3m-3 6h3"/></svg>
+            </span>
+            <span class="category-kpi-title-text">COMPONENT REQUESTS</span>
+          </div>
+        </header>
+        <div class="category-kpi-list">
+          <div class="category-kpi-row"><span>Awaiting Handover Today</span><strong>{{ componentCounts.pending }}</strong></div>
+          <div class="category-kpi-row"><span>Partially Handed Over Today</span><strong>{{ componentCounts.partial }}</strong></div>
+          <div class="category-kpi-row"><span>Fully Handed Over Today</span><strong>{{ componentCounts.completed }}</strong></div>
+        </div>
+        <button class="category-nav-btn component-nav-btn" type="button" (click)="openQueue('component')">Open Component Queue →</button>
+      </article>
+    </div>
+
+    <section class="summary-section">
+      <h3>Today's Summary</h3>
+      <div class="summary-strip">
+        <div class="summary-item summary-blue"><strong>{{ toolSummary }}</strong><span>Tool Requests</span></div>
+        <div class="summary-item summary-purple"><strong>{{ componentSummary }}</strong><span>Component Requests</span></div>
+        <div class="summary-item summary-red"><strong>{{ awaitingItems }}</strong><span>Awaiting Handover Items</span></div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ================= QUEUE ================= -->
+  <section *ngIf="view === 'queue'" class="queue-view">
+    <div class="queue-heading">
+      <h2>{{ activeType === 'tool' ? 'Tool Request Queue' : 'Component Request Queue' }}</h2>
+      <p>List of {{ activeType }} requests approved by faculty</p>
+    </div>
+
+    <div class="queue-container-card">
+      <div class="queue-title-bar">
+        <button class="back-link-btn" type="button" (click)="backToDashboard()">← Dashboard</button>
+      </div>
+
+      <div class="queue-controls-wrapper">
+        <div class="search-box-compact">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input type="search" [(ngModel)]="searchTerm" (ngModelChange)="currentPage=1"
+            placeholder="Search by Team, Project, SPOC, Request ID...">
+        </div>
+        <div class="queue-filter-row">
+          <select [(ngModel)]="facultyFilter" (change)="currentPage=1">
+            <option value="all">All Faculty</option>
+            <option *ngFor="let faculty of faculties" [value]="faculty">{{ faculty }}</option>
+          </select>
+          <select [(ngModel)]="statusFilter" (change)="currentPage=1">
+            <option value="all">Status</option>
+            <option value="ready">Awaiting Handover</option>
+            <option value="partial">Partial</option>
+            <option value="completed">Handed Over</option>
+          </select>
+          <input type="date" [(ngModel)]="dateFilter" (change)="currentPage=1" aria-label="Filter by request date">
+          <select [(ngModel)]="sortOrder">
+            <option value="oldest">Sort By: Oldest</option>
+            <option value="latest">Sort By: Newest</option>
+          </select>
+          <button class="btn-reset" type="button" (click)="resetFilters()">↻ Reset</button>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Req. ID</th><th>Team ID</th><th>Team</th><th>Faculty Name</th><th>Req. Time</th><th>Requested Date</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let request of pagedRequests">
+              <td class="td-reqid">{{ request.requestId }}</td>
+              <td class="td-teamid">{{ request.teamId }}</td>
+              <td class="td-team">{{ request.teamName }}</td>
+              <td>{{ request.faculty }}</td>
+              <td>{{ request.requestTime }}</td>
+              <td>{{ formatDate(request.requestDate) }}</td>
+              <td><span [class]="statusClass(request)">{{ statusLabel(request) }}</span></td>
+              <td>
+                <button class="action-button"
+                  [class.action-continue]="status(request) === 'Partially Handed Over'"
+                  [class.action-view]="status(request) === 'Fully Handed Over'"
+                  type="button" (click)="openRequest(request)">
+                  {{ status(request) === 'Fully Handed Over' ? 'View' : status(request) === 'Partially Handed Over' ? 'Continue' : activeType === 'tool' ? 'Hand Over Tools' : 'Hand Over Components' }}
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="pagedRequests.length === 0"><td colspan="8" class="empty-row">No requests found.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-footer">
+        <span>Showing {{ pageStart }} to {{ pageEnd }} of {{ filteredRequests.length }} entries</span>
+        <div class="pagination">
+          <button type="button" (click)="goToPage(currentPage-1)" [disabled]="currentPage===1">‹</button>
+          <button type="button" *ngFor="let page of pages" [class.active]="page===currentPage" (click)="goToPage(page)">{{ page }}</button>
+          <button type="button" (click)="goToPage(currentPage+1)" [disabled]="currentPage===totalPages">›</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- One full-screen backdrop for every dialog -->
+<div *ngIf="dialog !== 'none'" class="modal-backdrop" (click)="closeDialog()"></div>
+
+<!-- ================= VERIFICATION ================= -->
+<section *ngIf="dialog === 'verification' && selectedRequest as request"
+  class="handover-dialog" role="dialog" aria-modal="true" aria-labelledby="verification-title"
+  (click)="$event.stopPropagation()">
+  <div class="dialog-page-heading">
+    <h2 id="verification-title">Material Verification</h2>
+    <p>Verify available stock and enter hand over quantity</p>
+  </div>
+
+  <div class="dialog-card">
+    <header class="dialog-card-header">
+      <div><h3>{{ activeType === 'tool' ? 'TOOL MATERIAL VERIFICATION' : 'COMPONENT MATERIAL VERIFICATION' }}</h3><span>{{ request.requestId }}</span></div>
+      <button class="dialog-close" type="button" (click)="closeDialog()" aria-label="Close">×</button>
+    </header>
+
+    <div class="dialog-card-body">
+      <section class="team-info-card">
+        <h4 class="section-label">TEAM INFORMATION</h4>
+        <div class="team-info-grid">
+          <div class="info-row"><span>Team Name</span><strong>{{ request.teamName }}</strong></div>
+          <div class="info-row"><span>Technical Faculty</span><strong>{{ request.faculty }}</strong></div>
+          <div class="info-row"><span>Project</span><strong>{{ request.project }}</strong></div>
+          <div class="info-row"><span>Request Date</span><strong>{{ formatDate(request.requestDate) }}</strong></div>
+          <div class="info-row"><span>SPOC</span><strong>{{ request.teamLeader }}</strong></div>
+          <div class="info-row"><span>Request ID</span><strong>{{ request.requestId }}</strong></div>
+        </div>
+      </section>
+
+      <section class="materials-section">
+        <h4 class="section-label">{{ activeType === 'tool' ? 'TOOLS TO BE HANDED OVER' : 'COMPONENTS TO BE HANDED OVER' }}</h4>
+        <div class="materials-table">
+          <table>
+            <thead><tr><th class="checkbox-column">Select</th><th>Material</th><th>Requested</th><th>Already Handed Over</th><th>Available</th><th>Hand Over Now</th><th>Remaining</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let material of request.materials">
+                <td><input class="material-checkbox" type="checkbox" [checked]="quantities[material.materialId] > 0" [disabled]="maxHandover(material) === 0" (change)="toggleMaterial(material, $any($event.target).checked)"></td>
+                <td class="material-name">{{ material.name }}<small>{{ material.materialId }}</small></td>
+                <td>{{ material.requestedQty }}</td>
+                <td>{{ material.handedOverQty }}</td>
+                <td>{{ service.getInventory()[material.materialId].availableStock }}</td>
+                <td><input class="qty-input" type="number" min="0" [max]="maxHandover(material)" [(ngModel)]="quantities[material.materialId]" (ngModelChange)="quantityChanged(material)"></td>
+                <td class="remaining-value" [class.remaining-zero]="material.remainingQty - (quantities[material.materialId] || 0) === 0">{{ material.remainingQty - (quantities[material.materialId] || 0) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="live-summary">
+        <div class="summary-box requested"><span>REQUESTED</span><strong>{{ totalRequested }}</strong></div>
+        <div class="summary-box already"><span>ALREADY HANDED OVER</span><strong>{{ totalAlready }}</strong></div>
+        <div class="summary-box today"><span>HANDING OVER TODAY</span><strong>{{ totalToday }}</strong></div>
+        <div class="summary-box remaining"><span>REMAINING</span><strong>{{ totalRemaining }}</strong></div>
+      </div>
+    </div>
+
+    <footer class="dialog-card-footer">
+      <button class="secondary" type="button" (click)="closeDialog()">Cancel</button>
+      <button class="primary" type="button" [disabled]="!canContinue" (click)="showConfirmation()">Next: Confirm Handover →</button>
+    </footer>
+  </div>
+</section>
+
+<!-- ================= CONFIRMATION ================= -->
+<section *ngIf="dialog === 'confirmation' && selectedRequest as request"
+  class="handover-dialog confirmation-dialog" role="dialog" aria-modal="true"
+  (click)="$event.stopPropagation()">
+  <div class="dialog-page-heading"><h2>Handover Confirmation</h2><p>Confirm physical handover</p></div>
+  <div class="dialog-card">
+    <header class="dialog-card-header">
+      <div><h3>{{ activeType === 'tool' ? 'TOOL HANDOVER CONFIRMATION' : 'COMPONENT HANDOVER CONFIRMATION' }}</h3><span>{{ request.requestId }}</span></div>
+      <button class="dialog-close" type="button" (click)="closeDialog()" aria-label="Close">×</button>
+    </header>
+    <div class="dialog-card-body">
+      <section class="team-info-card">
+        <h4 class="section-label">TEAM INFORMATION</h4>
+        <div class="team-info-grid">
+          <div class="info-row"><span>Team Name</span><strong>{{ request.teamName }}</strong></div>
+          <div class="info-row"><span>Technical Faculty</span><strong>{{ request.faculty }}</strong></div>
+          <div class="info-row"><span>Project</span><strong>{{ request.project }}</strong></div>
+          <div class="info-row"><span>Request Date</span><strong>{{ formatDate(request.requestDate) }}</strong></div>
+          <div class="info-row"><span>SPOC</span><strong>{{ request.teamLeader }}</strong></div>
+          <div class="info-row"><span>Request ID</span><strong>{{ request.requestId }}</strong></div>
+        </div>
+      </section>
+      <section class="materials-section">
+        <h4 class="section-label">MATERIALS BEING HANDED OVER TODAY</h4>
+        <div class="materials-table">
+          <table><thead><tr><th>Material</th><th>Requested</th><th>Already Handed Over</th><th>Handing Over Now</th><th>Remaining</th></tr></thead>
+            <tbody><tr *ngFor="let material of selectedMaterials"><td class="material-name">{{ material.name }}<small>{{ material.materialId }}</small></td><td>{{ material.requestedQty }}</td><td>{{ material.handedOverQty }}</td><td><span class="qty-badge">{{ quantities[material.materialId] }}</span></td><td class="remaining-value">{{ material.remainingQty - quantities[material.materialId] }}</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+      <label class="confirmation-check"><input type="checkbox" [(ngModel)]="confirmedPhysicalHandover"><span>I confirm that I have physically handed over the above materials to the SPOC.</span></label>
+    </div>
+    <footer class="dialog-card-footer"><button class="secondary" type="button" (click)="backToVerification()">← Back</button><button class="confirm" type="button" [disabled]="!confirmedPhysicalHandover" (click)="confirmHandover()">Confirm Handover ✓</button></footer>
+  </div>
+</section>
+
+<!-- ================= HISTORY ================= -->
+<section *ngIf="dialog === 'history' && selectedRequest as request" class="handover-dialog history-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+  <div class="dialog-card history-card">
+    <header class="dialog-card-header"><div><h3>HANDOVER HISTORY</h3><span>{{ request.requestId }}</span></div><button class="dialog-close" type="button" (click)="closeDialog()" aria-label="Close">×</button></header>
+    <div class="dialog-card-body">
+      <section class="team-info-card"><h4 class="section-label">TEAM INFORMATION</h4><div class="team-info-grid"><div class="info-row"><span>Team Name</span><strong>{{ request.teamName }}</strong></div><div class="info-row"><span>Faculty</span><strong>{{ request.faculty }}</strong></div><div class="info-row"><span>Project</span><strong>{{ request.project }}</strong></div><div class="info-row"><span>Request Date</span><strong>{{ formatDate(request.requestDate) }}</strong></div><div class="info-row"><span>SPOC</span><strong>{{ request.teamLeader }}</strong></div><div class="info-row"><span>Request ID</span><strong>{{ request.requestId }}</strong></div></div></section>
+      <h4 class="section-label history-label">HANDOVER TIMELINE</h4>
+      <div class="history-timeline"><article *ngFor="let record of request.handoverHistory" class="history-entry"><header><strong>Handover #{{ record.handoverNumber }}</strong><span>{{ record.timestamp }} · {{ record.handedOverBy }}</span></header><div *ngFor="let material of record.materials" class="history-material"><span>{{ material.name }}</span><strong>Qty: {{ material.qty }}</strong></div></article><p *ngIf="!request.handoverHistory?.length" class="empty-history">No handover history is available.</p></div>
+    </div>
+    <footer class="dialog-card-footer"><button class="secondary" type="button" (click)="closeDialog()">← Back to Queue</button></footer>
+  </div>
+</section>
+
+<!-- ================= SUCCESS ================= -->
+<section *ngIf="dialog === 'success' && selectedRequest as request" class="success-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+  <div class="success-icon">✓</div><h2>Materials handed over successfully!</h2><p>Inventory and request were updated successfully.</p><div class="success-request">Request ID <strong>{{ request.requestId }}</strong></div><button class="primary" type="button" (click)="closeSuccess()">← Back to Queue</button>
+</section>

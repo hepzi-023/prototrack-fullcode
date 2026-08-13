@@ -1,0 +1,975 @@
+<header
+  class="header"
+  [class.sticky]="stickyHeader">
+
+  <div class="container">
+
+    <!-- Logo -->
+    <div class="logo">
+
+      <div class="hero-image">
+
+  <img
+    src="asset/logo.png.jpeg" alt="ProtoTrack Logo">
+  
+
+        <span>
+          Rapid Prototyping Lab
+        </span>
+
+      </div>
+
+    </div>
+
+    <!-- Navigation -->
+    <nav
+      class="navbar"
+      [class.active]="mobileMenuOpen">
+
+      <ul>
+
+        <li>
+          <button
+            type="button"
+            class="nav-link"
+            [class.active]="activeSection === 'home'"
+            (click)="scrollToSection('home')">
+            Home
+          </button>
+        </li>
+
+        <li>
+          <button
+            type="button"
+            class="nav-link"
+            [class.active]="activeSection === 'about'"
+            (click)="scrollToSection('about')">
+            About
+          </button>
+        </li>
+
+        <li>
+          <button
+            type="button"
+            class="nav-link"
+            [class.active]="activeSection === 'features'"
+            (click)="scrollToSection('features')">
+            Features
+          </button>
+        </li>
+
+        <li>
+          <button
+            type="button"
+            class="nav-link"
+            [class.active]="activeSection === 'roles'"
+            (click)="scrollToSection('roles')">
+            User Roles
+          </button>
+        </li>
+
+        <li>
+          <button
+            type="button"
+            class="nav-link"
+            [class.active]="activeSection === 'contact'"
+            (click)="scrollToSection('contact')">
+            Contact
+          </button>
+        </li>
+
+      </ul>
+
+    </nav>
+
+    <!-- Login Button -->
+    <div class="header-actions">
+
+      <a
+        routerLink="/login"
+        class="login-btn">
+        Login
+      </a>
+
+    </div>
+
+    <!-- Mobile Menu Button -->
+    <button
+      type="button"
+      class="menu-btn"
+      (click)="toggleMobileMenu()">
+
+      <i
+        class="fa-solid"
+        [ngClass]="mobileMenuOpen ? 'fa-xmark' : 'fa-bars'">
+      </i>
+
+    </button>
+
+  </div>
+
+</header>
+
+<!-- HERO SECTION -->
+<section
+  class="hero"
+  id="home">
+
+  <div class="container hero-container">
+
+    <div class="hero-content">
+
+      <span class="hero-badge">
+        Rapid Prototyping Laboratory
+      </span>
+
+      <h1>
+        Rapid Prototyping Lab Management System
+      </h1>
+
+      <p>
+        A centralized platform for managing student projects,
+        laboratory resources, knowledge base, project reports,
+        faculty approvals and support services through a secure
+        role-based management system.
+      </p>
+
+      <div class="hero-buttons">
+
+        <a
+          routerLink="/login"
+          class="primary-btn">
+          Get Started
+        </a>
+
+        <button
+          type="button"
+          class="secondary-btn"
+          (click)="scrollToSection('features')">
+          Explore Features
+        </button>
+
+      </div>
+
+    </div>
+
+    <div class="hero-image">
+
+      <img src="/asset/3d-printer-rapid-prototyping-1024x683.jpg">
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- ABOUT SECTION -->
+<section
+  class="about"
+  id="about">
+
+  <div class="container">
+
+    <div class="section-title">
+
+      <span>
+        About the Platform
+      </span>
+
+      <h2>
+        Smart Management for Rapid Prototyping Laboratory
+      </h2>
+
+      <p>
+        The Rapid Prototyping Lab Management System is a centralized
+        web platform that enables students, faculty members,
+        laboratory staff, senior faculty and administrators to
+        collaborate efficiently throughout the complete project
+        lifecycle.
+      </p>
+
+    </div>
+
+    <div class="about-grid">
+
+      <div class="about-card">
+
+        <i class="fa-solid fa-folder-tree"></i>
+
+        <h3>
+          Project Management
+        </h3>
+
+        <p>
+          Manage projects from registration to final completion
+          with structured stage-wise tracking.
+        </p>
+
+      </div>
+
+      <div class="about-card">
+
+        <i class="fa-solid fa-microchip"></i>
+
+        <h3>
+          Laboratory Resources
+        </h3>
+
+        <p>
+          Book laboratory equipment, manage inventory and
+          monitor prototype development resources.
+        </p>
+
+      </div>
+
+      <div class="about-card">
+
+        <i class="fa-solid fa-book-open"></i>
+
+        <h3>
+          Knowledge Repository
+        </h3>
+
+        <p>
+          Store and access approved project reports,
+          documentation and reusable knowledge resources.
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- STATISTICS SECTION -->
+<section class="statistics">
+
+  <div class="container">
+
+    <div class="stats-grid">
+
+      <div class="stat-card">
+
+        <i class="fa-solid fa-diagram-project"></i>
+
+        <h2>
+          250+
+        </h2>
+
+        <p>
+          Projects Completed
+        </p>
+
+      </div>
+
+      <div class="stat-card">
+
+        <i class="fa-solid fa-user-graduate"></i>
+
+        <h2>
+          900+
+        </h2>
+
+        <p>
+          Students
+        </p>
+
+      </div>
+
+      <div class="stat-card">
+
+        <i class="fa-solid fa-chalkboard-user"></i>
+
+        <h2>
+          50+
+        </h2>
+
+        <p>
+          Faculty Members
+        </p>
+
+      </div>
+
+      <div class="stat-card">
+
+        <i class="fa-solid fa-book"></i>
+
+        <h2>
+          150+
+        </h2>
+
+        <p>
+          Knowledge Reports
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- USER ROLES SECTION -->
+<section
+  class="roles"
+  id="roles">
+
+  <div class="container">
+
+    <div class="section-title">
+
+      <span>
+        User Roles
+      </span>
+
+      <h2>
+        One Platform for Every User
+      </h2>
+
+      <p>
+        Every user is provided with a personalized dashboard and
+        dedicated features based on their responsibilities.
+      </p>
+
+    </div>
+
+    <div class="roles-grid">
+
+      <div class="role-card">
+
+        <div class="role-icon">
+          <i class="fa-solid fa-user-graduate"></i>
+        </div>
+
+        <h3>
+          Student
+        </h3>
+
+        <ul>
+          <li>Project Management</li>
+          <li>Stage Submission</li>
+          <li>Knowledge Base</li>
+          <li>Reports</li>
+          <li>Support Center</li>
+        </ul>
+
+      </div>
+
+      <div class="role-card">
+
+        <div class="role-icon">
+          <i class="fa-solid fa-chalkboard-user"></i>
+        </div>
+
+        <h3>
+          Faculty
+        </h3>
+
+        <ul>
+          <li>Project Review</li>
+          <li>Stage Evaluation</li>
+          <li>Report Approval</li>
+          <li>Student Guidance</li>
+          <li>Feedback</li>
+        </ul>
+
+      </div>
+
+      <div class="role-card">
+
+        <div class="role-icon">
+          <i class="fa-solid fa-flask"></i>
+        </div>
+
+        <h3>
+          Lab Incharge
+        </h3>
+
+        <ul>
+          <li>Inventory Management</li>
+          <li>Equipment Booking</li>
+          <li>Lab Maintenance</li>
+          <li>Resource Allocation</li>
+          <li>Issue Monitoring</li>
+        </ul>
+
+      </div>
+
+      <div class="role-card">
+
+        <div class="role-icon">
+          <i class="fa-solid fa-user-tie"></i>
+        </div>
+
+        <h3>
+          Senior Faculty
+        </h3>
+
+        <ul>
+          <li>Project Monitoring</li>
+          <li>Faculty Management</li>
+          <li>Analytics</li>
+          <li>Approvals</li>
+          <li>Progress Review</li>
+        </ul>
+
+      </div>
+
+      <div class="role-card">
+
+        <div class="role-icon">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+
+        <h3>
+          Administrator
+        </h3>
+
+        <ul>
+          <li>User Management</li>
+          <li>Department Management</li>
+          <li>System Settings</li>
+          <li>Reports</li>
+          <li>Security</li>
+        </ul>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- FEATURES SECTION -->
+<section
+  class="features"
+  id="features">
+
+  <div class="container">
+
+    <div class="section-title">
+
+      <span>
+        Core Features
+      </span>
+
+      <h2>
+        Everything You Need in One Platform
+      </h2>
+
+      <p>
+        The Rapid Prototyping Lab Management System provides
+        end-to-end project management with dedicated modules
+        for every stakeholder.
+      </p>
+
+    </div>
+
+    <div class="features-grid">
+
+      <div class="feature-card">
+
+        <i class="fa-solid fa-folder-tree"></i>
+
+        <h3>
+          Project Management
+        </h3>
+
+        <p>
+          Create projects, track stages, manage team members,
+          and monitor project progress from start to completion.
+        </p>
+
+      </div>
+
+      <div class="feature-card">
+
+        <i class="fa-solid fa-flask"></i>
+
+        <h3>
+          Laboratory Management
+        </h3>
+
+        <p>
+          Manage laboratory equipment, booking schedules,
+          inventory, maintenance and component allocation.
+        </p>
+
+      </div>
+
+      <div class="feature-card">
+
+        <i class="fa-solid fa-book-open"></i>
+
+        <h3>
+          Knowledge Repository
+        </h3>
+
+        <p>
+          Browse approved project reports and reusable
+          documentation with a secure approval workflow.
+        </p>
+
+      </div>
+
+      <div class="feature-card">
+
+        <i class="fa-solid fa-chart-column"></i>
+
+        <h3>
+          Reports & Analytics
+        </h3>
+
+        <p>
+          Generate project reports, monitor progress,
+          and analyze laboratory activities.
+        </p>
+
+      </div>
+
+      <div class="feature-card">
+
+        <i class="fa-solid fa-headset"></i>
+
+        <h3>
+          Support Center
+        </h3>
+
+        <p>
+          Raise tickets, monitor requests,
+          and receive timely support from faculty
+          and laboratory staff.
+        </p>
+
+      </div>
+
+      <div class="feature-card">
+
+        <i class="fa-solid fa-shield-halved"></i>
+
+        <h3>
+          Secure Role-Based Access
+        </h3>
+
+        <p>
+          Dedicated dashboards and permissions
+          for Students, Faculty, Lab Incharge,
+          Senior Faculty and Administrators.
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- WORKFLOW SECTION -->
+<section class="workflow">
+
+  <div class="container">
+
+    <div class="section-title">
+
+      <span>
+        Workflow
+      </span>
+
+      <h2>
+        How the System Works
+      </h2>
+
+    </div>
+
+    <div class="workflow-container">
+
+      <div class="workflow-step">
+
+        <div class="workflow-icon">
+          <i class="fa-solid fa-user-graduate"></i>
+        </div>
+
+        <h3>
+          Student
+        </h3>
+
+        <p>
+          Registers project and submits project stages.
+        </p>
+
+      </div>
+
+      <div class="workflow-arrow">
+        <i class="fa-solid fa-arrow-right"></i>
+      </div>
+
+      <div class="workflow-step">
+
+        <div class="workflow-icon">
+          <i class="fa-solid fa-chalkboard-user"></i>
+        </div>
+
+        <h3>
+          Faculty Review
+        </h3>
+
+        <p>
+          Reviews submissions and provides feedback.
+        </p>
+
+      </div>
+
+      <div class="workflow-arrow">
+        <i class="fa-solid fa-arrow-right"></i>
+      </div>
+
+      <div class="workflow-step">
+
+        <div class="workflow-icon">
+          <i class="fa-solid fa-flask"></i>
+        </div>
+
+        <h3>
+          Laboratory
+        </h3>
+
+        <p>
+          Validates equipment usage and prototype activities.
+        </p>
+
+      </div>
+
+      <div class="workflow-arrow">
+        <i class="fa-solid fa-arrow-right"></i>
+      </div>
+
+      <div class="workflow-step">
+
+        <div class="workflow-icon">
+          <i class="fa-solid fa-user-tie"></i>
+        </div>
+
+        <h3>
+          Approval
+        </h3>
+
+        <p>
+          Senior Faculty approves completed projects.
+        </p>
+
+      </div>
+
+      <div class="workflow-arrow">
+        <i class="fa-solid fa-arrow-right"></i>
+      </div>
+
+      <div class="workflow-step">
+
+        <div class="workflow-icon">
+          <i class="fa-solid fa-book"></i>
+        </div>
+
+        <h3>
+          Repository
+        </h3>
+
+        <p>
+          Approved reports are added to the Knowledge Base.
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- CTA SECTION -->
+<section class="cta">
+
+  <div class="container">
+
+    <div class="cta-content">
+
+      <h2>
+        Ready to Start Your Project Journey?
+      </h2>
+
+      <p>
+        Access your personalized dashboard and manage projects,
+        laboratory resources, reports, and support services
+        through one integrated platform.
+      </p>
+
+      <div class="hero-buttons">
+
+        <a
+          routerLink="/login"
+          class="primary-btn">
+          Login Now
+        </a>
+
+        <button
+          type="button"
+          class="secondary-btn cta-secondary-btn"
+          (click)="scrollToSection('about')">
+          Learn More
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- CONTACT SECTION -->
+<section
+  class="contact"
+  id="contact">
+
+  <div class="container">
+
+    <div class="section-title">
+
+      <span>
+        Contact Us
+      </span>
+
+      <h2>
+        Get in Touch
+      </h2>
+
+      <p>
+        Have questions about the Rapid Prototyping Lab Management
+        System? Contact us for assistance or support.
+      </p>
+
+    </div>
+
+    <div class="contact-grid">
+
+      <div class="contact-card">
+
+        <i class="fa-solid fa-location-dot"></i>
+
+        <h3>
+          Address
+        </h3>
+
+        <p>
+          Rapid Prototyping Laboratory
+          <br>
+          Sathyabama Institute of Science and Technology
+          <br>
+          Chennai, Tamil Nadu, India
+        </p>
+
+      </div>
+
+      <div class="contact-card">
+
+        <i class="fa-solid fa-envelope"></i>
+
+        <h3>
+          Email
+        </h3>
+
+        <p>
+          <p>
+  rapidlab&#64;sathyabama.ac.in
+</p>
+
+      </div>
+
+      <div class="contact-card">
+
+        <i class="fa-solid fa-phone"></i>
+
+        <h3>
+          Phone
+        </h3>
+
+        <p>
+          +91 44 2450 3150
+        </p>
+
+      </div>
+
+      <div class="contact-card">
+
+        <i class="fa-solid fa-clock"></i>
+
+        <h3>
+          Working Hours
+        </h3>
+
+        <p>
+          Monday - Friday
+          <br>
+          9:00 AM - 5:00 PM
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+
+  <div class="container">
+
+    <div class="footer-grid">
+
+      <div class="footer-column">
+
+        <h3>
+          Rapid Prototyping Lab
+        </h3>
+
+        <p>
+          A centralized platform that simplifies project
+          management, laboratory operations, report approvals,
+          and collaboration between students, faculty, lab
+          staff, senior faculty, and administrators.
+        </p>
+
+      </div>
+
+      <div class="footer-column">
+
+        <h3>
+          Quick Links
+        </h3>
+
+        <ul>
+
+          <li>
+            <button
+              type="button"
+              class="footer-link-btn"
+              (click)="scrollToSection('home')">
+              Home
+            </button>
+          </li>
+
+          <li>
+            <button
+              type="button"
+              class="footer-link-btn"
+              (click)="scrollToSection('about')">
+              About
+            </button>
+          </li>
+
+          <li>
+            <button
+              type="button"
+              class="footer-link-btn"
+              (click)="scrollToSection('features')">
+              Features
+            </button>
+          </li>
+
+          <li>
+            <button
+              type="button"
+              class="footer-link-btn"
+              (click)="scrollToSection('roles')">
+              User Roles
+            </button>
+          </li>
+
+          <li>
+            <button
+              type="button"
+              class="footer-link-btn"
+              (click)="scrollToSection('contact')">
+              Contact
+            </button>
+          </li>
+
+        </ul>
+
+      </div>
+
+      <div class="footer-column">
+
+        <h3>
+          Modules
+        </h3>
+
+        <ul>
+          <li>Project Management</li>
+          <li>Knowledge Repository</li>
+          <li>Reports</li>
+          <li>Support Center</li>
+          <li>Laboratory Management</li>
+        </ul>
+
+      </div>
+
+      <div class="footer-column">
+
+        <h3>
+          Follow Us
+        </h3>
+
+        <div class="social-links">
+
+          <a>
+            <i class="fa-brands fa-facebook-f"></i>
+          </a>
+
+          <a>
+            <i class="fa-brands fa-instagram"></i>
+          </a>
+
+          <a>
+            <i class="fa-brands fa-linkedin-in"></i>
+          </a>
+
+          <a>
+            <i class="fa-brands fa-youtube"></i>
+          </a>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+
+      <p>
+        © 2026 Rapid Prototyping Lab Management System.
+        All Rights Reserved.
+      </p>
+
+    </div>
+
+  </div>
+
+</footer>
+
+<!-- BACK TO TOP -->
+<button
+  type="button"
+  class="back-to-top"
+  [class.show]="showBackToTop"
+  (click)="scrollToTop()">
+
+  <i class="fa-solid fa-arrow-up"></i>
+
+</button>

@@ -1,0 +1,121 @@
+<div class="content-wrapper settings-shell">
+    <div class="settings-hero">
+        <div>
+            <p class="settings-kicker">ACCOUNT CENTER</p>
+        </div>
+    </div>
+
+    <div class="settings-tabs">
+        <button class="settings-tab" [class.active]="activeTab === 'overview'" (click)="setTab('overview')"><i class="fa-solid fa-table-cells-large"></i> Overview</button>
+        <button class="settings-tab" [class.active]="activeTab === 'security'" (click)="setTab('security')"><i class="fa-solid fa-lock"></i> Security</button>
+    </div>
+
+    <div class="settings-panel" [class.active]="activeTab === 'overview'" id="overview">
+        <div class="settings-overview-grid">
+            <aside class="profile-summary-card">
+                <img src="assets/images/OIP.webp" alt="Trainee1">
+                <h3>Trainee1</h3>
+                <span class="role-badge">Student</span>
+                <p>Register No: 22BCS001</p>
+                <p>Computer Science and Engineering</p>
+
+                <div class="summary-mini-grid">
+                    <div>
+                        <strong>TEAM-2026-01</strong>
+                        <span>Team ID</span>
+                    </div>
+                    <div>
+                        <strong>Active</strong>
+                        <span>Status</span>
+                    </div>
+                </div>
+
+                <div class="note-card">
+                    <h4><i class="fa-solid fa-circle-info"></i> Good to know</h4>
+                    <p>Personal details stay read-only. Use settings for notifications and password updates.</p>
+                </div>
+            </aside>
+
+            <div class="settings-stack">
+                <div class="panel settings-panel-card">
+                    <div class="panel-header">
+                        <h3><i class="fa-solid fa-user-shield"></i> Account Snapshot</h3>
+                    </div>
+                    <div class="account-info compact">
+                        <div class="info-row"><span>Account Type</span><strong>Student</strong></div>
+                        <div class="info-row"><span>Account Status</span><span class="status-pill success">Active</span></div>
+                        <div class="info-row"><span>Member Since</span><strong>June 2026</strong></div>
+                        <div class="info-row"><span>Last Login</span><strong>Today, 09:45 AM</strong></div>
+                    </div>
+                </div>
+
+                <div class="panel settings-panel-card">
+                    <div class="panel-header">
+                        <h3><i class="fa-solid fa-bolt"></i> Quick Actions</h3>
+                    </div>
+                    <div class="quick-actions">
+                        <button type="button" class="quick-action-btn" routerLink="/student/projects/ongoing"><i class="fa-solid fa-folder-open"></i><span>Open Projects</span></button>
+                        <button type="button" class="quick-action-btn" routerLink="/student/support"><i class="fa-solid fa-headset"></i><span>Contact Support</span></button>
+                        <button type="button" class="quick-action-btn" routerLink="/student/knowledge"><i class="fa-solid fa-rotate"></i><span>Knowledge Base</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="settings-panel" [class.active]="activeTab === 'security'" id="security">
+        <div class="settings-grid-two">
+            <section class="panel settings-panel-card security-card">
+                <div class="panel-header">
+                    <h3><i class="fa-solid fa-lock"></i> Change Password</h3>
+                </div>
+                <p class="settings-caption">Use at least 8 characters with a mix of letters, numbers, and symbols.</p>
+
+                <form (ngSubmit)="updatePassword()" class="security-form">
+                    <div class="form-group">
+                        <label>Current Password <span class="required">*</span></label>
+                        <input type="password" [(ngModel)]="currentPwd" name="currentPwd" required placeholder="Enter current password" [class.error-input]="errors.currentPwd">
+                        <span class="field-error" *ngIf="errors.currentPwd" style="color:var(--danger);font-size:12px;margin-top:4px;display:block;">{{ errors.currentPwd }}</span>
+                    </div>
+                    <div class="form-group">
+                        <label>New Password <span class="required">*</span></label>
+                        <input type="password" [(ngModel)]="newPwd" name="newPwd" required minlength="8" placeholder="Min 8 characters" [class.error-input]="errors.newPwd">
+                        <span class="field-error" *ngIf="errors.newPwd" style="color:var(--danger);font-size:12px;margin-top:4px;display:block;">{{ errors.newPwd }}</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm New Password <span class="required">*</span></label>
+                        <input type="password" [(ngModel)]="confirmPwd" name="confirmPwd" required minlength="8" placeholder="Confirm new password" [class.error-input]="errors.confirmPwd">
+                        <span class="field-error" *ngIf="errors.confirmPwd" style="color:var(--danger);font-size:12px;margin-top:4px;display:block;">{{ errors.confirmPwd }}</span>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-lock"></i> Update Password</button>
+                </form>
+            </section>
+
+            <section class="panel settings-panel-card">
+                <div class="panel-header">
+                    <h3><i class="fa-solid fa-shield-heart"></i> Session & Safety</h3>
+                </div>
+                <div class="security-list">
+                    <div class="security-item">
+                        <span>Login session</span>
+                        <strong>Today, 09:45 AM</strong>
+                    </div>
+                    <div class="security-item">
+                        <span>Device</span>
+                        <strong>Chrome on Windows</strong>
+                    </div>
+                    <div class="security-item">
+                        <span>Auto logout</span>
+                        <strong>After 30 minutes idle</strong>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<!-- Dynamic Toast message -->
+<div *ngIf="showToast" style="position:fixed;bottom:30px;right:30px;background:#111827;color:#fff;padding:14px 22px;border-radius:10px;font-size:14px;font-weight:500;z-index:9999999;box-shadow:0 8px 24px rgba(0,0,0,0.3);display:flex;align-items:center;gap:10px;transition:all 0.3s ease;">
+    <i class="fa-solid fa-circle-check" style="color:#10B981;font-size:16px;"></i>
+    {{ toastMessage }}
+</div>

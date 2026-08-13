@@ -1,0 +1,1311 @@
+<!-- =========================================================
+     RETURNS PAGE
+     ========================================================= -->
+
+<div class="return-page">
+
+  <!-- BACK TO PROJECT -->
+  <button
+    type="button"
+    class="back-btn"
+    style="margin-bottom: 16px;"
+    (click)="backToProject()"
+  >
+    <i
+      class="fa-solid fa-arrow-left"
+      aria-hidden="true"
+    ></i>
+    Back to Project
+  </button>
+
+  <!-- ROLE LOADING -->
+  <div
+    *ngIf="roleLoading"
+    class="panel"
+    style="
+      margin-bottom: 16px;
+      padding: 16px;
+      text-align: center;
+      color: #64748b;
+    "
+    role="status"
+  >
+    Loading user role...
+  </div>
+
+  <!-- DATA LOADING -->
+  <div
+    *ngIf="dataLoading"
+    class="panel"
+    style="
+      margin-bottom: 16px;
+      padding: 16px;
+      text-align: center;
+      color: #64748b;
+    "
+    role="status"
+  >
+    <i
+      class="fa-solid fa-spinner fa-spin"
+      aria-hidden="true"
+    ></i>
+    Loading return information...
+  </div>
+
+  <!-- ERROR MESSAGE -->
+  <div
+    *ngIf="dataError"
+    style="
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 14px;
+    "
+    role="alert"
+  >
+    {{ dataError }}
+  </div>
+
+  <!-- SUCCESS MESSAGE -->
+  <div
+    *ngIf="submitSuccess"
+    style="
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      background: #f0fdf4;
+      color: #166534;
+      font-size: 14px;
+    "
+    role="status"
+  >
+    {{ submitSuccess }}
+  </div>
+
+  <!-- SUBMISSION ERROR -->
+  <div
+    *ngIf="submitError && !showReturnDetailsModal"
+    style="
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 14px;
+    "
+    role="alert"
+  >
+    {{ submitError }}
+  </div>
+
+  <!-- RETURN TABS -->
+  <div
+    role="tablist"
+    aria-label="Return categories"
+    style="
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: 2px solid #e2e8f0;
+    "
+  >
+    <button
+      type="button"
+      id="component-return-tab"
+      class="return-tab"
+      role="tab"
+      [class.active]="activeReturnTab === 'components'"
+      [attr.aria-selected]="activeReturnTab === 'components'"
+      aria-controls="tab-return-components"
+      (click)="switchReturnTab('components')"
+    >
+      <i
+        class="fa-solid fa-microchip"
+        aria-hidden="true"
+      ></i>
+      Component Returns
+    </button>
+
+    <button
+      type="button"
+      id="tool-return-tab"
+      class="return-tab"
+      role="tab"
+      [class.active]="activeReturnTab === 'tools'"
+      [attr.aria-selected]="activeReturnTab === 'tools'"
+      aria-controls="tab-return-tools"
+      (click)="switchReturnTab('tools')"
+    >
+      <i
+        class="fa-solid fa-wrench"
+        aria-hidden="true"
+      ></i>
+      Tool Returns
+    </button>
+  </div>
+
+  <!-- =======================================================
+       COMPONENT RETURNS
+       ======================================================= -->
+
+  <div
+    *ngIf="activeReturnTab === 'components'"
+    id="tab-return-components"
+    class="return-tab-content"
+    role="tabpanel"
+    aria-labelledby="component-return-tab"
+  >
+    <!-- ACTIVE COMPONENT ISSUES -->
+    <div
+      class="panel"
+      style="
+        margin-bottom: 24px;
+        border-left: 4px solid #4f46e5;
+      "
+    >
+      <h2
+        style="
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin: 0 0 16px;
+          color: #0f172a;
+          font-size: 18px;
+          font-weight: 700;
+        "
+      >
+        <i
+          class="fa-solid fa-hand-holding-hand"
+          style="color: #4f46e5;"
+          aria-hidden="true"
+        ></i>
+        Active Component Issues
+      </h2>
+
+      <div class="table-wrapper">
+        <table
+          style="
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+          "
+        >
+          <thead>
+            <tr
+              style="
+                border-bottom: 2px solid #e2e8f0;
+                color: #475569;
+                text-align: left;
+                font-weight: 600;
+              "
+            >
+              <th scope="col" style="padding: 12px 16px;">
+                Request ID
+              </th>
+
+              <th scope="col" style="padding: 12px 16px;">
+                Issued Components
+              </th>
+
+              <th scope="col" style="padding: 12px 16px;">
+                Date Issued
+              </th>
+
+              <th
+                scope="col"
+                style="
+                  padding: 12px 16px;
+                  text-align: center;
+                "
+              >
+                Action
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr
+              *ngIf="
+                !dataLoading &&
+                activeComponentIssues.length === 0
+              "
+            >
+              <td
+                colspan="4"
+                style="
+                  padding: 24px;
+                  color: #94a3b8;
+                  text-align: center;
+                  font-style: italic;
+                "
+              >
+                No active component issues are currently in
+                your possession.
+              </td>
+            </tr>
+
+            <tr
+              *ngFor="let request of activeComponentIssues"
+              style="border-bottom: 1px solid #e2e8f0;"
+            >
+              <td
+                style="
+                  padding: 16px;
+                  color: #0f172a;
+                  font-weight: 700;
+                "
+              >
+                {{ request.id }}
+              </td>
+
+              <td
+                style="
+                  max-width: 350px;
+                  padding: 16px;
+                  color: #475569;
+                "
+              >
+                <div
+                  style="
+                    margin-bottom: 4px;
+                    color: #0f172a;
+                    font-weight: 600;
+                  "
+                >
+                  {{ request.cartItems.length }}
+                  {{
+                    request.cartItems.length === 1
+                      ? 'item'
+                      : 'items'
+                  }}
+                </div>
+
+                <div
+                  style="
+                    overflow: hidden;
+                    color: #64748b;
+                    font-size: 12px;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                  "
+                  [title]="getItemsString(request.cartItems)"
+                >
+                  {{ getItemsString(request.cartItems) }}
+                </div>
+              </td>
+
+              <td style="padding: 16px; color: #475569;">
+                {{ request.date }}
+              </td>
+
+              <td style="padding: 16px; text-align: right;">
+                <button
+                  type="button"
+                  class="btn"
+                  style="
+                    padding: 6px 14px;
+                    border: 1px solid #cbd5e1;
+                    background: #f0f4ff;
+                    color: #4f46e5;
+                    cursor: pointer;
+                    font-size: 13px;
+                    font-weight: 600;
+                  "
+                  (click)="
+                    viewActiveReturnDetails(
+                      request.id,
+                      'component'
+                    )
+                  "
+                >
+                  View &amp; Return
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- COMPONENT RETURN LOG -->
+    <div class="panel">
+      <h2
+        style="
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin: 0 0 16px;
+          color: #0f172a;
+          font-size: 18px;
+          font-weight: 700;
+        "
+      >
+        <i
+          class="fa-solid fa-clock-rotate-left"
+          style="color: #64748b;"
+          aria-hidden="true"
+        ></i>
+        Component Return Log
+      </h2>
+
+      <div class="table-wrapper">
+        <table
+          style="
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+          "
+        >
+          <thead>
+            <tr
+              style="
+                border-bottom: 2px solid #e2e8f0;
+                color: #475569;
+                text-align: left;
+                font-weight: 600;
+              "
+            >
+              <th scope="col" style="padding: 12px 16px;">
+                Return ID
+              </th>
+
+              <th scope="col" style="padding: 12px 16px;">
+                Component
+              </th>
+
+              <th scope="col" style="padding: 12px 16px;">
+                Ref Request ID
+              </th>
+
+              <th scope="col" style="padding: 12px 16px;">
+                Return Date
+              </th>
+
+              <th scope="col" style="padding: 12px 16px;">
+                Condition
+              </th>
+
+              <th scope="col" style="padding: 12px 16px;">
+                Status
+              </th>
+
+              <th
+                scope="col"
+                style="
+                  padding: 12px 16px;
+                  text-align: center;
+                "
+              >
+                Action
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr
+              *ngIf="
+                !dataLoading &&
+                componentReturns.length === 0
+              "
+            >
+              <td
+                colspan="7"
+                style="
+                  padding: 24px;
+                  color: #94a3b8;
+                  text-align: center;
+                  font-style: italic;
+                "
+              >
+                No components have been returned yet.
+              </td>
+            </tr>
+
+            <tr
+              *ngFor="let returnItem of componentReturns"
+              style="border-bottom: 1px solid #e2e8f0;"
+            >
+              <td
+                style="
+                  padding: 16px;
+                  color: #0f172a;
+                  font-weight: 700;
+                "
+              >
+                {{ returnItem.id }}
+              </td>
+
+              <td
+                style="
+                  padding: 10px 12px;
+                  color: #0f172a;
+                  font-weight: 600;
+                "
+              >
+                <div>
+                  {{ returnItem.componentName }}
+                </div>
+
+                <small
+                  style="
+                    display: block;
+                    margin-top: 3px;
+                    color: #64748b;
+                    font-size: 11px;
+                    font-weight: 500;
+                  "
+                >
+                  Qty: {{ returnItem.qty }}
+                </small>
+              </td>
+
+              <td style="padding: 16px; color: #475569;">
+                {{ returnItem.requestId }}
+              </td>
+
+              <td style="padding: 16px; color: #475569;">
+                {{ returnItem.returnDate }}
+              </td>
+
+              <td style="padding: 16px;">
+                <span
+                  style="
+                    padding: 4px 10px;
+                    border-radius: 6px;
+                    background: #f1f5f9;
+                    color: #475569;
+                    font-size: 12.5px;
+                    font-weight: 500;
+                  "
+                >
+                  {{ returnItem.condition }}
+                </span>
+              </td>
+
+              <td style="padding: 16px;">
+                <span
+                  class="return-status"
+                  [ngStyle]="getStatusStyle(returnItem.status)"
+                >
+                  {{ returnItem.status }}
+                </span>
+              </td>
+
+              <td style="padding: 16px; text-align: right;">
+                <button
+                  type="button"
+                  class="btn-text"
+                  style="
+                    border: none;
+                    background: none;
+                    color: #4f46e5;
+                    cursor: pointer;
+                    font-size: 13.5px;
+                    font-weight: 700;
+                  "
+                  (click)="
+                    viewComponentReturnDetails(returnItem.id)
+                  "
+                >
+                  View Details
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================
+       TOOL RETURNS
+       ======================================================= -->
+
+  <div
+    *ngIf="activeReturnTab === 'tools'"
+    id="tab-return-tools"
+    class="return-tab-content"
+    role="tabpanel"
+    aria-labelledby="tool-return-tab"
+  >
+    <!-- ACTIVE TOOL BORROWS -->
+    <div
+      class="panel"
+      style="
+        margin-bottom: 24px;
+        border-left: 4px solid #d97706;
+      "
+    >
+      <h2
+        style="
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin: 0 0 16px;
+          color: #0f172a;
+          font-size: 18px;
+          font-weight: 700;
+        "
+      >
+        <i
+          class="fa-solid fa-hand-holding-hand"
+          style="color: #d97706;"
+          aria-hidden="true"
+        ></i>
+        Active Tool Borrows
+      </h2>
+
+      <div class="table-wrapper">
+        <table
+          style="
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+          "
+        >
+          <thead>
+            <tr
+              style="
+                border-bottom: 2px solid #e2e8f0;
+                color: #475569;
+                text-align: left;
+                font-weight: 600;
+              "
+            >
+              <th scope="col" style="padding: 12px 16px;">
+                Borrow ID
+              </th>
+
+              <th scope="col" style="padding: 12px 16px;">
+                Borrowed Tools
+              </th>
+
+              <th scope="col" style="padding: 12px 16px;">
+                Date Borrowed
+              </th>
+
+              <th
+                scope="col"
+                style="
+                  padding: 12px 16px;
+                  text-align: center;
+                "
+              >
+                Action
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr
+              *ngIf="
+                !dataLoading &&
+                activeToolBorrows.length === 0
+              "
+            >
+              <td
+                colspan="4"
+                style="
+                  padding: 24px;
+                  color: #94a3b8;
+                  text-align: center;
+                  font-style: italic;
+                "
+              >
+                No active tools are currently in your
+                possession.
+              </td>
+            </tr>
+
+            <tr
+              *ngFor="let request of activeToolBorrows"
+              style="border-bottom: 1px solid #e2e8f0;"
+            >
+              <td
+                style="
+                  padding: 16px;
+                  color: #0f172a;
+                  font-weight: 700;
+                "
+              >
+                {{ request.id }}
+              </td>
+
+              <td
+                style="
+                  max-width: 350px;
+                  padding: 16px;
+                  color: #475569;
+                "
+              >
+                <div
+                  style="
+                    margin-bottom: 4px;
+                    color: #0f172a;
+                    font-weight: 600;
+                  "
+                >
+                  {{ request.cartItems.length }}
+                  {{
+                    request.cartItems.length === 1
+                      ? 'tool'
+                      : 'tools'
+                  }}
+                </div>
+
+                <div
+                  style="
+                    overflow: hidden;
+                    color: #64748b;
+                    font-size: 12px;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                  "
+                  [title]="getItemsString(request.cartItems)"
+                >
+                  {{ getItemsString(request.cartItems) }}
+                </div>
+              </td>
+
+              <td style="padding: 16px; color: #475569;">
+                {{ request.date }}
+              </td>
+
+              <td style="padding: 16px; text-align: right;">
+                <button
+                  type="button"
+                  class="btn"
+                  style="
+                    padding: 6px 14px;
+                    border: 1px solid #cbd5e1;
+                    background: #fffbeb;
+                    color: #d97706;
+                    cursor: pointer;
+                    font-size: 13px;
+                    font-weight: 600;
+                  "
+                  (click)="
+                    viewActiveReturnDetails(
+                      request.id,
+                      'tool'
+                    )
+                  "
+                >
+                  View &amp; Return
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TOOL RETURN LOG -->
+    <div class="panel">
+      <h2
+        style="
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin: 0 0 16px;
+          color: #0f172a;
+          font-size: 18px;
+          font-weight: 700;
+        "
+      >
+        <i
+          class="fa-solid fa-clock-rotate-left"
+          style="color: #64748b;"
+          aria-hidden="true"
+        ></i>
+        Tool Return Log
+      </h2>
+
+      <div class="table-wrapper">
+        <table
+          style="
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+          "
+        >
+          <thead>
+            <tr
+              style="
+                border-bottom: 2px solid #e2e8f0;
+                color: #475569;
+                text-align: left;
+                font-weight: 600;
+              "
+            >
+              <th scope="col" style="padding: 12px 16px;">
+                Return ID
+              </th>
+
+              <th scope="col" style="padding: 12px 16px;">
+                Tool
+              </th>
+
+              <th scope="col" style="padding: 12px 16px;">
+                Ref Borrow ID
+              </th>
+
+              <th scope="col" style="padding: 12px 16px;">
+                Return Date
+              </th>
+
+              <th scope="col" style="padding: 12px 16px;">
+                Condition
+              </th>
+
+              <th scope="col" style="padding: 12px 16px;">
+                Status
+              </th>
+
+              <th
+                scope="col"
+                style="
+                  padding: 12px 16px;
+                  text-align: center;
+                "
+              >
+                Action
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr
+              *ngIf="
+                !dataLoading &&
+                toolReturns.length === 0
+              "
+            >
+              <td
+                colspan="7"
+                style="
+                  padding: 24px;
+                  color: #94a3b8;
+                  text-align: center;
+                  font-style: italic;
+                "
+              >
+                No tools have been returned yet.
+              </td>
+            </tr>
+
+            <tr
+              *ngFor="let returnItem of toolReturns"
+              style="border-bottom: 1px solid #e2e8f0;"
+            >
+              <td
+                style="
+                  padding: 16px;
+                  color: #0f172a;
+                  font-weight: 700;
+                "
+              >
+                {{ returnItem.id }}
+              </td>
+
+              <td
+                style="
+                  padding: 16px;
+                  color: #0f172a;
+                  font-weight: 600;
+                "
+              >
+                <div>
+                  {{ returnItem.toolName }}
+                </div>
+
+                <small
+                  style="
+                    display: block;
+                    margin-top: 3px;
+                    color: #64748b;
+                    font-size: 11px;
+                    font-weight: 500;
+                  "
+                >
+                  Qty: {{ returnItem.qty }}
+                </small>
+              </td>
+
+              <td style="padding: 16px; color: #475569;">
+                {{ returnItem.requestId }}
+              </td>
+
+              <td style="padding: 16px; color: #475569;">
+                {{ returnItem.returnDate }}
+              </td>
+
+              <td style="padding: 16px;">
+                <span
+                  style="
+                    padding: 4px 10px;
+                    border-radius: 6px;
+                    background: #f1f5f9;
+                    color: #475569;
+                    font-size: 12.5px;
+                    font-weight: 500;
+                  "
+                >
+                  {{ returnItem.condition }}
+                </span>
+              </td>
+
+              <td style="padding: 16px;">
+                <span
+                  class="return-status"
+                  [ngStyle]="getStatusStyle(returnItem.status)"
+                >
+                  {{ returnItem.status }}
+                </span>
+              </td>
+
+              <td style="padding: 16px; text-align: right;">
+                <button
+                  type="button"
+                  class="btn-text"
+                  style="
+                    border: none;
+                    background: none;
+                    color: #4f46e5;
+                    cursor: pointer;
+                    font-size: 13.5px;
+                    font-weight: 700;
+                  "
+                  (click)="
+                    viewToolReturnDetails(returnItem.id)
+                  "
+                >
+                  View Details
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================
+       RETURN DETAILS MODAL
+       ======================================================= -->
+
+  <div
+    *ngIf="showReturnDetailsModal"
+    class="rt-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="rtModalTitle"
+    (click)="closeReturnDetailsModal($event)"
+  >
+    <div
+      class="rt-modal"
+      (click)="$event.stopPropagation()"
+    >
+      <!-- MODAL HEADER -->
+      <div class="rt-modal-head">
+        <h3 id="rtModalTitle">
+          {{ returnModalTitle }}
+        </h3>
+
+        <button
+          type="button"
+          class="rt-modal-close-btn"
+          aria-label="Close return details"
+          (click)="closeReturnDetailsModal()"
+        >
+          <i
+            class="fa-solid fa-xmark"
+            aria-hidden="true"
+          ></i>
+        </button>
+      </div>
+
+      <!-- MODAL META -->
+      <div class="rt-modal-meta">
+        <div
+          class="rt-meta-item"
+          *ngFor="let metaItem of returnModalMeta"
+        >
+          <span class="rt-meta-label">
+            {{ metaItem.label }}
+          </span>
+
+          <span class="rt-meta-value">
+            {{ metaItem.value }}
+          </span>
+        </div>
+      </div>
+
+      <!-- MODAL BODY -->
+      <div class="rt-modal-body">
+
+        <!-- ACTIVE RETURN DETAILS -->
+        <ng-container *ngIf="selectedReturnRequest">
+          <div class="rt-items-section">
+            <h4>
+              <i
+                class="fa-solid fa-box-open"
+                aria-hidden="true"
+              ></i>
+
+              {{
+                selectedReturnType === 'component'
+                  ? 'Possessed Components to Return'
+                  : 'Possessed Tools to Return'
+              }}
+            </h4>
+
+            <div
+              class="rt-return-item"
+              *ngFor="
+                let item of selectedReturnRequest.cartItems
+              "
+            >
+              <div class="rt-return-item-left">
+                <div class="rt-return-item-icon">
+                  <i
+                    class="fa-solid"
+                    [ngClass]="
+                      selectedReturnType === 'component'
+                        ? 'fa-microchip'
+                        : 'fa-wrench'
+                    "
+                    aria-hidden="true"
+                  ></i>
+                </div>
+
+                <div>
+                  <strong>
+                    {{ item.name }}
+                  </strong>
+                </div>
+              </div>
+
+              <!-- RETURN QUANTITY -->
+              <div class="rt-quantity-editor">
+                <label
+                  [for]="
+                    'return-quantity-' +
+                    selectedReturnType +
+                    '-' +
+                    item.itemId
+                  "
+                >
+                  Return Qty
+                </label>
+
+                <input
+                  type="number"
+                  class="rt-quantity-input"
+                  [id]="
+                    'return-quantity-' +
+                    selectedReturnType +
+                    '-' +
+                    item.itemId
+                  "
+                  min="0"
+                  [max]="item.qty"
+                  [value]="item.returnQty ?? item.qty"
+                  (input)="
+                    updateReturnQuantity(
+                      item,
+                      $any($event.target).value
+                    )
+                  "
+                />
+
+                <span class="rt-quantity-limit">
+                  of {{ item.qty }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- REQUEST NOTES -->
+          <div
+            class="rt-comments-section"
+            style="margin-bottom: 28px;"
+          >
+            <h4>
+              <i
+                class="fa-solid fa-comments"
+                style="
+                  margin-right: 8px;
+                  color: var(--primary);
+                "
+                aria-hidden="true"
+              ></i>
+              Request Notes
+            </h4>
+
+            <div
+              style="margin-top: 10px;"
+              *ngIf="selectedReturnRequest.purpose; else noRequestNotes"
+            >
+              <div class="rt-comment role-student">
+                <div class="rt-comment-avatar role-student">
+                  <i
+                    class="fa-solid fa-user"
+                    aria-hidden="true"
+                  ></i>
+                </div>
+
+                <div class="rt-comment-body">
+                  <div class="rt-comment-header">
+                    <span class="rt-comment-author">
+                      Requester
+
+                      <span
+                        class="rt-comment-badge badge-student"
+                      >
+                        Project Member
+                      </span>
+                    </span>
+
+                    <span class="rt-comment-date">
+                      {{ selectedReturnRequest.date }}
+                    </span>
+                  </div>
+
+                  <div class="rt-comment-text">
+                    {{ selectedReturnRequest.purpose }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <ng-template #noRequestNotes>
+              <p
+                style="
+                  margin: 10px 0 0;
+                  color: #64748b;
+                  font-size: 13px;
+                "
+              >
+                No request notes were provided.
+              </p>
+            </ng-template>
+          </div>
+        </ng-container>
+
+        <!-- RETURN LOG DETAILS -->
+        <ng-container *ngIf="selectedReturnLog">
+          <div class="rt-detail-list">
+            <div class="rt-detail-row">
+              <span>
+                {{
+                  selectedReturnType === 'component'
+                    ? 'Component Name'
+                    : 'Tool Name'
+                }}
+              </span>
+
+              <strong>
+                {{
+                  selectedReturnType === 'component'
+                    ? getReturnItemName(
+                        selectedReturnLog,
+                        'component'
+                      )
+                    : getReturnItemName(
+                        selectedReturnLog,
+                        'tool'
+                      )
+                }}
+              </strong>
+            </div>
+
+            <div class="rt-detail-row">
+              <span>Reference Request ID</span>
+
+              <strong>
+                {{ selectedReturnLog.requestId }}
+              </strong>
+            </div>
+
+            <div class="rt-detail-row">
+              <span>Return Date</span>
+
+              <strong>
+                {{ selectedReturnLog.returnDate }}
+              </strong>
+            </div>
+
+            <div class="rt-detail-row">
+              <span>Condition</span>
+
+              <strong>
+                {{ selectedReturnLog.condition }}
+              </strong>
+            </div>
+
+            <div class="rt-detail-row">
+              <span>Status</span>
+
+              <strong>
+                {{ selectedReturnLog.status }}
+              </strong>
+            </div>
+
+            <div class="rt-detail-row">
+              <span>Quantity</span>
+
+              <strong>
+                {{ selectedReturnLog.qty }}
+              </strong>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- MODAL ERROR -->
+        <div
+          *ngIf="submitError"
+          style="
+            margin-top: 16px;
+            padding: 12px 16px;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            background: #fef2f2;
+            color: #b91c1c;
+            font-size: 14px;
+          "
+          role="alert"
+        >
+          {{ submitError }}
+        </div>
+      </div>
+
+      <!-- MODAL FOOTER -->
+      <div class="rt-modal-footer">
+        <ng-container
+          *ngIf="
+            selectedReturnRequest &&
+            !selectedReturnLog
+          "
+        >
+          <button
+            type="button"
+            class="rt-btn-back"
+            [disabled]="submittingReturn"
+            (click)="closeReturnDetailsModal()"
+          >
+            Cancel
+          </button>
+
+          <button
+            *ngIf="isScrum"
+            type="button"
+            class="btn btn-primary"
+            [ngClass]="{
+              'tool-return-btn':
+                selectedReturnType === 'tool'
+            }"
+            [disabled]="submittingReturn"
+            (click)="submitPossessionReturn()"
+          >
+            <i
+              *ngIf="submittingReturn"
+              class="fa-solid fa-spinner fa-spin"
+              aria-hidden="true"
+            ></i>
+
+            {{
+              submittingReturn
+                ? 'Submitting...'
+                : 'Submit Return Request'
+            }}
+          </button>
+
+          <div
+            *ngIf="!isScrum"
+            style="
+              margin-left: 12px;
+              padding: 10px 14px;
+              border-radius: 8px;
+              background: #f1f5f9;
+              color: #475569;
+              font-size: 13px;
+            "
+          >
+            Only the Scrum member can submit component or
+            tool returns.
+          </div>
+        </ng-container>
+
+        <button
+          *ngIf="selectedReturnLog"
+          type="button"
+          class="rt-btn-back"
+          (click)="closeReturnDetailsModal()"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================
+       CANCEL CONFIRMATION DIALOG
+       ======================================================= -->
+
+  <div
+    *ngIf="showCancelDialog"
+    class="rt-cancel-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cancel-dialog-title"
+    aria-describedby="cancel-dialog-message"
+  >
+    <div class="rt-cancel-box">
+      <div class="rt-cancel-icon">
+        <i
+          class="fa-solid fa-triangle-exclamation"
+          aria-hidden="true"
+        ></i>
+      </div>
+
+      <h4 id="cancel-dialog-title">
+        Cancel Request?
+      </h4>
+
+      <p id="cancel-dialog-message">
+        Are you sure you want to cancel this request?
+        This action cannot be undone.
+      </p>
+
+      <div class="rt-cancel-actions">
+        <button
+          type="button"
+          class="rt-btn-back"
+          [disabled]="submittingReturn"
+          (click)="closeCancelDialog()"
+        >
+          Keep Request
+        </button>
+
+        <button
+          type="button"
+          class="rt-btn-confirm-cancel"
+          [disabled]="submittingReturn"
+          (click)="confirmCancelRequest()"
+        >
+          {{
+            submittingReturn
+              ? 'Cancelling...'
+              : 'Yes, Cancel Request'
+          }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

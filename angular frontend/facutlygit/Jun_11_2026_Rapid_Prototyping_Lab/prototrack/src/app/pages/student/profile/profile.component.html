@@ -1,0 +1,136 @@
+<div class="content-wrapper">
+
+    <div class="profile-layout">
+
+        <div class="profile-sidebar-card">
+            <div class="profile-avatar-container">
+                <img [src]="avatarSrc" [alt]="user?.name" class="avatar-img">
+                <button class="btn-camera-upload" (click)="photoUpload.click()">
+                    <i class="fa-solid fa-camera"></i>
+                </button>
+                <input type="file" #photoUpload accept="image/*" hidden (change)="onPhotoChange($event)">
+            </div>
+
+            <h2 class="student-name">{{ user?.name || 'Loading...' }}</h2>
+            <span class="status-badge">{{ user?.role?.roleName || 'Student' }}</span>
+
+            <div class="student-id-container">
+                <span class="id-label">Student ID</span>
+                <span class="id-value">{{ user?.userId }}</span>
+            </div>
+
+            <hr class="card-divider">
+
+            <div class="profile-meta-list"></div>
+        </div>
+
+        <div class="profile-details-column">
+
+            <div class="details-card">
+                <div class="card-title">
+                    <div class="title-icon"><i class="fa-regular fa-user"></i></div>
+                    <h3>Personal Information</h3>
+                </div>
+                <div class="info-grid">
+                    <div class="grid-item">
+                        <div class="item-icon"><i class="fa-regular fa-user"></i></div>
+                        <div class="item-data"><label>Full Name</label><p>{{ user?.name }}</p></div>
+                    </div>
+                    <div class="grid-item">
+                        <div class="item-icon"><i class="fa-regular fa-envelope"></i></div>
+                        <div class="item-data"><label>Email Address</label><p>{{ user?.email }}</p></div>
+                    </div>
+                    <div class="grid-item">
+                        <div class="item-icon"><i class="fa-solid fa-phone"></i></div>
+                        <div class="item-data"><label>Phone Number</label><p>{{ user?.phone || 'Not Provided' }}</p></div>
+                    </div>
+                    <div class="grid-item">
+                        <div class="item-icon"><i class="fa-solid fa-mars"></i></div>
+                        <div class="item-data"><label>Gender</label><p>{{ user?.gender || 'Not Provided' }}</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="details-card security-card">
+                <div class="card-title">
+                    <div class="title-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <h3>Security</h3>
+                </div>
+                <div class="security-grid">
+                    <div class="grid-item">
+                        <div class="item-icon"><i class="fa-solid fa-lock"></i></div>
+                        <div class="item-data">
+                            <label>Password</label>
+                            <p class="masked-password">••••••••••••</p>
+                        </div>
+                    </div>
+                    <div class="grid-item security-action-row">
+                        <div class="item-icon"><i class="fa-regular fa-calendar"></i></div>
+                        <div class="item-data">
+                            <label>Last Password Changed</label>
+                            <p>08 July 2026</p>
+                        </div>
+                    </div>
+                    <button class="btn-change-pwd" (click)="openPasswordModal()">
+                        <i class="fa-solid fa-key"></i> Change Password
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal-overlay" [class.active]="isPasswordModalOpen" (click)="closePasswordModal()">
+    <div class="modal-container" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h3>Change Password</h3>
+            <button class="btn-close-modal" (click)="closePasswordModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <form #changePwdForm="ngForm" (ngSubmit)="submitPasswordChange()">
+                <div class="form-group">
+                    <label>Current Password</label>
+                    <div class="input-wrapper">
+                        <input [type]="showCurrentPwd ? 'text' : 'password'" [(ngModel)]="currentPwd" name="currentPwd" placeholder="Enter current password">
+                        <i class="fa-regular toggle-pwd" [class.fa-eye]="!showCurrentPwd" [class.fa-eye-slash]="showCurrentPwd" (click)="showCurrentPwd = !showCurrentPwd"></i>
+                    </div>
+                    <span class="error-text" *ngIf="errors.currentPwd">{{ errors.currentPwd }}</span>
+                </div>
+                <div class="form-group">
+                    <label>New Password</label>
+                    <div class="input-wrapper">
+                        <input [type]="showNewPwd ? 'text' : 'password'" [(ngModel)]="newPwd" name="newPwd" placeholder="Enter new password">
+                        <i class="fa-regular toggle-pwd" [class.fa-eye]="!showNewPwd" [class.fa-eye-slash]="showNewPwd" (click)="showNewPwd = !showNewPwd"></i>
+                    </div>
+                    <span class="error-text" *ngIf="errors.newPwd">{{ errors.newPwd }}</span>
+                </div>
+                <div class="form-group">
+                    <label>Confirm New Password</label>
+                    <div class="input-wrapper">
+                        <input [type]="showConfirmPwd ? 'text' : 'password'" [(ngModel)]="confirmPwd" name="confirmPwd" placeholder="Confirm new password">
+                        <i class="fa-regular toggle-pwd" [class.fa-eye]="!showConfirmPwd" [class.fa-eye-slash]="showConfirmPwd" (click)="showConfirmPwd = !showConfirmPwd"></i>
+                    </div>
+                    <span class="error-text" *ngIf="errors.confirmPwd">{{ errors.confirmPwd }}</span>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel" (click)="closePasswordModal()">Cancel</button>
+                    <button type="submit" class="btn-submit">Update Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal-overlay" [class.active]="isSuccessModalOpen" (click)="isSuccessModalOpen = false">
+    <div class="modal-container success-container" (click)="$event.stopPropagation()">
+        <div class="success-icon-wrapper">
+            <i class="fa-solid fa-check"></i>
+        </div>
+        <h3>Password Updated Successfully!</h3>
+        <p>Your password has been changed.</p>
+        <button class="btn-submit" (click)="isSuccessModalOpen = false">OK</button>
+    </div>
+</div>

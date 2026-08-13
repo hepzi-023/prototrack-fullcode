@@ -1,0 +1,45 @@
+# Dependency directories
+node_modules/
+**/node_modules/
+
+# Angular build outputs
+dist/
+**/dist/
+.angular/
+**/.angular/
+
+# Maven / Java build outputs
+target/
+**/target/
+*.class
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Logs
+*.log
+**/logs/
+hs_err_pid*.log
+
+# IDE & Editor files
+.idea/
+**/.idea/
+.vscode/
+**/.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+.classpath
+.project
+.settings/
+**/.settings/
+
+# Temp files
+tmp/
+**/tmp/
+temp/
+**/temp/

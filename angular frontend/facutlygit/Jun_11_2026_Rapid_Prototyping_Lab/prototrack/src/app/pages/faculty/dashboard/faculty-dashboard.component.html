@@ -1,0 +1,162 @@
+<section class="dashboard-page">
+
+  <div *ngIf="loading" class="panel" style="text-align:center; padding: 40px;">
+    <p class="muted"><i class="fa-solid fa-spinner fa-spin" style="margin-right: 8px;"></i> Loading dashboard data...</p>
+  </div>
+
+  <div *ngIf="errorMessage && !loading" class="panel" style="background:#fee2e2; border-color:#fecaca; color:#dc2626;">
+    {{ errorMessage }}
+  </div>
+
+  <ng-container *ngIf="!loading">
+
+    <!-- KPI Stats Cards -->
+    <div class="stats">
+
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <i class="fa-solid fa-folder-open"></i>
+        </div>
+        <div>
+          <h3>{{ stats.totalTeams }}</h3>
+          <p>Total Teams</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div>
+          <h3>{{ stats.approvedCount }}</h3>
+          <p>Approved</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon orange">
+          <i class="fa-solid fa-hourglass-half"></i>
+        </div>
+        <div>
+          <h3>{{ stats.pendingCount }}</h3>
+          <p>Pending Review</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon red">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h3>{{ stats.rejectedCount }}</h3>
+          <p>Rejected / Rework</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Batch Insights Section -->
+    <div class="panel" style="margin-bottom: 24px;">
+      <div class="panel-title">
+        <h3><i class="fa-solid fa-layer-group" style="margin-right: 8px; color: var(--primary);"></i> Batch Insights</h3>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div style="background: var(--primary-soft); padding: 16px; border-radius: var(--radius-sm); text-align: center;">
+          <div style="font-size: 28px; font-weight: 800; color: var(--primary);">{{ totalBatches }}</div>
+          <div style="font-size: 13px; color: var(--text-muted); font-weight: 600;">Total Batches Managed</div>
+        </div>
+        <div style="background: var(--surface-hover); padding: 16px; border-radius: var(--radius-sm); text-align: center; border: 1px solid var(--border);">
+          <div style="font-size: 28px; font-weight: 800; color: var(--text-heading);">{{ stats.totalTeams }}</div>
+          <div style="font-size: 13px; color: var(--text-muted); font-weight: 600;">Total Teams</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 14px; background: var(--surface); border-radius: var(--radius-sm); border: 1px solid var(--border); overflow: hidden;">
+        <div style="padding: 10px 14px; background: var(--surface-hover); font-weight: 700; font-size: 13px; color: var(--text-heading); border-bottom: 1px solid var(--border);">
+          <i class="fa-solid fa-layer-group" style="margin-right: 8px; color: var(--primary);"></i> Teams by Batch
+        </div>
+
+        <div *ngIf="batches.length === 0" style="padding: 12px; color: var(--text-muted); text-align: center; font-size: 13px;">
+          No batches available
+        </div>
+
+        <div *ngFor="let b of batches" style="display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--border-light); font-size: 13.5px;">
+          <span style="font-weight: 600; color: var(--text-body);">{{ b.batchName }}</span>
+          <span style="font-weight: 700; color: var(--primary);">{{ b.count }} team{{ b.count !== 1 ? 's' : '' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions row -->
+    <div class="panel" style="margin-bottom: 24px;">
+      <div class="panel-title">
+        <h3>Quick Actions</h3>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 15px;">
+        <a routerLink="/faculty/component-requests" class="quick-action-card" style="display: flex; align-items: center; gap: 15px; padding: 16px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; text-decoration: none; color: var(--text-heading); font-weight: 600; transition: all 0.2s;">
+          <div style="width: 40px; height: 40px; background: #dbeafe; color: #2563eb; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+            <i class="fa-solid fa-microchip"></i>
+          </div>
+          <span>Component Requests</span>
+        </a>
+
+        <a routerLink="/faculty/enquiries" class="quick-action-card" style="display: flex; align-items: center; gap: 15px; padding: 16px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; text-decoration: none; color: var(--text-heading); font-weight: 600; transition: all 0.2s;">
+          <div style="width: 40px; height: 40px; background: #fef3c7; color: #d97706; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+            <i class="fa-solid fa-envelope-open-text"></i>
+          </div>
+          <span>Enquiry Management</span>
+        </a>
+
+        <a routerLink="/faculty/teams" class="quick-action-card" style="display: flex; align-items: center; gap: 15px; padding: 16px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; text-decoration: none; color: var(--text-heading); font-weight: 600; transition: all 0.2s;">
+          <div style="width: 40px; height: 40px; background: #dcfce7; color: #16a34a; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+            <i class="fa-solid fa-users"></i>
+          </div>
+          <span>My Teams</span>
+        </a>
+
+        <a routerLink="/faculty/knowledge-base" class="quick-action-card" style="display: flex; align-items: center; gap: 15px; padding: 16px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; text-decoration: none; color: var(--text-heading); font-weight: 600; transition: all 0.2s;">
+          <div style="width: 40px; height: 40px; background: #f3e8ff; color: #9333ea; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+            <i class="fa-solid fa-book"></i>
+          </div>
+          <span>Knowledge Base</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- All Teams Overview -->
+    <div class="panel">
+      <div class="panel-title">
+        <h3>All Teams Overview</h3>
+      </div>
+
+      <div *ngIf="teams.length === 0" class="empty-state">
+        <p class="muted">No teams assigned yet.</p>
+      </div>
+
+      <div class="team-list">
+        <div *ngFor="let team of teams" class="team-small-card">
+          <div>
+            <h4>{{ team.project.projectName }}</h4>
+            <p>{{ team.project.description || 'Rapid Prototyping Project' }}</p>
+            <p>
+              <b>PRJ-{{ team.project.projectId }}</b> • 
+              {{ team.progress }}% completed • 
+              Current: <b>{{ team.currentStageName }}</b> • 
+              {{ getBatchName(team.project.batchId) }}
+            </p>
+
+
+          </div>
+
+          <button type="button" class="view-btn" (click)="viewProject(team)">
+            View
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+
+</section>

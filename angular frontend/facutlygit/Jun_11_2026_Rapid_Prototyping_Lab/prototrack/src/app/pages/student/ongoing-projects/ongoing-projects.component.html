@@ -1,0 +1,228 @@
+<div class="ongoing-projects-page">
+  <!-- LOADING STATE -->
+  <div class="ongoing-loading-state" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Loading project details...</p>
+  </div>
+
+  <!-- NO PROJECT STATE -->
+  <div class="empty-project-state" *ngIf="!isLoading && !hasProject">
+    <div class="empty-icon-circle">
+      <i class="fa-solid fa-folder-open"></i>
+    </div>
+    <h2>No Ongoing Project Found</h2>
+    <p>You are not currently assigned to an active project. Please contact your faculty guide or administrator.</p>
+  </div>
+
+  <!-- PROJECT CONTENT -->
+  <ng-container *ngIf="!isLoading && hasProject">
+    <!-- PROJECT NAVIGATION -->
+    <nav
+      class="project-tabs"
+      aria-label="Ongoing project navigation"
+    >
+      <!-- OVERVIEW -->
+      <button
+        type="button"
+        class="project-tab"
+        [class.active]="activeView === 'overview'"
+        [attr.aria-current]="
+          activeView === 'overview' ? 'page' : null
+        "
+        (click)="navigateTo('overview')"
+      >
+        <i
+          class="fa-solid fa-circle-info"
+          aria-hidden="true"
+        ></i>
+
+        <span>Overview</span>
+      </button>
+
+      <!-- STAGE TRACKER -->
+      <button
+        type="button"
+        class="project-tab"
+        [class.active]="activeView === 'stage-detail'"
+        [attr.aria-current]="
+          activeView === 'stage-detail' ? 'page' : null
+        "
+        (click)="openStageDetail(currentStageNumber)"
+      >
+        <i
+          class="fa-solid fa-layer-group"
+          aria-hidden="true"
+        ></i>
+
+        <span>Stage Tracker</span>
+      </button>
+
+      <!-- EQUIPMENT BOOKING -->
+      <button
+        type="button"
+        class="project-tab"
+        [class.active]="activeView === 'equipment-booking'"
+        [attr.aria-current]="
+          activeView === 'equipment-booking'
+            ? 'page'
+            : null
+        "
+        (click)="navigateTo('equipment-booking')"
+      >
+        <i
+          class="fa-solid fa-calendar-check"
+          aria-hidden="true"
+        ></i>
+
+        <span>Equipment Booking</span>
+      </button>
+
+      <!-- COMPONENT BOOKING -->
+      <button
+        type="button"
+        class="project-tab"
+        [class.active]="activeView === 'component-booking'"
+        [attr.aria-current]="
+          activeView === 'component-booking'
+            ? 'page'
+            : null
+        "
+        (click)="navigateTo('component-booking')"
+      >
+        <i
+          class="fa-solid fa-cubes"
+          aria-hidden="true"
+        ></i>
+
+        <span>Component Booking</span>
+      </button>
+
+      <!-- TOOLS -->
+      <button
+        type="button"
+        class="project-tab"
+        [class.active]="activeView === 'tools'"
+        [attr.aria-current]="
+          activeView === 'tools' ? 'page' : null
+        "
+        (click)="navigateTo('tools')"
+      >
+        <i
+          class="fa-solid fa-screwdriver-wrench"
+          aria-hidden="true"
+        ></i>
+
+        <span>Tools</span>
+      </button>
+
+      <!-- RETURNS -->
+      <button
+        type="button"
+        class="project-tab"
+        [class.active]="activeView === 'returns'"
+        [attr.aria-current]="
+          activeView === 'returns' ? 'page' : null
+        "
+        (click)="navigateTo('returns')"
+      >
+        <i
+          class="fa-solid fa-rotate-left"
+          aria-hidden="true"
+        ></i>
+
+        <span>Returns</span>
+      </button>
+    </nav>
+
+    <!-- PAGE CONTENT -->
+    <main class="project-page-content">
+      @switch (activeView) {
+        <!-- OVERVIEW PAGE -->
+        @case ('overview') {
+          <app-overview
+            [projectId]="project.projectId ?? null"
+            [project]="project"
+            [facultyGuide]="facultyGuide"
+            [teamLeader]="teamLeader"
+            [teamMembers]="teamMembers"
+            [stages]="stages"
+            (stageOpened)="openStageDetail($event)"
+          />
+        }
+
+        <!-- STAGE TRACKER PAGE -->
+        @case ('stage-detail') {
+          <app-stage-tracker
+            [projectId]="project.projectId ?? null"
+            [projectName]="project.name"
+            [stages]="stages"
+            [selectedStageNumber]="selectedStageNumber"
+            [versionHistory]="versionHistory"
+            (backToProject)="navigateTo('overview')"
+          />
+        }
+
+        <!-- EQUIPMENT BOOKING PAGE -->
+        @case ('equipment-booking') {
+          <app-equipment-booking
+            [project]="project"
+            (backToProject)="navigateTo('overview')"
+          />
+        }
+
+        <!-- COMPONENT BOOKING PAGE -->
+        @case ('component-booking') {
+          <app-component-booking
+            [project]="project"
+            (backToProject)="navigateTo('overview')"
+          />
+        }
+
+        <!-- TOOLS PAGE -->
+        @case ('tools') {
+          <app-tools
+            [project]="project"
+            (backToProject)="navigateTo('overview')"
+          />
+        }
+
+        <!-- RETURNS PAGE -->
+        @case ('returns') {
+          <app-returns
+            [project]="project"
+            (backToProject)="navigateTo('overview')"
+          />
+        }
+
+        <!-- FALLBACK PAGE -->
+        @default {
+          <section
+            class="project-view-error"
+            role="alert"
+          >
+            <i
+              class="fa-solid fa-triangle-exclamation"
+              aria-hidden="true"
+            ></i>
+
+            <div>
+              <h2>Page unavailable</h2>
+
+              <p>
+                The selected project page could not be displayed.
+              </p>
+
+              <button
+                type="button"
+                class="project-tab active"
+                (click)="navigateTo('overview')"
+              >
+                Return to Overview
+              </button>
+            </div>
+          </section>
+        }
+      }
+    </main>
+  </ng-container>
+</div>

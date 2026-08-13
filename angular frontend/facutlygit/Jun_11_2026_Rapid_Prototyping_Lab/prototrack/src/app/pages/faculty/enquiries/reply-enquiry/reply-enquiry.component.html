@@ -1,0 +1,106 @@
+<button
+  class="back-btn"
+  type="button"
+  (click)="goBack()">
+  <i class="fa-solid fa-arrow-left"></i>
+  Back to Enquiries
+</button>
+
+<div class="panel">
+
+  <div class="panel-title">
+    <h3>Reply Enquiry</h3>
+  </div>
+
+  <div
+    class="message error"
+    *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div
+    class="message success"
+    *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <div
+    class="loading"
+    *ngIf="loading">
+    Loading enquiry details...
+  </div>
+
+  <div *ngIf="!loading && enquiry">
+
+    <div class="enquiry-card">
+
+      <div class="info-row">
+        <span>Enquiry ID</span>
+        <b>#{{ enquiry.enquiryId }}</b>
+      </div>
+
+      <div class="info-row">
+        <span>Student ID</span>
+        <b>{{ enquiry.userId }}</b>
+      </div>
+
+      <div class="info-row">
+        <span>Status</span>
+        <b>{{ enquiry.enquiryStatus }}</b>
+      </div>
+
+      <div class="info-row">
+        <span>Created At</span>
+        <b>
+          {{ enquiry.createdAt | date: 'dd MMM yyyy, hh:mm a' }}
+        </b>
+      </div>
+
+    </div>
+
+    <div class="question-box">
+      <h4>Student Question</h4>
+      <p>{{ enquiry.userComment }}</p>
+    </div>
+
+    <form
+      [formGroup]="replyForm"
+      (ngSubmit)="submitReply()">
+
+      <div class="form-group">
+        <label>Faculty Reply</label>
+
+        <textarea
+          rows="7"
+          formControlName="facultyComment"
+          placeholder="Write your reply to the student...">
+        </textarea>
+
+        <small
+          class="validation-error"
+          *ngIf="
+            replyForm.get('facultyComment')?.touched &&
+            replyForm.get('facultyComment')?.invalid
+          ">
+          Faculty reply is required.
+        </small>
+      </div>
+
+      <button
+        type="submit"
+        class="btn-primary" style="color:black"
+        [disabled]="submitting">
+
+        {{
+          submitting
+            ? 'Sending Reply...'
+            : 'Send Reply'
+        }}
+
+      </button>
+
+    </form>
+
+  </div>
+
+</div>

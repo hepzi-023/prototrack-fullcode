@@ -1,0 +1,157 @@
+<div class="dashboard-container">
+    <!-- MOBILE BACKDROP -->
+    <div class="sidebar-backdrop" [class.show]="!isSidebarCollapsed" (click)="toggleSidebar()"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" [class.collapsed]="isSidebarCollapsed">
+        <div class="sidebar-logo">
+            <img src="asset/logo.png.jpeg" alt="ProtoTrack Logo" style="width:38px;height:38px;border-radius:10px;object-fit:cover;flex-shrink:0;">
+            <div class="logo-text">
+                <h2>ProtoTrack</h2>
+                <p>Rapid Prototyping Lab</p>
+            </div>
+            <button type="button" class="sidebar-collapse-btn" id="sidebarShrinkToggle" [title]="isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'" [attr.aria-label]="isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'" (click)="toggleSidebar()">
+                <i class="fa-solid fa-bars" *ngIf="!isSidebarCollapsed"></i>
+                <i class="fa-solid fa-angles-right" *ngIf="isSidebarCollapsed"></i>
+            </button>
+        </div>
+        <nav class="sidebar-menu">
+            <p class="menu-title">STUDENT PORTAL</p>
+            <ul>
+                <li class="menu-item">
+                    <a routerLink="/student/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+                        <i class="fa-solid fa-house menu-icon"></i>
+                        <span class="menu-text">Dashboard</span>
+                    </a>
+                </li>
+                <li class="menu-item has-submenu" [class.open]="submenuOpen">
+                    <a href="javascript:void(0)" class="submenu-toggle" (click)="toggleSubmenu()">
+                        <i class="fa-solid fa-folder-open menu-icon"></i>
+                        <span class="menu-text">My Projects</span>
+                        <i class="fa-solid fa-chevron-down submenu-arrow"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li>
+                            <a routerLink="/student/projects/ongoing" routerLinkActive="active">
+                                <i class="fa-solid fa-spinner submenu-icon"></i>
+                                <span>Ongoing Projects</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a routerLink="/student/projects/completed" routerLinkActive="active">
+                                <i class="fa-solid fa-circle-check submenu-icon"></i>
+                                <span>Completed Projects</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="menu-item">
+                    <a routerLink="/student/support" routerLinkActive="active">
+                        <i class="fa-solid fa-headset menu-icon"></i>
+                        <span class="menu-text">Enquiry</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a routerLink="/student/knowledge" routerLinkActive="active">
+                        <i class="fa-solid fa-book menu-icon"></i>
+                        <span class="menu-text">Knowledge Base</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a routerLink="/student/profile" routerLinkActive="active">
+                        <i class="fa-solid fa-user menu-icon"></i>
+                        <span class="menu-text">My Profile</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <a (click)="logout()" style="cursor: pointer;">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span class="menu-text">Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <header class="top-navbar">
+            <div class="nav-left">
+                <button type="button" class="mobile-menu-btn" (click)="toggleSidebar()" aria-label="Toggle Navigation">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="page-title">
+                    <h2>{{ pageTitle }}</h2>
+                    <p>{{ pageSubtitle }}</p>
+                </div>
+            </div>
+            <div class="nav-right">
+                <div class="notification-container">
+                    <button type="button" class="notification-trigger" aria-label="Open notifications" aria-haspopup="dialog" [attr.aria-expanded]="isNotificationOpen" (click)="toggleNotifications($event)">
+                        <i class="fa-solid fa-bell" style="font-size:18px;color:var(--text-dark, #0f172a);"></i>
+                    </button>
+                    <span class="badge" *ngIf="unreadCount > 0">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+                    
+                    <div class="notification-backdrop" [class.open]="isNotificationOpen" (click)="toggleNotifications($event)"></div>
+                    <div class="notification-panel" [class.open]="isNotificationOpen" role="dialog" aria-label="Notifications" (click)="$event.stopPropagation()">
+                        <div class="notification-panel-header">
+                            <div class="notification-panel-title">
+                                <h4>Notifications</h4>
+                                <p>{{ notifications.length }} total, {{ unreadCount }} unread</p>
+                            </div>
+                            <div class="notification-panel-actions">
+                                <button type="button" class="notification-mark-all" [disabled]="unreadCount === 0" (click)="markAllAsRead($event)">Mark all as read</button>
+                                <button type="button" class="notification-close" aria-label="Close notifications" (click)="toggleNotifications($event)"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                        </div>
+                        <div class="notification-list">
+                            <div class="notification-empty" *ngIf="notifications.length === 0">
+                                <i class="fa-regular fa-bell-slash"></i>
+                                <h5>No notifications yet</h5>
+                                <p>You are all caught up. New updates will show up here.</p>
+                            </div>
+                            <article class="notification-item" *ngFor="let item of notifications" [class.unread]="item.unread" (click)="item.unread = false; updateUnreadCount()">
+                                <div class="notification-dot" [style.opacity]="item.unread ? '1' : '0'"></div>
+                                <div class="notification-icon" [style.background]="item.iconBg" [style.color]="item.iconColor">
+                                    <i class="fa-solid" [ngClass]="item.icon"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <h5>{{ item.title }}</h5>
+                                    <p>{{ item.message }}</p>
+                                    <div class="notification-meta">
+                                        <span>{{ item.time }}</span>
+                                        <span style="font-weight:700;" [style.color]="item.unread ? 'var(--primary, #2563eb)' : 'var(--text-muted, #64748b)'">{{ item.unread ? 'Unread' : 'Read' }}</span>
+                                    </div>
+                                </div>
+                                <div class="notification-actions">
+                                    <button type="button" class="notification-action-btn" (click)="toggleRead(item, $event)" [title]="item.unread ? 'Mark as read' : 'Mark as unread'">
+                                        <i class="fa-solid" [ngClass]="item.unread ? 'fa-check' : 'fa-envelope-open'"></i>
+                                    </button>
+                                    <button type="button" class="notification-action-btn" (click)="deleteNotification(item, $event)" title="Delete notification">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+                <div class="user-profile">
+                    <a routerLink="/student/profile"><img [src]="avatarSrc" alt="Student"></a>
+                    <div class="user-info">
+                        <h4>{{ studentName }}</h4>
+                        <p>Student</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ROUTER OUTLET REPLACES DASHBOARD CONTENT -->
+        <div class="page-content-wrapper">
+            <router-outlet></router-outlet>
+        </div>
+
+        <footer class="dashboard-footer">
+            <p>&copy; 2026 Rapid Prototyping Lab Management System. All Rights Reserved.</p>
+        </footer>
+    </main>
+</div>

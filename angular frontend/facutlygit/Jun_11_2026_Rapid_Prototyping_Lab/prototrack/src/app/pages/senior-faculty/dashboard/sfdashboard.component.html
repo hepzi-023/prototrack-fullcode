@@ -1,0 +1,202 @@
+<div class="content-wrapper">
+  <div class="hero-row">
+    <div>
+      <h2 class="hero-title">
+        Welcome back, {{ loggedInUserName }} 👋
+      </h2>
+      <p class="hero-subtitle">
+        Here's an overview of training activities across all batches.
+      </p>
+    </div>
+
+    <div class="hero-actions">
+      <select class="dashboard-filter" [(ngModel)]="selectedYear" (change)="onYearChange()">
+        <option value="" disabled>-- Select Year --</option>
+        <option *ngFor="let year of years" [value]="year">
+          {{ year }}
+        </option>
+      </select>
+
+      <select class="dashboard-filter" [(ngModel)]="selectedBatch" (change)="onBatchChange()" [disabled]="!selectedYear">
+        <option value="all" *ngIf="selectedYear">All Batches</option>
+        <option value="" *ngIf="!selectedYear" disabled>-- Select Year First --</option>
+        <option
+          *ngFor="let batch of availableBatchesForYear"
+          [value]="batch.batchId">
+          {{ batch.batchName || batch.name }}
+        </option>
+      </select>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon blue">👥</div>
+      <div>
+        <p class="kpi-label">Total Trainees</p>
+        <h3 class="kpi-value">{{ totalTrainees }}</h3>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon green">👨‍🏫</div>
+      <div>
+        <p class="kpi-label">Technical Faculty</p>
+        <h3 class="kpi-value">{{ technicalFaculty }}</h3>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon orange">📁</div>
+      <div>
+        <p class="kpi-label">Active Projects</p>
+        <h3 class="kpi-value">{{ activeProjects }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-panel">
+    <h3 class="section-title">Batch Overview</h3>
+
+    <div class="batch-grid">
+      <div class="batch-card" *ngFor="let batch of batches">
+        <h4>{{ batch.name }}</h4>
+        <span class="status">{{ batch.status }}</span>
+        <p>{{ batch.teams }} Teams</p>
+
+        <div class="progress">
+          <div
+            class="progress-fill"
+            [class]="batch.color"
+            [style.width.%]="batch.progress">
+          </div>
+        </div>
+
+        <strong>{{ batch.progress }}%</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-row overview-row">
+    <div class="dashboard-panel project-overview-panel">
+      <h3 class="section-title">Project Overview</h3>
+
+      <div class="project-circle-wrapper">
+        <div class="project-circle">
+          <svg width="240" height="240" viewBox="0 0 240 240">
+            <circle
+              cx="120"
+              cy="120"
+              r="90"
+              fill="none"
+              stroke="#e5e7eb"
+              stroke-width="22">
+            </circle>
+
+            <circle
+              cx="120"
+              cy="120"
+              r="90"
+              fill="none"
+              stroke="#16a34a"
+              stroke-width="22"
+              stroke-linecap="round"
+              transform="rotate(-90 120 120)"
+              [attr.stroke-dasharray]="completedStroke + ' 565.48'">
+            </circle>
+
+            <circle
+              cx="120"
+              cy="120"
+              r="90"
+              fill="none"
+              stroke="#2563eb"
+              stroke-width="22"
+              stroke-linecap="round"
+              transform="rotate(-90 120 120)"
+              [attr.stroke-dasharray]="inProgressStroke + ' 565.48'"
+              [attr.stroke-dashoffset]="-completedStroke">
+            </circle>
+
+            <circle
+              cx="120"
+              cy="120"
+              r="90"
+              fill="none"
+              stroke="#8b5cf6"
+              stroke-width="22"
+              stroke-linecap="round"
+              transform="rotate(-90 120 120)"
+              [attr.stroke-dasharray]="plannedStroke + ' 565.48'"
+              [attr.stroke-dashoffset]="-(completedStroke + inProgressStroke)">
+            </circle>
+
+            <text x="120" y="115" text-anchor="middle" font-size="40" font-weight="700" fill="#1e293b">
+              {{ activeProjects }}
+            </text>
+
+            <text x="120" y="145" text-anchor="middle" font-size="15" fill="#64748b">
+              Total Projects
+            </text>
+          </svg>
+        </div>
+
+        <div class="project-legend">
+          <div class="legend-item">
+            <span class="dot green-fill"></span>
+            <span>Completed</span>
+            <strong>{{ completedPercentage }}%</strong>
+          </div>
+
+          <div class="legend-item">
+            <span class="dot blue-fill"></span>
+            <span>In Progress</span>
+            <strong>{{ inProgressPercentage }}%</strong>
+          </div>
+
+          <div class="legend-item">
+            <span class="dot purple-fill"></span>
+            <span>Planned</span>
+            <strong>{{ plannedPercentage }}%</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-panel project-details-panel">
+      <h3 class="section-title">Project Based Details</h3>
+
+      <div class="project-health-grid">
+        <div class="project-health-card">
+          <h4>Projects Near Deadline</h4>
+          <h2>{{ nearDeadline }}</h2>
+        </div>
+
+        <div class="project-health-card">
+          <h4>Waiting Resources</h4>
+          <h2>{{ waitingResources }}</h2>
+        </div>
+
+        <div class="project-health-card">
+          <h4>Overdue Projects</h4>
+          <h2>{{ overdueProjects }}</h2>
+        </div>
+
+        <div class="project-health-card">
+          <h4>Development Phase</h4>
+          <h2>{{ developmentProjects }}</h2>
+        </div>
+
+        <div class="project-health-card">
+          <h4>Testing Phase</h4>
+          <h2>{{ testingProjects }}</h2>
+        </div>
+
+        <div class="project-health-card">
+          <h4>Documentation Pending</h4>
+          <h2>{{ documentationPending }}</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

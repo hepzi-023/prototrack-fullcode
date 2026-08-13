@@ -1,0 +1,231 @@
+<aside class="sidebar">
+
+  <div class="sidebar-logo" style="display:flex;align-items:center;gap:12px;">
+    <img src="asset/logo.png.jpeg" alt="ProtoTrack Logo" style="width:38px;height:38px;border-radius:10px;object-fit:cover;flex-shrink:0;">
+    <div>
+      <h1 style="margin:0;font-size:22px;font-weight:900;color:#fff;">ProtoTrack</h1>
+      <p style="margin:2px 0 0;font-size:10px;font-weight:700;color:#a5b4fc;text-transform:uppercase;">Rapid Prototyping Lab</p>
+    </div>
+  </div>
+
+  <div class="portal-title">
+    TECHNICAL FACULTY PORTAL
+  </div>
+
+  <nav class="sidebar-menu">
+
+    <a
+      routerLink="/faculty/dashboard"
+      routerLinkActive="active">
+      <span><i class="fa-solid fa-tachometer-alt"></i></span>
+      Dashboard
+    </a>
+
+    <a
+      routerLink="/faculty/teams"
+      routerLinkActive="active">
+      <span><i class="fa-solid fa-users"></i></span>
+      My Teams
+    </a>
+
+    <a
+      routerLink="/faculty/component-requests"
+      routerLinkActive="active">
+      <span><i class="fa-solid fa-box-open"></i></span>
+      Component Request
+    </a>
+
+    <a
+      routerLink="/faculty/enquiries"
+      routerLinkActive="active">
+      <span><i class="fa-solid fa-ticket"></i></span>
+      Enquiry
+    </a>
+
+    <a
+      routerLink="/faculty/knowledge-base"
+      routerLinkActive="active">
+      <span><i class="fa-solid fa-book"></i></span>
+      Knowledge Base
+    </a>
+
+    <a
+      routerLink="/faculty/profile"
+      routerLinkActive="active">
+      <span><i class="fa-solid fa-user"></i></span>
+      Profile
+    </a>
+
+  </nav>
+
+  <button
+    type="button"
+    class="logout"
+    (click)="logout()">
+    <span><i class="fa-solid fa-right-from-bracket"></i></span>
+    Logout
+  </button>
+
+</aside>
+
+<main class="main">
+
+  <header class="header">
+
+    <div class="header-left">
+      <h2>{{ currentTitle }}</h2>
+    </div>
+
+    <div class="header-right">
+
+      <!-- Notification Bell -->
+      <div
+        class="notification"
+        (click)="toggleNotificationDropdown($event)">
+
+        <i class="fa-solid fa-bell"></i>
+
+        <small *ngIf="unreadCount > 0">
+          {{ unreadCount > 9 ? '9+' : unreadCount }}
+        </small>
+
+        <div
+          class="notif-dropdown"
+          [class.open]="dropdownOpen"
+          (click)="$event.stopPropagation()">
+
+          <div class="notif-dropdown-header">
+            <span>Notifications</span>
+
+            <button
+              type="button"
+              class="notif-mark-all"
+              (click)="markAllNotificationsRead($event)">
+              Mark all read
+            </button>
+          </div>
+
+          <div class="notif-list">
+
+            <div
+              *ngIf="notificationLoading"
+              class="notif-empty">
+              Loading notifications...
+            </div>
+
+            <div
+              *ngIf="!notificationLoading && notifications.length === 0"
+              class="notif-empty">
+
+              <span class="notif-empty-icon">
+                <i class="fa-regular fa-bell-slash"></i>
+              </span>
+
+              All caught up! No notifications.
+
+            </div>
+
+            <div
+              *ngFor="let notification of notifications"
+              class="notif-item"
+              [class.unread]="!notification.isRead"
+              (click)="onNotificationClick(notification)">
+
+              <div
+                class="notif-icon"
+                [ngClass]="getNotificationIconClass(notification.notificationType)">
+
+                <i
+                  class="fa-solid"
+                  [ngClass]="getNotificationIcon(notification.notificationType)">
+                </i>
+
+              </div>
+
+              <div class="notif-body">
+
+                <div class="notif-title">
+                  {{ notification.title }}
+                </div>
+
+                <div class="notif-desc">
+                  {{ notification.message }}
+                </div>
+
+                <div class="notif-time">
+                  {{ getNotificationTimeAgo(notification.createdAt) }}
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Header Profile Block -->
+      <div
+        class="header-profile-block"
+        (click)="openProfilePopup()">
+        <div class="faculty-avatar">
+          {{ userName.charAt(0).toUpperCase() }}
+        </div>
+        <div>
+          <h4>{{ userName }}</h4>
+          <p>{{ role }}</p>
+        </div>
+      </div>
+
+    </div>
+
+  </header>
+
+  <section class="content">
+    <router-outlet></router-outlet>
+  </section>
+
+</main>
+
+<!-- PROFILE POPUP MODAL -->
+<div class="modal-overlay" *ngIf="showProfilePopup" (click)="closeProfilePopup()">
+  <div class="modal" style="max-width: 400px; border-radius: 12px; overflow: hidden;" (click)="$event.stopPropagation()">
+    <div class="modal-header" style="background: linear-gradient(135deg, #003366, #004080); color: white; border-bottom: none; padding: 24px;">
+      <div style="display: flex; align-items: center; gap: 15px; width: 100%;">
+        <div class="faculty-avatar" style="width: 60px; height: 60px; font-size: 24px; background: rgba(255,255,255,0.2); border: 2px solid white; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: white;">
+          {{ userName.charAt(0).toUpperCase() }}
+        </div>
+        <div>
+          <h2 style="color: white; margin: 0; font-size: 1.25rem;">{{ userName }}</h2>
+          <p style="color: rgba(255,255,255,0.8); margin: 4px 0 0 0; font-size: 0.85rem;">{{ role }}</p>
+        </div>
+      </div>
+      <button class="close-btn" style="color: white; font-size: 28px; opacity: 0.8; background: none; border: none; cursor: pointer;" (click)="closeProfilePopup()">×</button>
+    </div>
+    <div class="modal-body" style="padding: 24px; background: #fff;">
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span style="color: #003366; font-size: 18px; width: 24px; text-align: center;"><i class="fa-solid fa-envelope"></i></span>
+          <div>
+            <p style="margin: 0; font-size: 11px; text-transform: uppercase; color: #888; font-weight: 600; letter-spacing: 0.5px;">Email Address</p>
+            <p style="margin: 2px 0 0 0; font-size: 14px; color: #333; font-weight: 500;">{{ userEmail }}</p>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span style="color: #003366; font-size: 18px; width: 24px; text-align: center;"><i class="fa-solid fa-phone"></i></span>
+          <div>
+            <p style="margin: 0; font-size: 11px; text-transform: uppercase; color: #888; font-weight: 600; letter-spacing: 0.5px;">Phone Number</p>
+            <p style="margin: 2px 0 0 0; font-size: 14px; color: #333; font-weight: 500;">{{ userPhone }}</p>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top: 24px; text-align: right;">
+        <button class="btn-primary" (click)="goToFullProfile()" style="width: 100%; justify-content: center;">
+          <i class="fa-solid fa-user-gear"></i> View Full Profile
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

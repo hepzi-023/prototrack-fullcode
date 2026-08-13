@@ -1,0 +1,230 @@
+<section class="page-content">
+  <div class="upload-actions-card">
+    <div class="upload-actions-content">
+      <div>
+        <h3>Bulk Team Creation</h3>
+        <p>Download the template or upload an Excel file to create teams quickly.</p>
+      </div>
+
+      <div class="upload-actions-buttons">
+        <label for="teamExcelUpload" class="bulk-btn bulk-btn-primary">
+          Upload Excel
+        </label>
+
+        <button
+          type="button"
+          class="bulk-btn bulk-btn-outline"
+          (click)="downloadTemplate()">
+          Download Template
+        </button>
+
+        <input
+          type="file"
+          id="teamExcelUpload"
+          accept=".xlsx"
+          hidden
+          (change)="uploadExcel($event)" />
+      </div>
+    </div>
+  </div>
+
+  <div class="create-team-layout">
+    <div class="form-column">
+      <form [formGroup]="createTeamForm" (ngSubmit)="submitForm()">
+        <div class="form-section">
+          <div class="section-indicator">1</div>
+          <div class="section-content">
+            <h3>Project Details</h3>
+            <p>Enter the project name and description.</p>
+
+            <div class="form-group row-group">
+              <label>Project Name <span class="required">*</span></label>
+              <input
+                type="text"
+                formControlName="projectName"
+                placeholder="Enter Project Name" />
+            </div>
+
+            <div class="form-group row-group">
+              <label>Description</label>
+              <textarea
+                formControlName="description"
+                placeholder="Enter project description"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-indicator">2</div>
+          <div class="section-content">
+            <h3>Team Leader</h3>
+            <p>Select Team Leader.</p>
+
+            <div class="form-group row-group">
+              <label>Team Leader ID <span class="required">*</span></label>
+              <input
+                type="number"
+                min="1"
+                formControlName="teamLeaderId"
+                placeholder="Enter leader ID" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-indicator">3</div>
+          <div class="section-content">
+            <div class="member-header-row">
+              <div>
+                <h3>Team Members</h3>
+                <p>Add project team members.</p>
+              </div>
+              <span class="members-count">
+                {{ teamMembers.length }} / {{ maxMembers }} Members
+              </span>
+            </div>
+
+            <div formArrayName="teamMembers">
+              <div
+                *ngFor="let member of teamMembers.controls; let i = index"
+                [formGroupName]="i"
+                class="member-input-row">
+                <span class="member-label">Member {{ i + 1 }}</span>
+                <input
+                  type="number"
+                  min="1"
+                  formControlName="traineeId"
+                  placeholder="Enter Trainee ID" />
+                <button
+                  type="button"
+                  class="remove-member-btn"
+                  [disabled]="teamMembers.length === 1"
+                  (click)="removeMember(i)">
+                  Remove
+                </button>
+              </div>
+            </div>
+
+            <button type="button" class="add-text-btn" (click)="addMember()">
+              + Add Member
+            </button>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-indicator">4</div>
+          <div class="section-content">
+            <h3>Technical Faculty</h3>
+            <p>Assign faculty to the project.</p>
+
+            <div class="form-group row-group">
+              <label>Faculty ID <span class="required">*</span></label>
+              <input
+                type="number"
+                min="1"
+                formControlName="facultyId"
+                placeholder="Enter Faculty ID" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-indicator">5</div>
+          <div class="section-content">
+            <h3>Project Deadline</h3>
+            <p>Select project deadline.</p>
+
+            <div class="form-group row-group deadline-group">
+              <label>Deadline <span class="required">*</span></label>
+              <input type="date" formControlName="deadline" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-indicator">6</div>
+          <div class="section-content">
+            <h3>Batch</h3>
+            <p>Enter the numeric batch ID.</p>
+
+            <div class="form-group row-group">
+              <label>Batch ID <span class="required">*</span></label>
+              <input
+                type="number"
+                min="1"
+                formControlName="batchId"
+                placeholder="Example: 2" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-indicator">7</div>
+          <div class="section-content">
+            <h3>Project Year</h3>
+            <p>Academic year of the project.</p>
+
+            <div class="form-group row-group">
+              <label>Year <span class="required">*</span></label>
+              <input type="number" formControlName="year" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="button"
+            class="reset-btn"
+            [disabled]="isSubmitting"
+            (click)="resetForm()">
+            Reset
+          </button>
+
+          <button
+            type="submit"
+            class="create-btn"
+            [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Creating Team...' : 'Create Team' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="summary-column">
+      <div class="summary-card">
+        <h3>Team Preview</h3>
+        <p>Review before creating the team.</p>
+
+        <div class="summary-item">
+          <strong>Project:</strong>
+          <span>{{ createTeamForm.get('projectName')?.value || 'Not Entered' }}</span>
+        </div>
+
+        <div class="summary-item">
+          <strong>Leader:</strong>
+          <span>{{ createTeamForm.get('teamLeaderId')?.value || '-' }}</span>
+        </div>
+
+        <div class="summary-item">
+          <strong>Faculty:</strong>
+          <span>{{ createTeamForm.get('facultyId')?.value || '-' }}</span>
+        </div>
+
+        <div class="summary-item">
+          <strong>Batch:</strong>
+          <span>{{ createTeamForm.get('batchId')?.value || '-' }}</span>
+        </div>
+
+        <div class="summary-item">
+          <strong>Members:</strong>
+          <span>{{ teamMembers.length }}</span>
+        </div>
+
+        <div class="summary-item">
+          <strong>Deadline:</strong>
+          <span>{{ createTeamForm.get('deadline')?.value || '-' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

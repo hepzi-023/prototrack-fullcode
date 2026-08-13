@@ -1,0 +1,297 @@
+<section class="trainee-page">
+  <div class="page-heading">
+    <div>
+      <h1>Trainee List</h1>
+      <p>View, search, edit, and manage all trainees registered in the Rapid Prototyping Lab.</p>
+    </div>
+
+    <button type="button" class="refresh-button" [disabled]="isLoading" (click)="loadTrainees()">
+      {{ isLoading ? 'Loading...' : 'Refresh' }}
+    </button>
+  </div>
+
+  <div class="summary-cards-row">
+    <div class="summary-card">
+      <div class="summary-card-icon total"><span class="summary-symbol">&#128101;</span></div>
+      <div class="summary-card-info">
+        <span class="summary-card-count">{{ totalTrainees }}</span>
+        <span class="summary-card-label">Total Trainees</span>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-card-icon assigned"><span class="summary-symbol">&#10003;</span></div>
+      <div class="summary-card-info">
+        <span class="summary-card-count">{{ assignedTrainees }}</span>
+        <span class="summary-card-label">Assigned Trainees</span>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-card-icon unassigned"><span class="summary-symbol">&#215;</span></div>
+      <div class="summary-card-info">
+        <span class="summary-card-count">{{ unassignedTrainees }}</span>
+        <span class="summary-card-label">Unassigned Trainees</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls-card">
+    <div class="filters-row">
+      <div class="search-wrapper">
+        <span class="search-icon"></span>
+        <input
+          #traineeSearchInput
+          type="search"
+          class="search-input"
+          placeholder="Search by Trainee ID or Name..."
+          [value]="searchText"
+          (input)="onSearchChange(traineeSearchInput.value)" />
+      </div>
+
+      <div class="filter-wrapper">
+        <label for="traineeStatusFilter" class="filter-label">Status</label>
+        <select
+          #statusSelect
+          id="traineeStatusFilter"
+          class="custom-select"
+          [value]="selectedStatus"
+          (change)="onStatusChange(statusSelect.value)">
+          <option value="All">All</option>
+          <option value="Assigned">Assigned</option>
+          <option value="Unassigned">Unassigned</option>
+        </select>
+      </div>
+
+      <div class="filter-wrapper">
+        <label for="traineeBatchFilter" class="filter-label">Batch</label>
+        <select
+          #batchSelect
+          id="traineeBatchFilter"
+          class="custom-select"
+          [value]="selectedBatch"
+          (change)="onBatchChange(batchSelect.value)">
+          <option value="All">All Batches</option>
+          <option *ngFor="let batch of batches" [value]="batch.batchName">
+            {{ batch.batchName }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <div *ngIf="isLoading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading trainees...</p>
+      </div>
+
+      <table *ngIf="!isLoading && paginatedTrainees.length > 0" class="data-table">
+        <thead>
+          <tr>
+            <th>SI No</th>
+            <th>
+              <button type="button" class="sort-button" (click)="sortBy('traineeId')">
+                Trainee ID
+                <span *ngIf="sortColumn === 'traineeId'">{{ sortDirection === 'asc' ? '↑' : '↓' }}</span>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="sort-button" (click)="sortBy('name')">
+                Full Name
+                <span *ngIf="sortColumn === 'name'">{{ sortDirection === 'asc' ? '↑' : '↓' }}</span>
+              </button>
+            </th>
+            <th>Batch</th>
+            <th>Year</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th class="actions-column">Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let trainee of paginatedTrainees; let index = index">
+            <td>{{ pageStartIndex + index + 1 }}</td>
+            <td><strong>{{ trainee.traineeId }}</strong></td>
+            <td>{{ trainee.name }}</td>
+            <td>{{ trainee.batchName }}</td>
+            <td>{{ formatYear(trainee.year) }}</td>
+            <td>{{ trainee.roleName }}</td>
+            <td>
+              <span
+                class="status-badge"
+                [class.assigned]="trainee.status === 'Assigned'"
+                [class.unassigned]="trainee.status === 'Unassigned'">
+                {{ trainee.status }}
+              </span>
+            </td>
+            <td class="actions-column">
+              <button
+                type="button"
+                class="view-button"
+                title="View trainee details"
+                aria-label="View trainee details"
+                (click)="openTraineeModal(trainee); $event.stopPropagation()">
+                <span class="eye-icon" aria-hidden="true"></span>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div *ngIf="!isLoading && paginatedTrainees.length === 0" class="empty-state">
+        <div class="empty-search-icon"></div>
+        <h4>No trainees found</h4>
+        <p>Try changing the search text or filters.</p>
+      </div>
+    </div>
+
+    <div class="pagination">
+      <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>
+      <div class="page-buttons">
+        <button type="button" class="page-button" [disabled]="currentPage === 1" (click)="previousPage()">&#8249;</button>
+        <button type="button" class="page-button" [disabled]="currentPage === totalPages" (click)="nextPage()">&#8250;</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div
+  *ngIf="isTraineeModalOpen && selectedTrainee"
+  class="modal-overlay open"
+  (click)="closeTraineeModal()">
+  <div
+    class="modal modal-large"
+    role="dialog"
+    aria-modal="true"
+    (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ modalMode === 'view' ? 'Trainee Details' : 'Edit Trainee' }}</h2>
+      <button type="button" class="modal-close" (click)="closeTraineeModal()">&#215;</button>
+    </div>
+
+    <ng-container *ngIf="modalMode === 'view'">
+      <div class="modal-body">
+        <div class="trainee-profile-header">
+          <div class="trainee-avatar">{{ getInitials(selectedTrainee.name) }}</div>
+          <div class="trainee-profile-info">
+            <h3>{{ selectedTrainee.name }}</h3>
+            <p>{{ selectedTrainee.roleName }}</p>
+          </div>
+        </div>
+
+        <div class="details-grid">
+          <div class="detail-item"><span class="detail-label">Trainee ID</span><span class="detail-value">{{ selectedTrainee.traineeId }}</span></div>
+          <div class="detail-item"><span class="detail-label">Full Name</span><span class="detail-value">{{ selectedTrainee.name || '-' }}</span></div>
+          <div class="detail-item"><span class="detail-label">Email</span><span class="detail-value">{{ selectedTrainee.email || '-' }}</span></div>
+          <div class="detail-item"><span class="detail-label">Phone Number</span><span class="detail-value">{{ selectedTrainee.phone || '-' }}</span></div>
+          <div class="detail-item"><span class="detail-label">Gender</span><span class="detail-value">{{ selectedTrainee.gender || '-' }}</span></div>
+          <div class="detail-item"><span class="detail-label">Role</span><span class="detail-value">{{ selectedTrainee.roleName || '-' }}</span></div>
+          <div class="detail-item"><span class="detail-label">Batch</span><span class="detail-value">{{ selectedTrainee.batchName || '-' }}</span></div>
+          <div class="detail-item"><span class="detail-label">Year</span><span class="detail-value">{{ formatYear(selectedTrainee.year) }}</span></div>
+          <div class="detail-item">
+            <span class="detail-label">Status</span>
+            <span class="status-badge modal-status" [class.assigned]="selectedTrainee.status === 'Assigned'" [class.unassigned]="selectedTrainee.status === 'Unassigned'">
+              {{ selectedTrainee.status }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="button button-secondary" (click)="enableEditMode()">Edit</button>
+        <button type="button" class="button button-danger" (click)="openDeleteConfirmation()">Delete</button>
+      </div>
+    </ng-container>
+
+    <form *ngIf="modalMode === 'edit'" [formGroup]="editTraineeForm" (ngSubmit)="saveTraineeChanges()">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="editTraineeId">Trainee ID</label>
+            <input id="editTraineeId" type="text" class="input-readonly" formControlName="traineeId" />
+          </div>
+          <div class="form-group">
+            <label for="editTraineeName">Full Name</label>
+            <input id="editTraineeName" type="text" formControlName="name" />
+            <small *ngIf="isInvalid('name')" class="form-error">{{ getFormError('name') }}</small>
+          </div>
+          <div class="form-group">
+            <label for="editTraineeEmail">Email</label>
+            <input id="editTraineeEmail" type="email" formControlName="email" />
+            <small *ngIf="isInvalid('email')" class="form-error">{{ getFormError('email') }}</small>
+          </div>
+          <div class="form-group">
+            <label for="editTraineePhone">Phone Number</label>
+            <input id="editTraineePhone" type="tel" maxlength="10" formControlName="phone" />
+            <small *ngIf="isInvalid('phone')" class="form-error">{{ getFormError('phone') }}</small>
+          </div>
+          <div class="form-group">
+            <label for="editTraineeGender">Gender</label>
+            <select id="editTraineeGender" formControlName="gender">
+              <option value="">Select gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editTraineeRole">Role</label>
+            <select id="editTraineeRole" formControlName="roleId">
+              <option value="">Select role</option>
+              <option *ngFor="let role of roles" [value]="role.roleId">{{ role.roleName }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editTraineeBatch">Batch</label>
+            <select id="editTraineeBatch" formControlName="batchId">
+              <option value="">Select batch</option>
+              <option *ngFor="let batch of batches" [value]="batch.batchId">{{ batch.batchName }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editTraineeYear">Year</label>
+            <select id="editTraineeYear" formControlName="year">
+              <option value="">Select year</option>
+              <option [value]="1">1st Year</option>
+              <option [value]="2">2nd Year</option>
+              <option [value]="3">3rd Year</option>
+              <option [value]="4">4th Year</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="button button-secondary" [disabled]="isSaving" (click)="cancelEdit()">Cancel</button>
+        <button type="submit" class="button button-primary" [disabled]="isSaving">{{ isSaving ? 'Saving...' : 'Save Changes' }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div *ngIf="isDeleteModalOpen" class="modal-overlay open delete-modal-overlay" (click)="closeDeleteConfirmation()">
+  <div class="modal modal-small" role="alertdialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Confirm Deletion</h2>
+      <button type="button" class="modal-close" [disabled]="isDeleting" (click)="closeDeleteConfirmation()">&#215;</button>
+    </div>
+    <div class="modal-body">
+      <p class="delete-message">Are you sure you want to delete <strong>{{ selectedTrainee?.name }}</strong>? This action cannot be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="button button-secondary" [disabled]="isDeleting" (click)="closeDeleteConfirmation()">Cancel</button>
+      <button type="button" class="button button-danger" [disabled]="isDeleting" (click)="confirmDelete()">{{ isDeleting ? 'Deleting...' : 'Delete' }}</button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="toastMessage" class="toast" [class.success]="toastType === 'success'" [class.error]="toastType === 'error'" [class.info]="toastType === 'info'">
+  <span class="toast-symbol">
+    <ng-container [ngSwitch]="toastType">
+      <span *ngSwitchCase="'success'">&#10003;</span>
+      <span *ngSwitchCase="'error'">!</span>
+      <span *ngSwitchDefault>i</span>
+    </ng-container>
+  </span>
+  <span>{{ toastMessage }}</span>
+</div>

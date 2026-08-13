@@ -1,0 +1,1082 @@
+<!-- ===================== -->
+<!-- STATISTICS -->
+<!-- ===================== -->
+
+<section class="stats-grid">
+
+  <div class="flip-card" (click)="flipCard($event)">
+    <div class="flip-inner">
+      <div class="flip-front">
+        <div class="icon-wrapper">
+          <i class="fa-solid fa-box"></i>
+        </div>
+        <h3>Total Inventory</h3>
+        <h1>{{ getTotalInventory() }}</h1>
+        <span class="stat-label">All Assets</span>
+      </div>
+
+      <div class="flip-back">
+        <h4>Category Split</h4>
+        <p>
+          <span class="stat-label">Components</span>
+          <span>{{ getComponentTotal() }}</span>
+        </p>
+        <p>
+          <span class="stat-label">Tools</span>
+          <span>{{ getToolTotal() }}</span>
+        </p>
+        <p>
+          <span class="stat-label">Equipment</span>
+          <span>{{ getEquipmentTotal() }}</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="flip-card" (click)="flipCard($event)">
+    <div class="flip-inner">
+      <div class="flip-front">
+        <div class="icon-wrapper">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h3>Available Inventory</h3>
+        <h1>{{ getAvailableInventory() }}</h1>
+        <span class="stat-label">Ready to Use</span>
+      </div>
+
+      <div class="flip-back">
+        <h4>Available Split</h4>
+        <p>
+          <span class="stat-label">Components</span>
+          <span>{{ getAvailableComponents() }}</span>
+        </p>
+        <p>
+          <span class="stat-label">Tools</span>
+          <span>{{ getAvailableTools() }}</span>
+        </p>
+        <p>
+          <span class="stat-label">Equipment</span>
+          <span>{{ getAvailableEquipments() }}</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="flip-card" (click)="flipCard($event)">
+    <div class="flip-inner">
+      <div class="flip-front">
+        <div class="icon-wrapper">
+          <i class="fa-solid fa-share"></i>
+        </div>
+        <h3>Assets in Use</h3>
+        <h1>{{ getIssuedInventory() }}</h1>
+        <span class="stat-label">Issued / Booked</span>
+      </div>
+
+      <div class="flip-back">
+        <h4>Usage Split</h4>
+        <p>
+          <span class="stat-label">Components</span>
+          <span>{{ getIssuedComponents() }}</span>
+        </p>
+        <p>
+          <span class="stat-label">Tools</span>
+          <span>{{ getIssuedTools() }}</span>
+        </p>
+        <p>
+          <span class="stat-label">Equipment</span>
+          <span>{{ getIssuedEquipments() }}</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="flip-card low-stock" (click)="flipCard($event)">
+    <div class="flip-inner">
+      <div class="flip-front">
+        <div class="icon-wrapper">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3>Low Stock Items</h3>
+        <h1>{{ getLowStockCount() }}</h1>
+        <span class="stat-label">Need Attention</span>
+      </div>
+
+      <div class="flip-back">
+        <h4>Low Stock Split</h4>
+        <p>
+          <span class="stat-label">Components</span>
+          <span>{{ getLowComponents() }}</span>
+        </p>
+        <p>
+          <span class="stat-label">Tools</span>
+          <span>{{ getLowTools() }}</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ===================== -->
+<!-- LOADING -->
+<!-- ===================== -->
+
+<div *ngIf="isLoading" class="loading-overlay">
+  <div class="loading-spinner">
+    <i class="fa-solid fa-spinner fa-spin"></i>
+    <span>Loading inventory...</span>
+  </div>
+</div>
+
+<!-- ===================== -->
+<!-- TOOLBAR -->
+<!-- ===================== -->
+
+<section class="toolbar">
+
+  <div class="search-box">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input
+      type="text"
+      placeholder="Search by Asset Name, Make or Specification"
+      [(ngModel)]="searchText"
+      (input)="onSearch()">
+  </div>
+
+  <select [(ngModel)]="categoryFilter" (change)="onCategoryFilterChange()">
+    <option value="">All Categories</option>
+    <option>Component</option>
+    <option>Tool</option>
+    <option>Equipment</option>
+  </select>
+
+  <select [(ngModel)]="statusFilter" (change)="onStatusFilterChange()">
+    <option value="">All Status</option>
+    <option>Available</option>
+    <option>Low Stock</option>
+    <option>Out of Stock</option>
+    <option>Maintenance</option>
+    <option>Issued</option>
+  </select>
+
+  <button class="primary-btn" (click)="openAddModal()">
+    <i class="fa-solid fa-plus"></i>
+    Add Asset
+  </button>
+
+  <button class="secondary-btn" (click)="openExportModal()">
+    <i class="fa-solid fa-download"></i>
+    Export
+  </button>
+
+  <button class="secondary-btn" (click)="refreshAssets()" title="Refresh">
+    <i class="fa-solid fa-rotate" [class.fa-spin]="isLoading"></i>
+    Refresh
+  </button>
+
+</section>
+
+<!-- ===================== -->
+<!-- QUICK FILTERS -->
+<!-- ===================== -->
+
+<section class="quick-filters">
+  <button [class.active]="activeQuickFilter === 'All'" (click)="setQuickFilter('All')">All</button>
+  <button [class.active]="activeQuickFilter === 'Components'" (click)="setQuickFilter('Components')">Components</button>
+  <button [class.active]="activeQuickFilter === 'Tools'" (click)="setQuickFilter('Tools')">Tools</button>
+  <button [class.active]="activeQuickFilter === 'Equipments'" (click)="setQuickFilter('Equipments')">Equipments</button>
+  <button [class.active]="activeQuickFilter === 'Low Stock'" (click)="setQuickFilter('Low Stock')">Low Stock</button>
+  <button [class.active]="activeQuickFilter === 'Out of Stock'" (click)="setQuickFilter('Out of Stock')">Out of Stock</button>
+  <button [class.active]="activeQuickFilter === 'Maintenance'" (click)="setQuickFilter('Maintenance')">Maintenance</button>
+</section>
+
+<!-- ===================== -->
+<!-- TABLE -->
+<!-- ===================== -->
+
+<section class="table-container">
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Sl No.</th>
+          <th>Asset Name</th>
+          <th>Category</th>
+          <th>Make</th>
+          <th>Specification / Version</th>
+          <th>Total Count</th>
+          <th>Available</th>
+          <th>Status</th>
+          <th>Lab</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <ng-container *ngIf="!isLoading && getPaginatedData().length > 0; else emptyState">
+
+          <tr *ngFor="let asset of getPaginatedData()">
+            <td>{{ asset.id }}</td>
+
+            <td [innerHTML]="highlightText(asset.assetName, currentSearchTerm)"></td>
+
+            <td>
+              <span
+                class="category"
+                [class.category-component]="asset.category === 'Component'"
+                [class.category-tool]="asset.category === 'Tool'"
+                [class.category-equipment]="asset.category === 'Equipment'">
+                {{ asset.category }}
+              </span>
+            </td>
+
+            <td [innerHTML]="highlightText(asset.make, currentSearchTerm)"></td>
+
+            <td [innerHTML]="highlightText(asset.specification, currentSearchTerm)"></td>
+
+            <td>{{ asset.total }}</td>
+
+            <td>{{ asset.category === 'Equipment' ? '-' : asset.available }}</td>
+
+            <td>
+              <span
+                class="status"
+                [class.available]="asset.status === 'Available'"
+                [class.low]="asset.status === 'Low Stock'"
+                [class.out]="asset.status === 'Out of Stock'"
+                [class.issued]="asset.status === 'Issued'"
+                [class.maintenance]="asset.status === 'Maintenance'">
+                {{ asset.status }}
+              </span>
+            </td>
+
+            <td>{{ asset.lab }}</td>
+
+            <td>
+              <div class="action-buttons">
+                <button
+                  class="action-btn view-btn"
+                  (click)="viewAssetDetails(asset)"
+                  title="View Details">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+
+                <button
+                  class="action-btn edit-btn"
+                  (click)="openEditModal(asset)"
+                  title="Edit Asset">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+        </ng-container>
+
+        <ng-template #emptyState>
+          <tr>
+            <td colspan="10">
+              <div class="empty-state">
+                <i class="fa-solid fa-box-open"></i>
+                <h3>{{ isLoading ? 'Loading...' : 'No Assets Found' }}</h3>
+                <p>
+                  {{ isLoading ? 'Please wait while we load your inventory.' : 'Try changing your filters or add a new asset.' }}
+                </p>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-footer">
+    <span>
+      Showing {{ getStartIndex() }} to {{ getEndIndex() }} of {{ filteredInventory.length }} assets
+    </span>
+
+    <div class="pagination">
+      <button (click)="prevPage()" [disabled]="currentPage === 1">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+
+      <span>{{ currentPage }}</span>
+
+      <button (click)="nextPage()" [disabled]="currentPage === getTotalPages()">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+
+</section>
+
+<!-- ===================== -->
+<!-- MODAL OVERLAY -->
+<!-- ===================== -->
+
+<div
+  class="modal-overlay"
+  [class.active]="isAddModalOpen || isViewModalOpen || isEditModalOpen || isBulkUploadModalOpen || isDeleteModalOpen || isExportModalOpen"
+  (click)="closeAllModals()">
+</div>
+
+<!-- ===================== -->
+<!-- ADD ASSET MODAL -->
+<!-- ===================== -->
+
+<div class="modal-container" [class.active]="isAddModalOpen">
+  <div class="modal-content large-modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <h2>Add New Asset</h2>
+        <p>Add Components, Tools or Equipment</p>
+      </div>
+
+      <button class="close-btn" (click)="closeModal('add')">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="form-section">
+        <h3>Asset Category</h3>
+
+        <div class="category-selection">
+          <div
+            class="category-card"
+            [class.active]="isCategorySelected('Component')"
+            (click)="selectCategory('Component')">
+            <i class="fa-solid fa-microchip"></i>
+            <span>Component</span>
+          </div>
+
+          <div
+            class="category-card"
+            [class.active]="isCategorySelected('Tool')"
+            (click)="selectCategory('Tool')">
+            <i class="fa-solid fa-screwdriver-wrench"></i>
+            <span>Tool</span>
+          </div>
+
+          <div
+            class="category-card"
+            [class.active]="isCategorySelected('Equipment')"
+            (click)="selectCategory('Equipment')">
+            <i class="fa-solid fa-print"></i>
+            <span>Equipment</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>Asset Information</h3>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Asset Name *</label>
+            <input type="text" [(ngModel)]="newAsset.assetName">
+          </div>
+
+          <div class="form-group">
+            <label>Item Code</label>
+            <input type="text" [(ngModel)]="newAsset.itemCode">
+          </div>
+
+          <div class="form-group">
+            <label>Make</label>
+            <input type="text" [(ngModel)]="newAsset.make">
+          </div>
+
+          <div class="form-group">
+            <label>Specification / Version</label>
+            <input type="text" [(ngModel)]="newAsset.specification">
+          </div>
+
+          <div class="form-group">
+            <label>Cost</label>
+            <input type="number" [(ngModel)]="newAsset.cost">
+          </div>
+
+          <div class="form-group">
+            <label>Total Count *</label>
+            <input type="number" [(ngModel)]="newAsset.total">
+          </div>
+
+          <div class="form-group">
+            <label>Unit</label>
+            <input type="text" [(ngModel)]="newAsset.unit">
+          </div>
+
+          <div class="form-group">
+            <label>Lab</label>
+            <select [(ngModel)]="newAsset.lab">
+              <option>IoT Lab</option>
+              <option>Electronics Lab</option>
+              <option>Fabrication Lab</option>
+              <option>Manufacturing Lab</option>
+              <option>Embedded Lab</option>
+              <option>AI Lab</option>
+              <option>Robotics Lab</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section" *ngIf="showComponentToolFields()">
+        <h3>Storage & Inventory Details</h3>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Available Count</label>
+            <input type="number" [(ngModel)]="newAsset.available">
+          </div>
+
+          <div class="form-group">
+            <label>Minimum Quantity</label>
+            <input type="number" [(ngModel)]="newAsset.minQty">
+          </div>
+
+          <div class="form-group">
+            <label>Return Timeline</label>
+            <select [(ngModel)]="newAsset.returnTimeline">
+              <option value="Daily">Daily</option>
+              <option value="Project Completion">Project Completion</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Cupboard</label>
+            <input type="text" [(ngModel)]="newAsset.cupboard">
+          </div>
+
+          <div class="form-group">
+            <label>Shelf 1</label>
+            <input type="text" [(ngModel)]="newAsset.shelf1">
+          </div>
+
+          <div class="form-group">
+            <label>Count 1</label>
+            <input type="number" [(ngModel)]="newAsset.count1">
+          </div>
+
+          <div class="form-group">
+            <label>Shelf 2</label>
+            <input type="text" [(ngModel)]="newAsset.shelf2">
+          </div>
+
+          <div class="form-group">
+            <label>Count 2</label>
+            <input type="number" [(ngModel)]="newAsset.count2">
+          </div>
+
+          <div class="form-group full-width">
+            <label>Purpose</label>
+            <input type="text" [(ngModel)]="newAsset.purpose">
+          </div>
+
+          <div class="form-group full-width">
+            <label>Comments</label>
+            <textarea rows="3" [(ngModel)]="newAsset.comments"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section" *ngIf="showEquipmentFields()">
+        <h3>Equipment Details</h3>
+
+        <div class="form-group full-width">
+          <label>Remarks</label>
+          <textarea rows="5" [(ngModel)]="newAsset.remarks"></textarea>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>Image</h3>
+
+        <div class="form-group full-width">
+          <label>Upload Image</label>
+          <input type="file" accept="image/*" (change)="onFileSelected($event)">
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button class="secondary-btn" (click)="openModal('bulk')" type="button">
+        <i class="fa-solid fa-upload"></i>
+        Bulk Upload
+      </button>
+
+      <div class="footer-actions">
+        <button class="secondary-btn" (click)="closeModal('add')" type="button">
+          Cancel
+        </button>
+
+        <button class="primary-btn" (click)="saveAsset()" [disabled]="isSubmitting">
+          <i
+            class="fa-solid"
+            [class.fa-floppy-disk]="!isSubmitting"
+            [class.fa-spinner]="isSubmitting"
+            [class.fa-spin]="isSubmitting">
+          </i>
+          {{ isSubmitting ? 'Saving...' : 'Save Asset' }}
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== -->
+<!-- BULK UPLOAD MODAL -->
+<!-- ===================== -->
+
+<div class="modal-container" [class.active]="isBulkUploadModalOpen">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <h2>Bulk Upload Assets</h2>
+        <p>Import Components, Tools and Equipment</p>
+      </div>
+
+      <button class="close-btn" (click)="closeModal('bulk')">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="upload-section">
+        <div class="upload-icon">
+          <i class="fa-solid fa-file-arrow-down"></i>
+        </div>
+
+        <div>
+          <h3>Download Template</h3>
+          <p>Download the Excel template with required columns</p>
+        </div>
+
+        <button class="primary-btn" (click)="downloadTemplate()">
+          <i class="fa-solid fa-download"></i>
+          Download
+        </button>
+      </div>
+
+      <div class="upload-section">
+        <div class="upload-icon">
+          <i class="fa-solid fa-file-arrow-up"></i>
+        </div>
+
+        <div>
+          <h3>Upload Excel File</h3>
+          <p>Upload the completed Excel file</p>
+        </div>
+
+        <input
+          type="file"
+          id="excelFile"
+          accept=".xlsx,.xls,.csv"
+          (change)="onBulkFileSelected($event)">
+      </div>
+
+      <div class="upload-section" *ngIf="bulkUploadFile">
+        <div class="upload-icon">
+          <i class="fa-solid fa-file-excel"></i>
+        </div>
+
+        <div>
+          <h3>Selected File</h3>
+          <p>{{ bulkUploadFile.name }} ({{ (bulkUploadFile.size / 1024).toFixed(2) }} KB)</p>
+        </div>
+
+        <button
+          class="secondary-btn"
+          type="button"
+          (click)="bulkUploadFile = null; clearBulkFileInput()">
+          Remove
+        </button>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button class="secondary-btn" (click)="closeModal('bulk')" type="button">
+        Cancel
+      </button>
+
+      <button
+        class="primary-btn"
+        (click)="importAssets($event)"
+        [disabled]="isSubmitting || !bulkUploadFile">
+        <i class="fa-solid fa-upload" [class.fa-spin]="isSubmitting"></i>
+        {{ isSubmitting ? 'Uploading...' : 'Import Assets' }}
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== -->
+<!-- VIEW MODAL -->
+<!-- ===================== -->
+
+<div class="modal-container" [class.active]="isViewModalOpen">
+  <div class="modal-content large-modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <h2>Asset Details</h2>
+        <p>View complete asset information</p>
+      </div>
+
+      <button class="close-btn" (click)="closeModal('view')">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="modal-body" *ngIf="viewAsset">
+
+      <div class="form-section">
+        <h3>Basic Information</h3>
+
+        <div class="details-grid">
+          <div class="detail-item">
+            <label>Sl. No.</label>
+            <span>{{ viewAsset.id }}</span>
+          </div>
+
+          <div class="detail-item">
+            <label>Item Code</label>
+            <span>{{ viewAsset.itemCode || '-' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <label>Asset Name</label>
+            <span>{{ viewAsset.assetName }}</span>
+          </div>
+
+          <div class="detail-item">
+            <label>Category</label>
+            <span>{{ viewAsset.category }}</span>
+          </div>
+
+          <div class="detail-item">
+            <label>Make</label>
+            <span>{{ viewAsset.make || '-' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <label>Specification</label>
+            <span>{{ viewAsset.specification || '-' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <label>Total Count</label>
+            <span>{{ viewAsset.total }}</span>
+          </div>
+
+          <div class="detail-item" *ngIf="isComponentToolView()">
+            <label>Available Count</label>
+            <span>{{ viewAsset.available }}</span>
+          </div>
+
+          <div class="detail-item">
+            <label>Status</label>
+            <span>{{ viewAsset.status }}</span>
+          </div>
+
+          <div class="detail-item">
+            <label>Lab</label>
+            <span>{{ viewAsset.lab || '-' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>Image</h3>
+        <img
+          *ngIf="viewAsset.itemImage"
+          [src]="'data:image/jpeg;base64,' + viewAsset.itemImage"
+          [alt]="viewAsset.assetName"
+          style="max-width: 200px; max-height: 200px; border-radius: 8px;">
+        <img
+          *ngIf="!viewAsset.itemImage && (viewAsset.assetType === 'TOOL' || viewAsset.category === 'Tool')"
+          src="asset/tools.png"
+          [alt]="viewAsset.assetName || 'Tool'"
+          style="max-width: 200px; max-height: 200px; border-radius: 8px; object-fit: contain;">
+        <img
+          *ngIf="!viewAsset.itemImage && viewAsset.assetType !== 'TOOL' && viewAsset.category !== 'Tool'"
+          src="asset/motherboard.png"
+          [alt]="viewAsset.assetName || 'Component'"
+          style="max-width: 200px; max-height: 200px; border-radius: 8px; object-fit: contain;">
+      </div>
+
+      <div class="form-section" *ngIf="isComponentToolView()">
+        <h3>Storage Details</h3>
+
+        <div class="details-grid">
+          <div class="detail-item">
+            <label>Cupboard</label>
+            <span>{{ viewAsset.cupboard || '-' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <label>Shelf 1</label>
+            <span>{{ viewAsset.shelf1 || '-' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <label>Count 1</label>
+            <span>{{ viewAsset.count1 || '-' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <label>Shelf 2</label>
+            <span>{{ viewAsset.shelf2 || '-' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <label>Count 2</label>
+            <span>{{ viewAsset.count2 || '-' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>Remarks / Comments</h3>
+        <p>{{ viewAsset.remarks || viewAsset.comments || '-' }}</p>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button class="primary-btn" (click)="closeModal('view')">
+        Close
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== -->
+<!-- EDIT MODAL -->
+<!-- ===================== -->
+
+<div class="modal-container" [class.active]="isEditModalOpen">
+  <div class="modal-content large-modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <h2>Edit Asset</h2>
+        <p>Update asset information</p>
+      </div>
+
+      <button class="close-btn" (click)="closeModal('edit')">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="modal-body" *ngIf="editAsset">
+
+      <div class="form-section">
+        <h3>Basic Information</h3>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Asset ID</label>
+            <input type="text" readonly class="readonly-field" [value]="editAsset.id">
+          </div>
+
+          <div class="form-group">
+            <label>Category</label>
+            <select [(ngModel)]="editAsset.category">
+              <option>Component</option>
+              <option>Tool</option>
+              <option>Equipment</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Asset Name</label>
+            <input type="text" [(ngModel)]="editAsset.assetName">
+          </div>
+
+          <div class="form-group">
+            <label>Make</label>
+            <input type="text" [(ngModel)]="editAsset.make">
+          </div>
+
+          <div class="form-group">
+            <label>Specification</label>
+            <input type="text" [(ngModel)]="editAsset.specification">
+          </div>
+
+          <div class="form-group">
+            <label>Total Count</label>
+            <input type="number" [(ngModel)]="editAsset.total">
+          </div>
+
+          <div class="form-group" *ngIf="!isEquipmentEdit()">
+            <label>Available Count</label>
+            <input type="number" [(ngModel)]="editAsset.available">
+          </div>
+
+          <div class="form-group" *ngIf="!isEquipmentEdit()">
+            <label>Minimum Quantity</label>
+            <input type="number" [(ngModel)]="editAsset.minQty">
+          </div>
+
+          <div class="form-group">
+            <label>Lab</label>
+            <select [(ngModel)]="editAsset.lab">
+              <option>IoT Lab</option>
+              <option>Electronics Lab</option>
+              <option>Fabrication Lab</option>
+              <option>Manufacturing Lab</option>
+              <option>Embedded Lab</option>
+              <option>AI Lab</option>
+              <option>Robotics Lab</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section" *ngIf="!isEquipmentEdit()">
+        <h3>Storage Details</h3>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Cupboard</label>
+            <input type="text" [(ngModel)]="editAsset.cupboard">
+          </div>
+
+          <div class="form-group">
+            <label>Shelf 1</label>
+            <input type="text" [(ngModel)]="editAsset.shelf1">
+          </div>
+
+          <div class="form-group">
+            <label>Count 1</label>
+            <input type="number" [(ngModel)]="editAsset.count1">
+          </div>
+
+          <div class="form-group">
+            <label>Shelf 2</label>
+            <input type="text" [(ngModel)]="editAsset.shelf2">
+          </div>
+
+          <div class="form-group">
+            <label>Count 2</label>
+            <input type="number" [(ngModel)]="editAsset.count2">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>Additional Information</h3>
+
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label>Purpose</label>
+            <input type="text" [(ngModel)]="editAsset.purpose">
+          </div>
+
+          <div class="form-group full-width">
+            <label>Comments / Remarks</label>
+            <textarea rows="4" [(ngModel)]="editAsset.comments"></textarea>
+          </div>
+
+          <div class="form-group full-width">
+            <label>Upload New Image</label>
+            <input type="file" accept="image/*" (change)="onEditFileSelected($event)">
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button class="danger-btn" (click)="confirmDelete()" type="button">
+        <i class="fa-solid fa-trash"></i>
+        Delete Asset
+      </button>
+
+      <div>
+        <button class="secondary-btn" (click)="closeModal('edit')" type="button">
+          Cancel
+        </button>
+
+        <button class="primary-btn" (click)="saveChanges()" [disabled]="isSubmitting">
+          <i
+            class="fa-solid"
+            [class.fa-floppy-disk]="!isSubmitting"
+            [class.fa-spinner]="isSubmitting"
+            [class.fa-spin]="isSubmitting">
+          </i>
+          {{ isSubmitting ? 'Saving...' : 'Save Changes' }}
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== -->
+<!-- DELETE MODAL -->
+<!-- ===================== -->
+
+<div class="modal-container" [class.active]="isDeleteModalOpen">
+  <div class="modal-content delete-modal" (click)="$event.stopPropagation()">
+
+    <button class="close-btn" (click)="closeModal('delete')">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+
+    <div class="delete-icon">
+      <i class="fa-solid fa-trash"></i>
+    </div>
+
+    <h2>Delete Asset</h2>
+
+    <p>
+      Are you sure you want to delete
+      <strong>{{ deleteAssetName }}</strong>?
+    </p>
+
+    <p class="delete-warning">
+      This action cannot be undone.
+    </p>
+
+    <div class="modal-actions">
+      <button class="secondary-btn" (click)="closeModal('delete')" type="button">
+        Cancel
+      </button>
+
+      <button class="danger-btn" (click)="deleteAsset()" [disabled]="isDeleting">
+        <i
+          class="fa-solid"
+          [class.fa-trash]="!isDeleting"
+          [class.fa-spinner]="isDeleting"
+          [class.fa-spin]="isDeleting">
+        </i>
+        {{ isDeleting ? 'Deleting...' : 'Delete Asset' }}
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== -->
+<!-- EXPORT MODAL -->
+<!-- ===================== -->
+
+<div class="modal-container" [class.active]="isExportModalOpen">
+  <div class="modal-content export-modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <h2>Export Assets</h2>
+        <p>Choose which category to export</p>
+      </div>
+
+      <button class="close-btn" (click)="closeModal('export')">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="export-body">
+      <div class="export-options">
+
+        <div
+          class="export-card"
+          [class.selected]="isExportSelected('all')"
+          (click)="selectExport('all')">
+          <div class="export-icon">
+            <i class="fa-solid fa-layer-group"></i>
+          </div>
+
+          <div>
+            <h3>All Assets</h3>
+            <p>Export all assets across all categories</p>
+          </div>
+
+          <div class="export-count">
+            {{ getExportCount('all') }}
+          </div>
+        </div>
+
+        <div
+          class="export-card"
+          [class.selected]="isExportSelected('Component')"
+          (click)="selectExport('Component')">
+          <div class="export-icon">
+            <i class="fa-solid fa-microchip"></i>
+          </div>
+
+          <div>
+            <h3>Components</h3>
+            <p>Export only components</p>
+          </div>
+
+          <div class="export-count">
+            {{ getExportCount('Component') }}
+          </div>
+        </div>
+
+        <div
+          class="export-card"
+          [class.selected]="isExportSelected('Tool')"
+          (click)="selectExport('Tool')">
+          <div class="export-icon">
+            <i class="fa-solid fa-screwdriver-wrench"></i>
+          </div>
+
+          <div>
+            <h3>Tools</h3>
+            <p>Export only tools</p>
+          </div>
+
+          <div class="export-count">
+            {{ getExportCount('Tool') }}
+          </div>
+        </div>
+
+        <div
+          class="export-card"
+          [class.selected]="isExportSelected('Equipment')"
+          (click)="selectExport('Equipment')">
+          <div class="export-icon">
+            <i class="fa-solid fa-print"></i>
+          </div>
+
+          <div>
+            <h3>Equipments</h3>
+            <p>Export only equipments</p>
+          </div>
+
+          <div class="export-count">
+            {{ getExportCount('Equipment') }}
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="secondary-btn" (click)="closeModal('export')" type="button">
+        Cancel
+      </button>
+
+      <button class="primary-btn" (click)="confirmExport()">
+        <i class="fa-solid fa-download"></i>
+        Export
+      </button>
+    </div>
+
+  </div>
+</div>

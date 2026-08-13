@@ -1,0 +1,213 @@
+<section class="profile-page">
+  <div class="profile-content">
+    <button class="back-button" type="button" (click)="goBack()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M19 12H5"></path>
+        <path d="M12 19l-7-7 7-7"></path>
+      </svg>
+      Back
+    </button>
+
+    <div class="profile-layout">
+      <!-- Compact identity card -->
+      <article class="profile-summary-card">
+        <div class="avatar-wrapper">
+          <img
+            class="profile-avatar"
+            [src]="displayAvatar"
+            [alt]="user.name + ' profile picture'"
+            (error)="useFallbackAvatar($event)"
+          >
+
+          <button
+            class="camera-button"
+            type="button"
+            title="Change profile picture"
+            aria-label="Change profile picture"
+            (click)="photoInput.click()"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 5l1.5-2h3L15 5h3a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h3z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+          </button>
+
+          <input
+            #photoInput
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            hidden
+            (change)="onPhotoSelected($event)"
+          >
+        </div>
+
+        <h1>{{ user.name }}</h1>
+        <span class="role-badge">{{ user.status }} {{ user.role }}</span>
+
+        <div class="employee-id">
+          <span>Employee ID</span>
+          <strong>{{ user.id }}</strong>
+        </div>
+      </article>
+
+      <!-- Right column -->
+      <div class="details-column">
+        <article class="details-card personal-card">
+          <header class="card-header">
+            <div class="card-title">
+              <span class="title-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="8" r="4"></circle>
+                  <path d="M4 21a8 8 0 0 1 16 0"></path>
+                </svg>
+              </span>
+              <h2>Personal Information</h2>
+            </div>
+          </header>
+
+          <div class="information-grid">
+            <div class="information-item">
+              <span class="item-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+              </span>
+              <div>
+                <label>Full Name</label>
+                <strong>{{ user.name }}</strong>
+              </div>
+            </div>
+
+            <div class="information-item">
+              <span class="item-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>
+              </span>
+              <div>
+                <label>Email Address</label>
+                <strong>{{ user.email }}</strong>
+              </div>
+            </div>
+
+            <div class="information-item last-row">
+              <span class="item-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L9 11a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"></path></svg>
+              </span>
+              <div>
+                <label>Phone Number</label>
+                <strong>{{ user.phone }}</strong>
+              </div>
+            </div>
+
+            <div class="information-item last-row">
+              <span class="item-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"></circle><path d="M5.5 21v-2a6.5 6.5 0 0 1 13 0v2"></path><path d="M9 13l3 3 3-3"></path></svg>
+              </span>
+              <div>
+                <label>Account Role</label>
+                <strong>{{ user.role }}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-action-row">
+            <button class="primary-button" type="button" (click)="openEditProfile()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"></path></svg>
+              Edit Details
+            </button>
+          </div>
+        </article>
+
+        <article class="details-card security-card">
+          <header class="card-header security-heading">
+            <div class="card-title">
+              <span class="title-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              </span>
+              <h2>Security</h2>
+            </div>
+          </header>
+
+          <div class="security-list">
+            <div class="security-item">
+              <span class="item-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+              </span>
+              <div>
+                <label>Password</label>
+                <strong class="masked-password">••••••••••••</strong>
+              </div>
+            </div>
+
+            <div class="security-item security-last-row">
+              <span class="item-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>
+              </span>
+              <div>
+                <label>Last Password Changed</label>
+                <strong>{{ user.lastPasswordChange }}</strong>
+              </div>
+
+              <button class="primary-button change-password-button" type="button" (click)="openChangePassword()">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l8-8M15 4h4v4M5 18l-2 2"></path></svg>
+                Change Password
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div *ngIf="activeDialog" class="dialog-backdrop" (click)="closeDialog()"></div>
+
+<section *ngIf="activeDialog === 'edit'" class="profile-dialog" role="dialog" aria-modal="true" aria-labelledby="edit-title" (click)="$event.stopPropagation()">
+  <header class="dialog-header">
+    <h2 id="edit-title">Edit Personal Information</h2>
+    <button type="button" aria-label="Close" (click)="closeDialog()">×</button>
+  </header>
+
+  <form #editForm="ngForm" (ngSubmit)="saveProfile(editForm)" novalidate>
+    <div class="dialog-body form-fields">
+      <label>Full Name<input name="name" [(ngModel)]="editModel.name" required></label>
+      <label>Email Address<input name="email" type="email" [(ngModel)]="editModel.email" required email></label>
+      <label>Phone Number<input name="phone" [(ngModel)]="editModel.phone" required></label>
+      <label>Account Role<input name="role" [(ngModel)]="editModel.role" readonly></label>
+      <p *ngIf="editError" class="form-error">{{ editError }}</p>
+    </div>
+
+    <footer class="dialog-footer">
+      <button class="secondary-button" type="button" (click)="closeDialog()">Cancel</button>
+      <button class="primary-button" type="submit">Save Changes</button>
+    </footer>
+  </form>
+</section>
+
+<section *ngIf="activeDialog === 'password'" class="profile-dialog" role="dialog" aria-modal="true" aria-labelledby="password-title" (click)="$event.stopPropagation()">
+  <header class="dialog-header">
+    <h2 id="password-title">Change Password</h2>
+    <button type="button" aria-label="Close" (click)="closeDialog()">×</button>
+  </header>
+
+  <form #passwordForm="ngForm" (ngSubmit)="updatePassword(passwordForm)" novalidate>
+    <div class="dialog-body form-fields">
+      <label>Current Password<div class="password-field"><input name="currentPassword" [type]="showCurrentPassword ? 'text' : 'password'" [(ngModel)]="passwordModel.currentPassword" required><button type="button" (click)="showCurrentPassword = !showCurrentPassword">{{ showCurrentPassword ? 'Hide' : 'Show' }}</button></div></label>
+      <label>New Password<div class="password-field"><input name="newPassword" [type]="showNewPassword ? 'text' : 'password'" [(ngModel)]="passwordModel.newPassword" required><button type="button" (click)="showNewPassword = !showNewPassword">{{ showNewPassword ? 'Hide' : 'Show' }}</button></div></label>
+      <label>Confirm New Password<div class="password-field"><input name="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'" [(ngModel)]="passwordModel.confirmPassword" required><button type="button" (click)="showConfirmPassword = !showConfirmPassword">{{ showConfirmPassword ? 'Hide' : 'Show' }}</button></div></label>
+      <small>Use at least 8 characters with uppercase, lowercase, and a number.</small>
+      <p *ngIf="passwordError" class="form-error">{{ passwordError }}</p>
+    </div>
+
+    <footer class="dialog-footer">
+      <button class="secondary-button" type="button" (click)="closeDialog()">Cancel</button>
+      <button class="primary-button" type="submit">Update Password</button>
+    </footer>
+  </form>
+</section>
+
+<section *ngIf="activeDialog === 'success'" class="success-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+  <div class="success-icon">✓</div>
+  <h2>Password Updated Successfully!</h2>
+  <p>Your password has been changed.</p>
+  <button class="primary-button" type="button" (click)="closeDialog()">OK</button>
+</section>
+
+<div class="profile-toast" [class.visible]="toastVisible" [class.error-toast]="toastType === 'error'">{{ toastMessage }}</div>

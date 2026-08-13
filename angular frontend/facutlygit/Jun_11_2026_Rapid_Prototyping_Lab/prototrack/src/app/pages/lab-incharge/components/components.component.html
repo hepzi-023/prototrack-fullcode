@@ -1,0 +1,347 @@
+<div class="components-page-shell">
+
+  <!-- Main Sub-Tab Navigation -->
+  <header class="page-header-bar">
+    <nav class="sub-nav-tabs" aria-label="Components Navigation">
+      <button type="button" class="nav-tab-btn" [class.active]="activeTab === 'requests'" (click)="setTab('requests')">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+          <path
+            d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z">
+          </path>
+        </svg>
+        Component Requests
+        <span class="tab-badge" *ngIf="pendingRequestsCount > 0">{{ pendingRequestsCount }}</span>
+      </button>
+
+      <button type="button" class="nav-tab-btn" [class.active]="activeTab === 'returns'" (click)="setTab('returns')">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <polyline points="9 15 11 17 15 13"></polyline>
+        </svg>
+        Component Returns
+        <span class="tab-badge warning" *ngIf="pendingReturnsCount > 0">{{ pendingReturnsCount }}</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Summary KPI Cards -->
+  <section class="kpi-summary-strip">
+    <div class="kpi-card purple">
+      <span class="kpi-num">{{ pendingRequestsCount }}</span>
+      <span class="kpi-label">Requests Awaiting Handover</span>
+    </div>
+    <div class="kpi-card orange">
+      <span class="kpi-num">{{ pendingReturnsCount }}</span>
+      <span class="kpi-label">Project Returns Pending Verification</span>
+    </div>
+    <div class="kpi-card green">
+      <span class="kpi-num">{{ completedRequestsCount }}</span>
+      <span class="kpi-label">Fully Handed Over Projects</span>
+    </div>
+  </section>
+
+  <!-- Loading & Error Indicators -->
+  <div *ngIf="isLoading" class="loading-box">
+    <div class="spinner"></div>
+    <span>Loading Component Data from Backend...</span>
+  </div>
+  <div *ngIf="loadError" class="error-banner">
+    ⚠️ {{ loadError }}
+  </div>
+
+  <!-- ================= TAB 1: COMPONENT REQUESTS ================= -->
+  <section *ngIf="activeTab === 'requests' && !isLoading" class="tab-content-section">
+    <div class="controls-card">
+      <div class="controls-grid">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="search" [(ngModel)]="reqSearchTerm" (ngModelChange)="reqCurrentPage=1"
+            placeholder="Search by Team, Project, SPOC, Request ID...">
+        </div>
+
+        <div class="filter-row">
+          <select [(ngModel)]="reqFacultyFilter" (change)="reqCurrentPage=1" aria-label="Filter by faculty">
+            <option value="all">All Faculty</option>
+            <option *ngFor="let f of reqFaculties" [value]="f">{{ f }}</option>
+          </select>
+
+          <select [(ngModel)]="reqStatusFilter" (change)="reqCurrentPage=1" aria-label="Filter by status">
+            <option value="all">All Statuses</option>
+            <option value="ready">Awaiting Handover</option>
+            <option value="partial">Partially Handed Over</option>
+            <option value="completed">Fully Handed Over</option>
+          </select>
+
+          <input type="date" [(ngModel)]="reqDateFilter" (change)="reqCurrentPage=1"
+            aria-label="Filter by request date">
+
+          <select [(ngModel)]="reqSortOrder" aria-label="Sort order">
+            <option value="oldest">Sort: Oldest First</option>
+            <option value="latest">Sort: Newest First</option>
+          </select>
+
+          <button type="button" class="btn-reset" (click)="resetReqFilters()">↻ Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table Container -->
+    <div class="table-card">
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Req. ID</th>
+              <th>Team ID</th>
+              <th>Team Name</th>
+              <th>Technical Faculty</th>
+              <th>Req. Date</th>
+              <th>Req. Time</th>
+              <th>Status</th>
+              <th class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let req of pagedRequests">
+              <td class="td-bold">{{ req.requestId }}</td>
+              <td class="td-subtle">{{ req.teamId }}</td>
+              <td class="td-primary">{{ req.teamName }}</td>
+              <td>{{ req.faculty }}</td>
+              <td>{{ formatDate(req.requestDate) }}</td>
+              <td>{{ req.requestTime || '-' }}</td>
+              <td>
+                <span class="status-badge" [class.badge-ready]="req.status === 'Ready for Handover'"
+                  [class.badge-partial]="req.status === 'Partially Handed Over'"
+                  [class.badge-completed]="req.status === 'Fully Handed Over'">
+                  {{ req.status }}
+                </span>
+              </td>
+              <td class="text-right">
+                <button type="button" class="action-btn" [class.btn-handover]="req.status !== 'Fully Handed Over'"
+                  [class.btn-view]="req.status === 'Fully Handed Over'" (click)="openHandoverModal(req)">
+                  {{ req.status === 'Fully Handed Over' ? 'View Details' : 'Hand Over Components' }}
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="pagedRequests.length === 0">
+              <td colspan="8" class="empty-state">No component requests found matching your filters.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="table-footer" *ngIf="filteredRequests.length > 0">
+        <span>Showing {{ pagedRequests.length }} of {{ filteredRequests.length }} requests</span>
+        <div class="pagination-buttons">
+          <button type="button" [disabled]="reqCurrentPage === 1" (click)="reqCurrentPage = reqCurrentPage - 1">‹
+            Prev</button>
+          <span class="page-num">Page {{ reqCurrentPage }} of {{ reqTotalPages }}</span>
+          <button type="button" [disabled]="reqCurrentPage === reqTotalPages"
+            (click)="reqCurrentPage = reqCurrentPage + 1">Next ›</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2: COMPONENT RETURNS ================= -->
+  <section *ngIf="activeTab === 'returns' && !isLoading" class="tab-content-section">
+
+    <div class="controls-card">
+      <div class="controls-grid">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="search" [(ngModel)]="retSearchTerm" (ngModelChange)="retCurrentPage=1"
+            placeholder="Search by Return ID, Team, Leader, Project...">
+        </div>
+
+        <div class="filter-row">
+          <select [(ngModel)]="retFacultyFilter" (change)="retCurrentPage=1" aria-label="Filter by faculty">
+            <option value="all">All Faculty</option>
+            <option *ngFor="let f of retFaculties" [value]="f">{{ f }}</option>
+          </select>
+
+          <select [(ngModel)]="retStatusFilter" (change)="retCurrentPage=1" aria-label="Filter by status">
+            <option value="all">All Return Statuses</option>
+            <option value="pending">Pending Verification</option>
+            <option value="completed">Completed Returns</option>
+          </select>
+
+          <input type="date" [(ngModel)]="retDateFilter" (change)="retCurrentPage=1" aria-label="Filter by date">
+
+          <button type="button" class="btn-reset" (click)="resetRetFilters()">↻ Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table Container -->
+    <div class="table-card">
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Return ID</th>
+              <th>Team / Project</th>
+              <th>Student Leader</th>
+              <th>Technical Faculty</th>
+              <th>Allocation Date</th>
+              <th>Expected Return</th>
+              <th>Status</th>
+              <th class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let ret of pagedReturns">
+              <td class="td-bold">{{ ret.id }}</td>
+              <td class="td-primary">{{ ret.team }}</td>
+              <td>{{ ret.leader }}</td>
+              <td>{{ ret.faculty }}</td>
+              <td>{{ formatDate(ret.issuedDate) }}</td>
+              <td><span class="tag-project">{{ ret.expectedReturn }}</span></td>
+              <td>
+                <span class="status-badge" [class.badge-pending]="ret.status === 'Pending'"
+                  [class.badge-completed]="ret.status === 'Completed'">
+                  {{ ret.status }}
+                </span>
+              </td>
+              <td class="text-right">
+                <button type="button" class="action-btn" [class.btn-verify]="ret.status === 'Pending'"
+                  [class.btn-view]="ret.status === 'Completed'" (click)="openReturnModal(ret)">
+                  {{ ret.status === 'Pending' ? 'Verify Return' : 'View Receipt' }}
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="pagedReturns.length === 0">
+              <td colspan="8" class="empty-state">No component returns found matching your filters.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="table-footer" *ngIf="filteredReturns.length > 0">
+        <span>Showing {{ pagedReturns.length }} of {{ filteredReturns.length }} returns</span>
+        <div class="pagination-buttons">
+          <button type="button" [disabled]="retCurrentPage === 1" (click)="retCurrentPage = retCurrentPage - 1">‹
+            Prev</button>
+          <span class="page-num">Page {{ retCurrentPage }} of {{ retTotalPages }}</span>
+          <button type="button" [disabled]="retCurrentPage === retTotalPages"
+            (click)="retCurrentPage = retCurrentPage + 1">Next ›</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ================= HANDOVER MODAL ================= -->
+<div class="modal-backdrop" *ngIf="showHandoverModal" (click)="closeHandoverModal()"></div>
+<div class="modal-card" *ngIf="showHandoverModal && selectedRequestForHandover as req">
+  <div class="modal-header">
+    <h3>Component Handover Verification</h3>
+    <button type="button" class="close-btn" (click)="closeHandoverModal()">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="info-block">
+      <div><strong>Request ID:</strong> {{ req.requestId }}</div>
+      <div><strong>Team:</strong> {{ req.teamName }}</div>
+      <div><strong>Faculty:</strong> {{ req.faculty }}</div>
+      <div><strong>Student SPOC:</strong> {{ req.teamLeader }}</div>
+    </div>
+
+    <h4>Components Requested & Verification</h4>
+    <table class="modal-table">
+      <thead>
+        <tr>
+          <th>Component Name</th>
+          <th>Requested Qty</th>
+          <th>Already Handed Over</th>
+          <th>Qty To Hand Over Now</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let mat of req.materials">
+          <td>{{ mat.name }}</td>
+          <td>{{ mat.requestedQty }} {{ mat.unit }}</td>
+          <td>{{ mat.handedOverQty }} {{ mat.unit }}</td>
+          <td>
+            <input type="number" class="input-qty" [min]="0" [max]="mat.remainingQty"
+              [(ngModel)]="handoverQuantities[mat.materialId]" [disabled]="req.status === 'Fully Handed Over'">
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="checkbox-row" *ngIf="req.status !== 'Fully Handed Over'">
+      <label>
+        <input type="checkbox" [(ngModel)]="confirmedHandoverCheckbox">
+        I confirm physical handover of components to student team.
+      </label>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn-secondary" (click)="closeHandoverModal()">Cancel</button>
+    <button *ngIf="req.status !== 'Fully Handed Over'" type="button" class="btn-primary"
+      [disabled]="!confirmedHandoverCheckbox" (click)="confirmHandover()">
+      Confirm Handover
+    </button>
+  </div>
+</div>
+
+<!-- ================= RETURN VERIFICATION MODAL ================= -->
+<div class="modal-backdrop" *ngIf="showReturnModal" (click)="closeReturnModal()"></div>
+<div class="modal-card" *ngIf="showReturnModal && selectedReturnForVerify as ret">
+  <div class="modal-header">
+    <h3>Component Project End Return Inspection</h3>
+    <button type="button" class="close-btn" (click)="closeReturnModal()">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="info-block">
+      <div><strong>Return ID:</strong> {{ ret.id }}</div>
+      <div><strong>Team:</strong> {{ ret.team }}</div>
+      <div><strong>Student SPOC:</strong> {{ ret.leader }}</div>
+      <div><strong>Technical Faculty:</strong> {{ ret.faculty }}</div>
+    </div>
+
+    <h4>Returned Project Components</h4>
+    <table class="modal-table">
+      <thead>
+        <tr>
+          <th>Component Name</th>
+          <th>Issued Qty</th>
+          <th>Returned Qty</th>
+          <th>Condition Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of ret.items">
+          <td>{{ item.name }}</td>
+          <td>{{ item.issued }}</td>
+          <td>{{ item.returnedToday }}</td>
+          <td>
+            <span class="badge-completed">GOOD CONDITION</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn-secondary" (click)="closeReturnModal()">Close</button>
+    <button *ngIf="ret.status === 'Pending'" type="button" class="btn-primary" (click)="confirmReturnVerification()">
+      Complete Return Verification
+    </button>
+  </div>
+</div>
+
+<!-- ================= SUCCESS TOAST MODAL ================= -->
+<div class="modal-backdrop" *ngIf="showSuccessModal" (click)="closeSuccessModal()"></div>
+<div class="modal-card modal-sm text-center" *ngIf="showSuccessModal">
+  <div class="modal-body">
+    <div class="success-icon">✅</div>
+    <h3>Success!</h3>
+    <p>{{ successModalMessage }}</p>
+    <button type="button" class="btn-primary" (click)="closeSuccessModal()">OK</button>
+  </div>
+</div>

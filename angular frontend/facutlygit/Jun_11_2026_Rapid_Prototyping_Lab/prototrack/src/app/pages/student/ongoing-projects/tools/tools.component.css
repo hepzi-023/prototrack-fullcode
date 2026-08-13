@@ -1,0 +1,42 @@
+.spa-view {
+  padding: 24px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .spa-view {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .spa-view {
+    padding: 12px;
+  }
+}
+
+/* Modern Card Micro-interactions */
+.tool-card, .tools-card, .cart-item, .request-card {
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s ease;
+}
+
+.tool-card:hover, .tools-card:hover, .request-card:hover {
+  transform: translateY(-3px);
+  border-color: #a78bfa !important;
+  box-shadow: 0 12px 28px -6px rgba(124, 58, 237, 0.12) !important;
+}
+
+/* Primary Button Enhancements */
+button.primary-btn, button.btn-primary, button.submit-btn {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+button.primary-btn:hover, button.btn-primary:hover, button.submit-btn:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35) !important;
+}
+
+button.primary-btn:active, button.btn-primary:active, button.submit-btn:active {
+  transform: scale(0.98) !important;
+}

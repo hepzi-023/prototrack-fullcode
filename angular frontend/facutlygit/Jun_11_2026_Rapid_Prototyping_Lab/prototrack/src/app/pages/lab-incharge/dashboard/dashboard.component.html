@@ -1,0 +1,455 @@
+<div class="page-content-wrapper">
+
+  <!-- INVENTORY TYPE OVERVIEW -->
+
+  <section class="dash-section">
+
+    <div class="section-title">
+      <span class="section-icon">
+        <i class="fas fa-cubes"></i>
+      </span>
+      Inventory Type Overview
+    </div>
+
+    <div class="inv-type-grid">
+
+      <div
+        *ngFor="let card of inventoryCards"
+        class="inv-card"
+        [ngClass]="card.color">
+
+        <div class="inv-card-top">
+
+          <div class="inv-icon">
+            <i [class]="card.icon"></i>
+          </div>
+
+          <div class="inv-heading">
+            <div class="inv-label">
+              {{ card.label }}
+            </div>
+
+            <div class="inv-number">
+              {{ card.total }}
+            </div>
+          </div>
+
+        </div>
+
+        <div class="inv-breakdown">
+
+          <div class="inv-stat">
+            <span>Available</span>
+            <strong>
+              {{ card.available }}
+            </strong>
+          </div>
+
+          <div class="inv-stat">
+            <span>In Use</span>
+            <strong>
+              {{ card.inUse }}
+            </strong>
+          </div>
+
+        </div>
+
+        <div class="inv-bar">
+          <span [style.width.%]="card.percentage"></span>
+        </div>
+
+        <button
+          class="inv-details-btn"
+          (click)="openInUseModal(card.type)">
+
+          View Details
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- PENDING ACTIONS -->
+
+  <section class="dash-section">
+
+    <div class="section-title">
+      <span class="section-icon">
+        <i class="fas fa-clock"></i>
+      </span>
+      Pending Actions
+    </div>
+
+    <div class="pending-grid">
+
+      <div class="action-card">
+
+        <div class="action-icon amber">
+          <i class="fas fa-box-open"></i>
+        </div>
+
+        <div class="action-num">
+          {{ pendingRequests }}
+        </div>
+
+        <div class="action-lbl">
+          Pending Material Requests
+        </div>
+
+        <button
+          class="action-link"
+          [routerLink]="['/lab-incharge/requests-status']">
+
+          View all
+          <i class="fas fa-arrow-right"></i>
+        </button>
+
+      </div>
+
+      <div class="action-card">
+
+        <div class="action-icon orange">
+          <i class="fas fa-undo-alt"></i>
+        </div>
+
+        <div class="action-num">
+          {{ pendingReturns }}
+        </div>
+
+        <div class="action-lbl">
+          Pending Material Returns
+        </div>
+
+        <button
+          class="action-link"
+          [routerLink]="['/lab-incharge/material-returns']">
+
+          View all
+          <i class="fas fa-arrow-right"></i>
+        </button>
+
+      </div>
+
+      <div class="action-card">
+
+        <div class="action-icon blue">
+          <i class="fas fa-calendar-check"></i>
+        </div>
+
+        <div class="action-num">
+          {{ pendingBookings }}
+        </div>
+
+        <div class="action-lbl">
+          Equipment Booking Requests
+        </div>
+
+        <button class="action-link">
+          View all
+          <i class="fas fa-arrow-right"></i>
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- LAB STATUS + BOOKINGS -->
+
+  <section class="dash-section status-section">
+
+    <!-- LAB STATUS -->
+
+    <div class="status-card">
+
+      <div class="status-card-head">
+
+        <h3>
+          <i class="fas fa-flask"></i>
+          Today's Lab Status
+        </h3>
+
+        <span class="live-badge">
+          live
+        </span>
+
+      </div>
+
+      <div class="stat-list">
+
+        <div class="stat-item">
+
+          <div class="stat-icon-wrap">
+            <i class="fas fa-desktop"></i>
+          </div>
+
+          <div>
+
+            <div class="stat-number">
+              {{ equipmentInUse }}
+            </div>
+
+            <div class="stat-label">
+              Equipment in use
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="stat-item">
+
+          <div class="stat-icon-wrap">
+            <i class="fas fa-wrench"></i>
+          </div>
+
+          <div>
+
+            <div class="stat-number">
+              {{ maintenanceCount }}
+            </div>
+
+            <div class="stat-label">
+              Under maintenance
+            </div>
+
+            <span class="maint-badge">
+              {{ maintenanceCount }} units
+            </span>
+
+          </div>
+
+        </div>
+
+        <div class="stat-item">
+
+          <div class="stat-icon-wrap">
+            <i class="fas fa-users"></i>
+          </div>
+
+          <div>
+
+            <div class="stat-number">
+              {{ activeTeams }}
+            </div>
+
+            <div class="stat-label">
+              Active teams today
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- BOOKINGS -->
+
+    <div class="bookings-card">
+
+      <div class="status-card-head">
+
+        <h3>
+          <i class="fas fa-calendar-day"></i>
+          Today's Bookings Overview
+        </h3>
+
+        <a class="view-all-link">
+          View all
+          <i class="fas fa-arrow-right"></i>
+        </a>
+
+      </div>
+
+      <div class="booking-timeline">
+
+        <div
+          class="booking-item"
+          *ngFor="let booking of bookings">
+
+          <div class="booking-dot"></div>
+
+          <div class="booking-time">
+            <i class="far fa-clock"></i>
+            {{ booking.time }}
+          </div>
+
+          <div class="booking-details">
+
+            <span class="booking-team">
+              <i class="fas fa-users"></i>
+              {{ booking.team }}
+            </span>
+
+            <span class="booking-equip">
+              <i [class]="booking.icon"></i>
+              {{ booking.equipment }}
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- FOOTER -->
+
+  <footer class="page-footer">
+
+    <div>
+      © 2026 RPLMS – Rapid Prototyping Lab Management System.
+      All rights reserved.
+    </div>
+
+    <div>
+      Version 2.0.0
+    </div>
+
+  </footer>
+
+</div>
+
+<!-- IN USE MODAL -->
+
+<div
+  class="modal-backdrop"
+  [class.show]="modalOpen">
+
+  <div
+    class="modal-container"
+    *ngIf="modalOpen">
+
+    <div class="modal-header">
+
+      <h3>
+        {{ currentModalType }} In Use
+      </h3>
+
+      <button
+        class="modal-close-btn"
+        (click)="closeInUseModal()">
+
+        <i class="fas fa-times"></i>
+
+      </button>
+
+    </div>
+
+    <div class="modal-body">
+
+      <div style="margin-bottom:16px;">
+
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search by item name or team..."
+          [(ngModel)]="searchTerm">
+
+      </div>
+
+      <table class="custom-table">
+
+        <thead>
+
+          <tr>
+            <th>Item Name</th>
+            <th>Team Using</th>
+            <th style="text-align:center;">Qty</th>
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          <tr *ngIf="paginatedItems.length === 0">
+
+            <td
+              colspan="3"
+              style="text-align:center;padding:24px;">
+
+              No items found matching your search.
+
+            </td>
+
+          </tr>
+
+          <tr
+            *ngFor="let item of paginatedItems">
+
+            <td>
+              <i
+                class="fas fa-box-open"
+                style="margin-right:8px;">
+              </i>
+
+              {{ item.name }}
+            </td>
+
+            <td>
+
+              <span
+                style="background:#e0e7ff;
+                       color:#3730a3;
+                       padding:4px 10px;
+                       border-radius:12px;
+                       font-size:.8rem;">
+
+                {{ item.team }}
+
+              </span>
+
+            </td>
+
+            <td style="text-align:center;">
+              {{ item.qty }}
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+      <div class="table-footer">
+
+        <span>
+          {{ pageInfo }}
+        </span>
+
+        <div>
+
+          <button
+            class="page-link"
+            (click)="prevPage()">
+
+            Prev
+
+          </button>
+
+          <button
+            class="page-link"
+            (click)="nextPage()">
+
+            Next
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
