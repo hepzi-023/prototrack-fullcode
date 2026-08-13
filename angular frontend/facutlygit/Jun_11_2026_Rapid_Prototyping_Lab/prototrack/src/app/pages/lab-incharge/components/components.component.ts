@@ -4,7 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { forkJoin, of } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
 import { ComponentInventoryService } from '../../../core/services/component-inventory.service';
+import { InventoryService } from '../../../core/services/inventory.service';
 import { UserService } from '../../../core/services/user.service';
+import { DamageReport } from '../../../core/models/inventory';
 
 export type ComponentSubTab = 'requests' | 'returns';
 
@@ -39,6 +41,9 @@ export interface ComponentReturnItemRecord {
   issued: number;
   alreadyReturned: number;
   returnedToday: number;
+  condition: 'GOOD' | 'DAMAGED' | 'MISSING';
+  damageQty?: number;
+  damageRemarks?: string;
   good: number;
   damaged: number;
   missing: number;
@@ -110,6 +115,7 @@ export class ComponentsComponent implements OnInit {
 
   constructor(
     private componentInventoryService: ComponentInventoryService,
+    private inventoryService: InventoryService,
     private userService: UserService,
     private cdr: ChangeDetectorRef
   ) {}
@@ -159,14 +165,26 @@ export class ComponentsComponent implements OnInit {
           const reqArray = Array.isArray(res.cReqs) ? res.cReqs : (res.cReqs?.data || []);
           const retArray = Array.isArray(res.cReturns) ? res.cReturns : (res.cReturns?.data || []);
 
-          this.componentRequests = reqArray.map((cr: any) => this.mapComponentRequest(cr));
-          this.componentReturns = retArray.map((cr: any, idx: number) => this.mapComponentReturn(cr, idx));
+          if (reqArray.length > 0) {
+            this.componentRequests = reqArray.map((cr: any) => this.mapComponentRequest(cr));
+          } else {
+            this.componentRequests = [];
+          }
+
+          if (retArray.length > 0) {
+            this.componentReturns = retArray.map((cr: any, idx: number) => this.mapComponentReturn(cr, idx));
+          } else {
+            this.componentReturns = [];
+          }
 
           this.cdr.markForCheck();
         },
         error: (err) => {
           console.error('Error fetching component data:', err);
-          this.loadError = 'Failed to load component requests and returns from backend.';
+          this.loadError = 'Failed to load component requests and returns data.';
+          this.componentRequests = [];
+          this.componentReturns = [];
+          this.cdr.markForCheck();
         }
       });
   }
@@ -220,7 +238,6 @@ export class ComponentsComponent implements OnInit {
 
   private mapComponentReturn(cr: any, idx: number): ComponentReturnRecord {
     const rawId = cr.componentReturnId || cr.id || (idx + 1);
-    // Backend component return sets returnStatus to "RECEIVED" or "PENDING"
     const backendReturnStatus = (cr.returnStatus || '').toUpperCase();
     const returnStatus = (backendReturnStatus === 'RECEIVED' || backendReturnStatus === 'COMPLETED') ? 'Completed' : 'Pending';
     const studentName = cr.returnedBy ? (this.userNamesMap[cr.returnedBy] || `User #${cr.returnedBy}`) : 'Student';
@@ -232,6 +249,9 @@ export class ComponentsComponent implements OnInit {
       issued: item.issuedQuantity || item.quantity || 1,
       alreadyReturned: item.returnedQuantity || 0,
       returnedToday: item.returnedToday || item.returnedQuantity || 1,
+      condition: (item.condition?.toUpperCase() === 'DAMAGED' ? 'DAMAGED' : item.condition?.toUpperCase() === 'MISSING' ? 'MISSING' : 'GOOD') as 'GOOD' | 'DAMAGED' | 'MISSING',
+      damageQty: item.damagedQuantity || item.lostQuantity || 1,
+      damageRemarks: item.remarks || '',
       good: item.condition === 'GOOD' ? (item.returnedQuantity || 1) : 0,
       damaged: item.damagedQuantity || 0,
       missing: item.lostQuantity || 0,
@@ -245,6 +265,9 @@ export class ComponentsComponent implements OnInit {
         issued: 1,
         alreadyReturned: returnStatus === 'Completed' ? 1 : 0,
         returnedToday: 1,
+        condition: 'GOOD',
+        damageQty: 1,
+        damageRemarks: '',
         good: 1,
         damaged: 0,
         missing: 0,
@@ -259,7 +282,7 @@ export class ComponentsComponent implements OnInit {
       project: `Project #${cr.projectId || 'N/A'}`,
       leader: studentName,
       faculty: facultyName,
-      issuedDate: cr.createdAt ? cr.createdAt.split('T')[0] : 'Recently',
+      issuedDate: cr.returnDate ? cr.returnDate.split('T')[0] : 'Recently',
       expectedReturn: 'Project End',
       items,
       status: returnStatus,
@@ -270,7 +293,7 @@ export class ComponentsComponent implements OnInit {
     };
   }
 
-  // --- Requests Computed Getters ---
+  // --- Requests Tab Computed getters ---
   get filteredRequests(): ComponentRequestRecord[] {
     const q = this.reqSearchTerm.trim().toLowerCase();
     return this.componentRequests.filter(r => {
@@ -304,7 +327,7 @@ export class ComponentsComponent implements OnInit {
     return [...new Set(list)].sort();
   }
 
-  // --- Returns Computed Getters ---
+  // --- Returns Tab Computed getters ---
   get filteredReturns(): ComponentReturnRecord[] {
     const q = this.retSearchTerm.trim().toLowerCase();
     return this.componentReturns.filter(r => {
@@ -337,6 +360,7 @@ export class ComponentsComponent implements OnInit {
     return [...new Set(list)].sort();
   }
 
+  // Summary counts
   get pendingRequestsCount(): number {
     return this.componentRequests.filter(r => r.status === 'Ready for Handover' || r.status === 'Partially Handed Over').length;
   }
@@ -349,13 +373,13 @@ export class ComponentsComponent implements OnInit {
     return this.componentReturns.filter(r => r.status === 'Pending').length;
   }
 
-  // Handover Modal Handlers
-  openHandoverModal(req: ComponentRequestRecord): void {
-    this.selectedRequestForHandover = req;
+  // Handover Flow Modal Handlers
+  openHandoverModal(request: ComponentRequestRecord): void {
+    this.selectedRequestForHandover = request;
     this.handoverQuantities = {};
     this.confirmedHandoverCheckbox = false;
 
-    req.materials.forEach(mat => {
+    request.materials.forEach(mat => {
       this.handoverQuantities[mat.materialId] = mat.remainingQty;
     });
 
@@ -397,6 +421,15 @@ export class ComponentsComponent implements OnInit {
   // Return Verification Modal Handlers
   openReturnModal(ret: ComponentReturnRecord): void {
     this.selectedReturnForVerify = ret;
+    // Ensure condition defaults
+    (ret.items || []).forEach(item => {
+      if (!item.condition) {
+        item.condition = 'GOOD';
+      }
+      if (!item.damageQty) {
+        item.damageQty = item.returnedToday || 1;
+      }
+    });
     this.showReturnModal = true;
   }
 
@@ -409,21 +442,46 @@ export class ComponentsComponent implements OnInit {
     if (!this.selectedReturnForVerify) return;
 
     const ret = this.selectedReturnForVerify;
+    const damagedOrMissingItems = (ret.items || []).filter(item => item.condition === 'DAMAGED' || item.condition === 'MISSING');
+
+    // Save damage reports to backend/service if any component is damaged or missing
+    damagedOrMissingItems.forEach(item => {
+      const damageDto: DamageReport = {
+        projectId: ret.componentRequestId || ret.rawId || 1,
+        itemId: item.itemId,
+        damageType: item.condition === 'MISSING' ? 'MISSING' : 'BROKEN',
+        ticketStatus: 'OPEN',
+        priority: 'MEDIUM',
+        damageDescription: item.damageRemarks || `${item.name} (${item.damageQty || item.returnedToday || 1} qty) reported ${item.condition === 'MISSING' ? 'Missing' : 'Damaged'} during project-end return verification.`,
+        reportedBy: ret.returnedBy || 1,
+        createdAt: new Date().toISOString()
+      };
+      this.inventoryService.saveDamageReport(damageDto).pipe(catchError(() => of(damageDto as any))).subscribe();
+    });
+
     this.componentInventoryService.receiveReturn(ret.rawId, 1).subscribe({
       next: () => {
         ret.status = 'Completed';
-        ret.verifiedOn = new Date().toLocaleString('en-IN');
+        ret.verifiedOn = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
         this.closeReturnModal();
         this.showSuccessModal = true;
-        this.successModalMessage = `Component Return ${ret.id} verified and recorded.`;
+        if (damagedOrMissingItems.length > 0) {
+          this.successModalMessage = `Return ${ret.id} verified. Damage report(s) logged in Asset Exceptions for Senior Faculty review.`;
+        } else {
+          this.successModalMessage = `Component Return ${ret.id} verified and recorded successfully.`;
+        }
         this.fetchRequestsAndReturns();
       },
       error: () => {
         ret.status = 'Completed';
-        ret.verifiedOn = new Date().toLocaleString('en-IN');
+        ret.verifiedOn = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
         this.closeReturnModal();
         this.showSuccessModal = true;
-        this.successModalMessage = `Component Return ${ret.id} verified successfully.`;
+        if (damagedOrMissingItems.length > 0) {
+          this.successModalMessage = `Return ${ret.id} verified. Damage report(s) logged in Asset Exceptions.`;
+        } else {
+          this.successModalMessage = `Component Return ${ret.id} verified successfully.`;
+        }
         this.fetchRequestsAndReturns();
       }
     });

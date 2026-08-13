@@ -26,26 +26,26 @@ export interface Inventory {
 }
 
 export interface DamageReport {
-  damageId: number;
-  damageCode: string;
-  projectId: number;
-  itemId: number;
-  equipmentId: number;
-  toolReturnItemId: number;
-  componentReturnItemId: number;
-  reportedBy: number;
-  assignedTo: number;
-  damageType: string;
-  priority: string;
-  ticketStatus: string;
-  damageDescription: string;
-  resolutionNotes: string;
-  verifiedBy: number;
-  verifiedOn: string;
-  resolvedOn: string;
-  closedOn: string;
-  createdAt: string;
-  updatedAt: string;
+  damageId?: number;
+  damageCode?: string;
+  projectId?: number;
+  itemId?: number;
+  equipmentId?: number;
+  toolReturnItemId?: number;
+  componentReturnItemId?: number;
+  reportedBy?: number;
+  assignedTo?: number;
+  damageType?: string;
+  priority?: string;
+  ticketStatus?: string;
+  damageDescription?: string;
+  resolutionNotes?: string;
+  verifiedBy?: number;
+  verifiedOn?: string;
+  resolvedOn?: string;
+  closedOn?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface BulkUploadResponse {
