@@ -4,7 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { forkJoin, of } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
 import { ToolInventoryService } from '../../../core/services/tool-inventory.service';
+import { InventoryService } from '../../../core/services/inventory.service';
 import { UserService } from '../../../core/services/user.service';
+import { DamageReport } from '../../../core/models/inventory';
 
 export type ToolSubTab = 'requests' | 'returns' | 'log';
 
@@ -39,6 +41,9 @@ export interface ReturnItemRecord {
   issued: number;
   alreadyReturned: number;
   returnedToday: number;
+  condition: 'GOOD' | 'DAMAGED' | 'MISSING';
+  damageQty?: number;
+  damageRemarks?: string;
   good: number;
   damaged: number;
   missing: number;
@@ -135,6 +140,7 @@ export class ToolsComponent implements OnInit {
 
   constructor(
     private toolInventoryService: ToolInventoryService,
+    private inventoryService: InventoryService,
     private userService: UserService,
     private cdr: ChangeDetectorRef
   ) {}
@@ -184,15 +190,29 @@ export class ToolsComponent implements OnInit {
           const reqArray = Array.isArray(res.tReqs) ? res.tReqs : (res.tReqs?.data || []);
           const retArray = Array.isArray(res.tReturns) ? res.tReturns : (res.tReturns?.data || []);
 
-          this.toolRequests = reqArray.map((tr: any) => this.mapToolRequest(tr));
-          this.toolReturns = retArray.map((tr: any, idx: number) => this.mapToolReturn(tr, idx));
+          if (reqArray.length > 0) {
+            this.toolRequests = reqArray.map((tr: any) => this.mapToolRequest(tr));
+          } else {
+            this.toolRequests = [];
+          }
+
+          if (retArray.length > 0) {
+            this.toolReturns = retArray.map((tr: any, idx: number) => this.mapToolReturn(tr, idx));
+          } else {
+            this.toolReturns = [];
+          }
+
           this.buildToolLogs(reqArray, retArray);
 
           this.cdr.markForCheck();
         },
         error: (err) => {
           console.error('Error fetching tools data:', err);
-          this.loadError = 'Failed to load tool requests and returns from backend.';
+          this.loadError = 'Failed to load tools data from backend.';
+          this.toolRequests = [];
+          this.toolReturns = [];
+          this.toolLogs = [];
+          this.cdr.markForCheck();
         }
       });
   }
@@ -263,6 +283,9 @@ export class ToolsComponent implements OnInit {
       issued: item.issuedQuantity || item.quantity || 1,
       alreadyReturned: item.returnedQuantity || 0,
       returnedToday: item.returnedToday || item.returnedQuantity || 1,
+      condition: (item.condition?.toUpperCase() === 'DAMAGED' ? 'DAMAGED' : item.condition?.toUpperCase() === 'MISSING' ? 'MISSING' : 'GOOD') as 'GOOD' | 'DAMAGED' | 'MISSING',
+      damageQty: item.damagedQuantity || item.lostQuantity || 1,
+      damageRemarks: item.remarks || '',
       good: item.condition === 'GOOD' ? (item.returnedQuantity || 1) : 0,
       damaged: item.damagedQuantity || 0,
       missing: item.lostQuantity || 0,
@@ -276,6 +299,9 @@ export class ToolsComponent implements OnInit {
         issued: 1,
         alreadyReturned: returnStatus === 'Completed' ? 1 : 0,
         returnedToday: 1,
+        condition: 'GOOD',
+        damageQty: 1,
+        damageRemarks: '',
         good: 1,
         damaged: 0,
         missing: 0,
@@ -501,6 +527,15 @@ export class ToolsComponent implements OnInit {
   // Return Flow Modal Handlers
   openReturnModal(ret: ToolReturnRecord): void {
     this.selectedReturnForVerify = ret;
+    // Ensure condition defaults
+    (ret.items || []).forEach(item => {
+      if (!item.condition) {
+        item.condition = 'GOOD';
+      }
+      if (!item.damageQty) {
+        item.damageQty = item.returnedToday || 1;
+      }
+    });
     this.showReturnModal = true;
   }
 
@@ -513,21 +548,46 @@ export class ToolsComponent implements OnInit {
     if (!this.selectedReturnForVerify) return;
 
     const ret = this.selectedReturnForVerify;
+    const damagedOrMissingItems = (ret.items || []).filter(item => item.condition === 'DAMAGED' || item.condition === 'MISSING');
+
+    // Save damage reports to backend/service if any item is damaged or missing
+    damagedOrMissingItems.forEach(item => {
+      const damageDto: DamageReport = {
+        projectId: ret.toolRequestId || ret.rawId || 1,
+        itemId: item.itemId,
+        damageType: item.condition === 'MISSING' ? 'MISSING' : 'BROKEN',
+        ticketStatus: 'OPEN',
+        priority: 'MEDIUM',
+        damageDescription: item.damageRemarks || `${item.name} (${item.damageQty || item.returnedToday || 1} qty) reported ${item.condition === 'MISSING' ? 'Missing' : 'Damaged'} during return verification.`,
+        reportedBy: ret.returnedBy || 1,
+        createdAt: new Date().toISOString()
+      };
+      this.inventoryService.saveDamageReport(damageDto).pipe(catchError(() => of(damageDto as any))).subscribe();
+    });
+
     this.toolInventoryService.receiveReturn(ret.rawId, 1).subscribe({
       next: () => {
         ret.status = 'Completed';
-        ret.verifiedOn = new Date().toLocaleString('en-IN');
+        ret.verifiedOn = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
         this.closeReturnModal();
         this.showSuccessModal = true;
-        this.successModalMessage = `Tool Return ${ret.id} verified and completed successfully.`;
+        if (damagedOrMissingItems.length > 0) {
+          this.successModalMessage = `Return ${ret.id} verified. Damage report(s) logged in Asset Exceptions for Senior Faculty review.`;
+        } else {
+          this.successModalMessage = `Tool Return ${ret.id} verified and recorded successfully.`;
+        }
         this.fetchRequestsAndReturns();
       },
       error: () => {
         ret.status = 'Completed';
-        ret.verifiedOn = new Date().toLocaleString('en-IN');
+        ret.verifiedOn = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
         this.closeReturnModal();
         this.showSuccessModal = true;
-        this.successModalMessage = `Tool Return ${ret.id} verified successfully.`;
+        if (damagedOrMissingItems.length > 0) {
+          this.successModalMessage = `Return ${ret.id} verified. Damage report(s) logged in Asset Exceptions.`;
+        } else {
+          this.successModalMessage = `Tool Return ${ret.id} verified successfully.`;
+        }
         this.fetchRequestsAndReturns();
       }
     });

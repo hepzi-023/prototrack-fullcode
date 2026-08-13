@@ -339,46 +339,66 @@
 
 <!-- ================= HANDOVER MODAL ================= -->
 <div class="modal-backdrop" *ngIf="showHandoverModal" (click)="closeHandoverModal()"></div>
-<div class="modal-card" *ngIf="showHandoverModal && selectedRequestForHandover as req">
+<div class="modal-card modal-lg" *ngIf="showHandoverModal && selectedRequestForHandover as req">
   <div class="modal-header">
-    <h3>Tool Handover Verification</h3>
-    <button type="button" class="close-btn" (click)="closeHandoverModal()">×</button>
+    <div>
+      <h3>Tool Handover Verification</h3>
+      <p class="modal-subtitle">Verify quantities and hand over tools to student team.</p>
+    </div>
+    <button type="button" class="close-btn" (click)="closeHandoverModal()" aria-label="Close">×</button>
   </div>
   <div class="modal-body">
     <div class="info-block">
-      <div><strong>Request ID:</strong> {{ req.requestId }}</div>
-      <div><strong>Team:</strong> {{ req.teamName }}</div>
-      <div><strong>Faculty:</strong> {{ req.faculty }}</div>
-      <div><strong>Student SPOC:</strong> {{ req.teamLeader }}</div>
+      <div class="info-item">
+        <span class="info-label">Request ID</span>
+        <span class="info-val font-mono">{{ req.requestId }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Team / Project</span>
+        <span class="info-val text-primary-dark">{{ req.teamName }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Student SPOC</span>
+        <span class="info-val">{{ req.teamLeader }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Technical Faculty</span>
+        <span class="info-val">{{ req.faculty }}</span>
+      </div>
     </div>
 
-    <h4>Materials Requested & Verification</h4>
-    <table class="modal-table">
-      <thead>
-        <tr>
-          <th>Tool Name</th>
-          <th>Requested Qty</th>
-          <th>Already Handed Over</th>
-          <th>Qty To Hand Over Now</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let mat of req.materials">
-          <td>{{ mat.name }}</td>
-          <td>{{ mat.requestedQty }} {{ mat.unit }}</td>
-          <td>{{ mat.handedOverQty }} {{ mat.unit }}</td>
-          <td>
-            <input type="number" class="input-qty" [min]="0" [max]="mat.remainingQty"
-              [(ngModel)]="handoverQuantities[mat.materialId]" [disabled]="req.status === 'Fully Handed Over'">
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="section-heading-row">
+      <h4>Materials Requested & Verification</h4>
+    </div>
+
+    <div class="table-responsive modal-table-wrap">
+      <table class="modal-table">
+        <thead>
+          <tr>
+            <th>Tool Name</th>
+            <th class="text-center">Requested</th>
+            <th class="text-center">Already Issued</th>
+            <th class="text-center">Hand Over Now</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let mat of req.materials">
+            <td class="td-item-name"><strong>{{ mat.name }}</strong></td>
+            <td class="text-center">{{ mat.requestedQty }} {{ mat.unit }}</td>
+            <td class="text-center">{{ mat.handedOverQty }} {{ mat.unit }}</td>
+            <td class="text-center">
+              <input type="number" class="input-qty" [min]="0" [max]="mat.remainingQty"
+                [(ngModel)]="handoverQuantities[mat.materialId]" [disabled]="req.status === 'Fully Handed Over'">
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <div class="checkbox-row" *ngIf="req.status !== 'Fully Handed Over'">
-      <label>
+      <label class="custom-checkbox-label">
         <input type="checkbox" [(ngModel)]="confirmedHandoverCheckbox">
-        I confirm physical handover of tools to student.
+        <span>I confirm physical handover of tools to student representative.</span>
       </label>
     </div>
   </div>
@@ -393,40 +413,100 @@
 
 <!-- ================= RETURN VERIFICATION MODAL ================= -->
 <div class="modal-backdrop" *ngIf="showReturnModal" (click)="closeReturnModal()"></div>
-<div class="modal-card" *ngIf="showReturnModal && selectedReturnForVerify as ret">
+<div class="modal-card modal-lg" *ngIf="showReturnModal && selectedReturnForVerify as ret">
   <div class="modal-header">
-    <h3>Tool Return Verification & Condition Check</h3>
-    <button type="button" class="close-btn" (click)="closeReturnModal()">×</button>
+    <div>
+      <h3>Tool Return Verification</h3>
+      <p class="modal-subtitle">Inspect returned tools, verify counts, and log damaged or missing items.</p>
+    </div>
+    <button type="button" class="close-btn" (click)="closeReturnModal()" aria-label="Close">×</button>
   </div>
   <div class="modal-body">
     <div class="info-block">
-      <div><strong>Return ID:</strong> {{ ret.id }}</div>
-      <div><strong>Team:</strong> {{ ret.team }}</div>
-      <div><strong>Student SPOC:</strong> {{ ret.leader }}</div>
-      <div><strong>Technical Faculty:</strong> {{ ret.faculty }}</div>
+      <div class="info-item">
+        <span class="info-label">Return ID</span>
+        <span class="info-val font-mono">{{ ret.id }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Team / Project</span>
+        <span class="info-val text-primary-dark">{{ ret.team }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Student SPOC</span>
+        <span class="info-val">{{ ret.leader }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Technical Faculty</span>
+        <span class="info-val">{{ ret.faculty }}</span>
+      </div>
     </div>
 
-    <h4>Returned Tools Inspection</h4>
-    <table class="modal-table">
-      <thead>
-        <tr>
-          <th>Tool Name</th>
-          <th>Issued Qty</th>
-          <th>Returned Qty</th>
-          <th>Condition Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let item of ret.items">
-          <td>{{ item.name }}</td>
-          <td>{{ item.issued }}</td>
-          <td>{{ item.returnedToday }}</td>
-          <td>
-            <span class="badge-completed">GOOD CONDITION</span>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="section-heading-row">
+      <h4>Returned Tools Inspection</h4>
+      <span class="badge-hint">Select condition status for each returned item</span>
+    </div>
+
+    <div class="table-responsive modal-table-wrap">
+      <table class="modal-table">
+        <thead>
+          <tr>
+            <th>Tool Name</th>
+            <th class="text-center">Issued Qty</th>
+            <th class="text-center">Returned Qty</th>
+            <th>Condition Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let item of ret.items">
+            <tr>
+              <td class="td-item-name">
+                <strong>{{ item.name }}</strong>
+              </td>
+              <td class="text-center td-issued">{{ item.issued }}</td>
+              <td class="text-center">
+                <span class="returning-qty-badge">{{ item.returnedToday }}</span>
+              </td>
+              <td>
+                <select [(ngModel)]="item.condition" class="condition-select"
+                  [class.select-good]="item.condition === 'GOOD'"
+                  [class.select-damaged]="item.condition === 'DAMAGED'"
+                  [class.select-missing]="item.condition === 'MISSING'"
+                  [disabled]="ret.status === 'Completed'">
+                  <option value="GOOD">✓ Good Condition</option>
+                  <option value="DAMAGED">⚠️ Damaged</option>
+                  <option value="MISSING">❌ Missing / Lost</option>
+                </select>
+              </td>
+            </tr>
+            <!-- Damage / Loss Note expanded section -->
+            <tr *ngIf="item.condition !== 'GOOD'" class="damage-note-row">
+              <td colspan="4">
+                <div class="damage-note-box" [class.box-missing]="item.condition === 'MISSING'">
+                  <div class="damage-note-header">
+                    <span class="warning-tag" *ngIf="item.condition === 'DAMAGED'">⚠️ Damaged Tool Details</span>
+                    <span class="warning-tag tag-missing" *ngIf="item.condition === 'MISSING'">❌ Missing / Lost Tool</span>
+                    <span class="note-desc">An exception ticket will be auto-generated for Senior Faculty review.</span>
+                  </div>
+                  <div class="damage-inputs-grid">
+                    <div class="input-field-group">
+                      <label>Damage / Loss Description:</label>
+                      <input type="text" [(ngModel)]="item.damageRemarks"
+                        placeholder="e.g. Cracked casing, broken bit, misplaced during testing..."
+                        class="input-damage-notes" [disabled]="ret.status === 'Completed'">
+                    </div>
+                    <div class="input-field-group qty-group">
+                      <label>Affected Qty:</label>
+                      <input type="number" [(ngModel)]="item.damageQty" min="1" [max]="item.returnedToday"
+                        class="input-damage-qty" [disabled]="ret.status === 'Completed'">
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
   </div>
   <div class="modal-footer">
     <button type="button" class="btn-secondary" (click)="closeReturnModal()">Close</button>
@@ -438,11 +518,15 @@
 
 <!-- ================= SUCCESS TOAST MODAL ================= -->
 <div class="modal-backdrop" *ngIf="showSuccessModal" (click)="closeSuccessModal()"></div>
-<div class="modal-card modal-sm text-center" *ngIf="showSuccessModal">
-  <div class="modal-body">
-    <div class="success-icon">✅</div>
-    <h3>Success!</h3>
-    <p>{{ successModalMessage }}</p>
-    <button type="button" class="btn-primary" (click)="closeSuccessModal()">OK</button>
+<div class="modal-card modal-sm success-modal-card text-center" *ngIf="showSuccessModal">
+  <div class="modal-body success-modal-body">
+    <div class="success-icon-circle">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    </div>
+    <h3>Action Completed</h3>
+    <p class="success-message">{{ successModalMessage }}</p>
+    <button type="button" class="btn-primary btn-success-confirm" (click)="closeSuccessModal()">Done</button>
   </div>
 </div>

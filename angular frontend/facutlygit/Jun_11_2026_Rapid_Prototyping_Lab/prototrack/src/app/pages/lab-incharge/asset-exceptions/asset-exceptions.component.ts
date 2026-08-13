@@ -315,69 +315,73 @@ export class AssetExceptionsComponent implements OnInit {
             ? res
             : (res?.data || []);
 
-          this.exceptions = rawDamage.map((dr: DamageReport, index: number) => {
-            let status: AssetExceptionStatus = 'Open';
-            if (dr.ticketStatus === 'APPROVED' || dr.ticketStatus === 'CLOSED') {
-              status = 'Closed';
-            } else if (dr.ticketStatus === 'PENDING' || dr.ticketStatus === 'WAITING') {
-              status = 'Waiting Approval';
-            }
+          if (rawDamage.length > 0) {
+            this.exceptions = rawDamage.map((dr: DamageReport, index: number) => {
+              let status: AssetExceptionStatus = 'Open';
+              if (dr.ticketStatus === 'APPROVED' || dr.ticketStatus === 'CLOSED') {
+                status = 'Closed';
+              } else if (dr.ticketStatus === 'PENDING' || dr.ticketStatus === 'WAITING') {
+                status = 'Waiting Approval';
+              }
 
-            const reportedByName = dr.reportedBy
-              ? (this.userNamesMap[dr.reportedBy] || `User #${dr.reportedBy}`)
-              : 'Student';
+              const reportedByName = dr.reportedBy
+                ? (this.userNamesMap[dr.reportedBy] || `User #${dr.reportedBy}`)
+                : 'Student';
 
-            const assignedFaculty = dr.assignedTo
-              ? (this.userNamesMap[dr.assignedTo] || `User #${dr.assignedTo}`)
-              : (dr.verifiedBy
-                ? (this.userNamesMap[dr.verifiedBy] || `User #${dr.verifiedBy}`)
-                : 'Lab Supervisor');
-
-            return {
-              id: `EXP-DR-${dr.damageId || index + 1}`,
-              asset: `Item #${dr.itemId || 'N/A'}`,
-              assetId: `ITEM-${dr.itemId || 'N/A'}`,
-              category: dr.damageType || 'Inventory Damage',
-              team: `Project #${dr.projectId || 'N/A'}`,
-              project: `Project #${dr.projectId || 'N/A'}`,
-              faculty: assignedFaculty,
-              reportedOn: dr.createdAt ? this.toIsoDate(dr.createdAt) : 'Recently',
-              reportedBy: reportedByName,
-              returnedOn: dr.closedOn || dr.verifiedOn || 'N/A',
-              remarks: dr.damageDescription || dr.resolutionNotes || '',
-              type: (dr.damageType?.toLowerCase().includes('missing') ? 'Missing' : 'Damaged') as 'Missing' | 'Damaged',
-              status,
-              timeline: [
-                {
-                  stage: 'Reported',
-                  date: dr.createdAt || 'Recently',
-                  user: reportedByName,
-                  detail: dr.damageDescription || 'Damage report submitted.',
-                  time: dr.createdAt || 'Recently',
-                  title: 'Reported',
-                  desc: dr.damageDescription || 'Damage report submitted.',
-                  type: 'completed'
-                }
-              ],
-              details: {
-                description: dr.damageDescription || 'No detailed description provided.',
-                reportedBy: reportedByName
-              },
-              decision: dr.resolutionNotes ? {
-                type: dr.ticketStatus || 'Reviewed',
-                decisionBy: dr.verifiedBy
+              const assignedFaculty = dr.assignedTo
+                ? (this.userNamesMap[dr.assignedTo] || `User #${dr.assignedTo}`)
+                : (dr.verifiedBy
                   ? (this.userNamesMap[dr.verifiedBy] || `User #${dr.verifiedBy}`)
-                  : 'Faculty',
-                date: dr.verifiedOn || dr.createdAt || 'Recently',
-                remarks: dr.resolutionNotes
-              } : undefined
-            };
-          });
+                  : 'Lab Supervisor');
+
+              return {
+                id: `EXP-DR-${dr.damageId || index + 1}`,
+                asset: `Item #${dr.itemId || 'N/A'}`,
+                assetId: `ITEM-${dr.itemId || 'N/A'}`,
+                category: dr.damageType || 'Inventory Damage',
+                team: `Project #${dr.projectId || 'N/A'}`,
+                project: `Project #${dr.projectId || 'N/A'}`,
+                faculty: assignedFaculty,
+                reportedOn: dr.createdAt ? this.toIsoDate(dr.createdAt) : 'Recently',
+                reportedBy: reportedByName,
+                returnedOn: dr.closedOn || dr.verifiedOn || 'N/A',
+                remarks: dr.damageDescription || dr.resolutionNotes || '',
+                type: (dr.damageType?.toLowerCase().includes('missing') ? 'Missing' : 'Damaged') as 'Missing' | 'Damaged',
+                status,
+                timeline: [
+                  {
+                    stage: 'Reported',
+                    date: dr.createdAt || 'Recently',
+                    user: reportedByName,
+                    detail: dr.damageDescription || 'Damage report submitted.',
+                    time: dr.createdAt || 'Recently',
+                    title: 'Reported',
+                    desc: dr.damageDescription || 'Damage report submitted.',
+                    type: 'completed'
+                  }
+                ],
+                details: {
+                  description: dr.damageDescription || 'No detailed description provided.',
+                  reportedBy: reportedByName
+                },
+                decision: dr.resolutionNotes ? {
+                  type: dr.ticketStatus || 'Reviewed',
+                  decisionBy: dr.verifiedBy
+                    ? (this.userNamesMap[dr.verifiedBy] || `User #${dr.verifiedBy}`)
+                    : 'Faculty',
+                  date: dr.verifiedOn || dr.createdAt || 'Recently',
+                  remarks: dr.resolutionNotes
+                } : undefined
+              };
+            });
+          } else {
+            this.exceptions = [];
+          }
         },
         error: (err) => {
           console.error('Unable to load asset exceptions:', err);
+          this.loadError = 'Failed to load damage reports from backend.';
           this.exceptions = [];
-          this.loadError = 'Unable to load asset exceptions from backend.';
         }
       });
   }
